@@ -129,7 +129,7 @@ function toggleTheme() {
 // plus a soft radial "sun halo" near the top. Flat Color() looked like a boxed-in void —
 // the gradient reads as an environment, and its horizon stop doubles as the fog color.
 var _bgTexDark = null, _bgTexLight = null;
-var FOG_COLOR_DARK = 0x12245a;  // horizon-zone stop of the dark gradient (кино-стиль главной)
+var FOG_COLOR_DARK = 0x050b20;  // horizon-zone stop of the dark gradient (кино-стиль главной)
 var FOG_COLOR_LIGHT = 0xc8d2da; // horizon-zone stop of the light gradient
 function _buildBgTexture(stops, haloAlpha, haloRGB) {
   haloRGB = haloRGB || '255,255,255';
@@ -152,14 +152,25 @@ function _buildBgTexture(stops, haloAlpha, haloRGB) {
 }
 function _darkBgTexture() {
   if (!_bgTexDark) {
-    _bgTexDark = _buildBgTexture([
-      // стиль «Полночь»: тёмно-синяя ночь, изумрудное сияние сверху
-      [0, '#030714'],
-      [0.3, '#0a1638'],
-      [0.5, '#12245a'], // = FOG_COLOR_DARK
-      [0.7, '#0a1638'],
-      [1, '#02040c']
-    ], 0.4, '0,212,170');
+    // стиль «Полночь» как на сайте и в роликах: сине-чёрный градиент, изумрудное/синее/циан свечение, сетка
+    var W = 512, H = 1024, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#01030b'); g.addColorStop(0.55, '#010208'); g.addColorStop(1, '#000104');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var glow = function(cx, cy, r, c) {
+      var q = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+      q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = q; x.fillRect(0, 0, W, H);
+    };
+    glow(W * 0.7, 0, H * 0.5, 'rgba(0,212,170,.07)');
+    glow(W, H * 0.58, H * 0.45, 'rgba(40,90,220,.07)');
+    glow(0, H * 0.88, H * 0.4, 'rgba(0,160,200,.05)');
+    x.strokeStyle = 'rgba(255,255,255,.012)'; x.lineWidth = 1;
+    for (var k = 0; k <= W; k += 32) { x.beginPath(); x.moveTo(k + 0.5, 0); x.lineTo(k + 0.5, H); x.stroke(); }
+    for (var m = 0; m <= H; m += 32) { x.beginPath(); x.moveTo(0, m + 0.5); x.lineTo(W, m + 0.5); x.stroke(); }
+    _bgTexDark = new THREE.CanvasTexture(cv);
+    _bgTexDark.colorSpace = THREE.SRGBColorSpace || undefined;
   }
   return _bgTexDark;
 }
