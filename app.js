@@ -1413,7 +1413,7 @@ function _setNormalMaterial(mesh) {
 }
 function _setSelectedMaterial(mesh, strong) {
   mesh.material.emissive.setHex(0x00D4AA);
-  mesh.material.emissiveIntensity = strong ? 0.32 : 0.14;
+  mesh.material.emissiveIntensity = strong ? 0.6 : 0.42; // ярче, чтобы выбранная деталь была хорошо видна среди одинаковых
   mesh.material.transparent = true;
   mesh.material.opacity = 1;
   mesh.material.depthWrite = true;
@@ -1968,6 +1968,7 @@ function toggleXray() {
     scene.traverse(function(obj) {
       if (obj.isMesh && obj.material) obj.material.needsUpdate = true;
     });
+    setNeedsRender(true); // без этого картинка обновлялась только после нажатия на пустое поле
   } else {
     applyXray();
   }
