@@ -265,7 +265,7 @@
     <button type="button" class="account-delete" id="deleteAccountBtn" style="display:none">Удалить аккаунт</button>
     <a class="account-privacy" href="https://aivoscan.work/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a>
   </div>
-  <input type="file" id="fileInput" accept=".json,.b3d,.skp" hidden>
+  <input type="file" id="fileInput" hidden>
 </div>
 
 <!-- CHECKLIST PANEL -->
@@ -393,7 +393,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=34"></script>
+<script type="module" src="app.js?v=35"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
