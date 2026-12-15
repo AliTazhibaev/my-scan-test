@@ -1,0 +1,33 @@
+// ДОБАВИТЬ внутрь `match /databases/{database}/documents { ... }` в правилах проекта aivo-scan.
+// Остальные правила (users, deleteRequests…) не трогать. Сейчас НЕ выложено.
+
+// Ссылки для согласования (клиенты открывают без входа)
+match /shares/{shareId} {
+  // читать можно только по точному коду и пока ссылка живая; списка нет
+  allow get: if resource.data.revoked == false
+             && resource.data.expiresAt > request.time;
+  allow list: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+  allow create: if request.auth != null
+                && request.resource.data.ownerUid == request.auth.uid
+                && request.resource.data.revoked == false
+                && request.resource.data.model is string
+                && request.resource.data.model.size() < 900000
+                && request.resource.data.expiresAt is timestamp
+                && request.resource.data.expiresAt < request.time + duration.value(61, 'd');
+  allow update, delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+
+  // ответы клиентов: писать может любой по живой ссылке, читает только владелец
+  match /responses/{rid} {
+    allow create: if get(/databases/$(database)/documents/shares/$(shareId)).data.revoked == false
+                  && get(/databases/$(database)/documents/shares/$(shareId)).data.expiresAt > request.time
+                  && request.resource.data.keys().hasOnly(['status', 'name', 'comment', 'createdAt'])
+                  && request.resource.data.status in ['approved', 'comments']
+                  && request.resource.data.name is string
+                  && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+                  && request.resource.data.comment is string
+                  && request.resource.data.comment.size() <= 2000
+                  && request.resource.data.createdAt == request.time;
+    allow read: if request.auth != null
+                && get(/databases/$(database)/documents/shares/$(shareId)).data.ownerUid == request.auth.uid;
+  }
+}

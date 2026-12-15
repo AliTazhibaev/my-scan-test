@@ -2471,3 +2471,34 @@ body:not(.light-theme) .stat-value, body:not(.light-theme) .checklist-num > span
 
 /* Закрытая карточка детали не выглядывает над нижней панелью (на iPhone с «чёлкой» снизу) */
 .bottom-sheet:not(.open) { visibility: hidden; transition: transform var(--dur-slow) var(--ease-bounce), visibility 0s linear var(--dur-slow) !important; }
+
+/* Заметка к детали (из файла Базиса) */
+.part-note {
+  margin: 2px 0 10px;
+  padding: 8px 10px 9px;
+  border-radius: 10px;
+  border-left: 3px solid #f2b84b;
+  background: rgba(242, 184, 75, 0.10);
+}
+.part-note-title {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+  color: #f2b84b; margin-bottom: 3px;
+}
+.part-note-text {
+  font-size: 13px; line-height: 1.4; color: var(--text-primary);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+body.light-theme .part-note { background: rgba(190, 120, 10, 0.10); border-left-color: #b86e00; }
+body.light-theme .part-note-title { color: #9a5a00; }
+
+/* Проект из SketchUp — только просмотр: прячем скан, прогресс и чеклист */
+body.view-only #scanBtn,
+body.view-only #scanBtn + .toolbar-divider,
+body.view-only .top-panel .progress-container,
+body.view-only .top-panel .stats-bar,
+body.view-only #checklistBtn,
+body.view-only #resetProgressBtn,
+body.view-only .sheet-content .action-buttons .action-btn:first-child,
+body.view-only .sheet-content .status-badge { display: none !important; }
+.share-only{display:none}
+body.view-only .share-only{display:inline-flex}

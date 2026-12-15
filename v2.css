@@ -1,0 +1,274 @@
+/* ============================================================
+   AIVO SCAN 2.0 — вариант «Стекло»
+   Панели нейтральные графитовые (не синие): синий и изумруд живут только в фоне и акцентах.
+   На ПК (от 1100 px): слева список деталей, справа карточка детали, снизу плавающий док.
+   Подключается после styles.css, ничего в логике не меняет.
+   ============================================================ */
+:root {
+  --v2-glass: rgba(17, 19, 22, 0.86);
+  --v2-glass-solid: rgba(18, 20, 24, 0.92);
+  --v2-line: rgba(255, 255, 255, 0.09);
+  --v2-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --v2-r: 18px;
+}
+body.light-theme {
+  --v2-glass: rgba(255, 255, 255, 0.8);
+  --v2-glass-solid: rgba(255, 255, 255, 0.96);
+  --v2-line: rgba(0, 0, 0, 0.09);
+  --v2-shadow: 0 14px 40px rgba(20, 30, 40, 0.18), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+/* ---------- общее: нейтральное стекло для всех панелей ---------- */
+.top-panel, .bottom-toolbar, .drawer, .bottom-sheet {
+  background: var(--v2-glass);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  border-color: var(--v2-line);
+  box-shadow: var(--v2-shadow);
+}
+.toolbar-btn { background: transparent; border-color: transparent; box-shadow: none; }
+.toolbar-btn:hover { background: rgba(255, 255, 255, 0.07); }
+body.light-theme .toolbar-btn:hover { background: rgba(0, 0, 0, 0.05); }
+.toolbar-btn.active { background: rgba(0, 212, 170, 0.14); border-color: rgba(0, 212, 170, 0.35); }
+/* главная кнопка — Скан */
+#scanBtn { background: var(--accent); border-color: transparent; color: #04120e;
+  box-shadow: 0 8px 24px rgba(0, 212, 170, 0.32); }
+#scanBtn:hover { background: var(--accent-hover); }
+#scanBtn::after { color: #04120e !important; }
+
+/* ---------- телефон: мягкие скруглённые панели, геометрия прежняя ---------- */
+@media (max-width: 1099px) {
+  .bottom-toolbar { border-radius: 20px 20px 0 0; }
+  .bottom-sheet { border-radius: 22px 22px 0 0; }
+  .top-panel { border-radius: 0 0 18px 18px; }
+}
+
+/* ---------- ПК и планшет шире 1100 px ---------- */
+@media (min-width: 1100px) {
+  .top-panel { top: 12px; left: 16px; right: 16px; height: 52px; border-radius: var(--v2-r);
+    border: 1px solid var(--v2-line); padding: 0 12px 0 18px; }
+  .project-title { font-size: 15px; font-weight: 600; }
+  .progress-container { max-width: 360px; }
+
+  /* список деталей закреплён слева */
+  .drawer { top: 76px; left: 16px; bottom: 100px; width: 320px; max-width: 320px;
+    transform: none !important; border: 1px solid var(--v2-line); border-radius: var(--v2-r);
+    z-index: 17; overflow: hidden; }
+  .drawer-close, #menuBtn { display: none; }
+  #drawerBackdrop { display: none !important; }
+
+  /* карточка детали закреплена справа */
+  .bottom-sheet { top: 76px; right: 16px; left: auto; bottom: 100px; width: 372px;
+    max-height: none; border: 1px solid var(--v2-line); border-radius: var(--v2-r);
+    transform: translateX(calc(100% + 24px)); overflow: auto; }
+  .bottom-sheet.open { transform: translateX(0); animation: none; }
+  .bottom-sheet[data-state="collapsed"], .bottom-sheet[data-state="full"] { max-height: none; }
+  .sheet-handle { display: none !important; }
+
+  /* плавающий док снизу по центру */
+  .bottom-toolbar { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%);
+    width: auto; height: 68px; padding: 6px 10px; gap: 4px; border-radius: 22px;
+    border: 1px solid var(--v2-line); justify-content: center; }
+  .toolbar-btn { width: 64px; height: 54px; }
+  #scanBtn { width: 92px; }
+  .toolbar-divider { margin: 0 6px; }
+  .toast { top: 76px; }
+}
+
+/* ПК: сначала модули и детали, инструменты и проекты — ниже */
+@media (min-width: 1100px) {
+  .drawer-content { display: flex; flex-direction: column; }
+  #modulesTitle { order: -5; }
+  #partsList { order: -4; }
+  #materialSummary { order: -3; }
+}
+
+/* на очень широких экранах панели чуть шире */
+@media (min-width: 1700px) {
+  .drawer { width: 360px; max-width: 360px; }
+  .bottom-sheet { width: 420px; }
+}
+
+/* ---------- перебиваем прежнее «дымчатое стекло» (оно просвечивало синим): панели графитовые ---------- */
+body:not(.light-theme) .drawer, body:not(.light-theme) .bottom-sheet, body:not(.light-theme) .checklist-panel,
+body:not(.light-theme) .top-panel, body:not(.light-theme) .bottom-toolbar {
+  background: var(--v2-glass) !important;
+  backdrop-filter: blur(26px) saturate(1.3) !important; -webkit-backdrop-filter: blur(26px) saturate(1.3) !important;
+  border: 1px solid var(--v2-line) !important; box-shadow: var(--v2-shadow) !important; }
+body:not(.light-theme) .detail-card, body:not(.light-theme) .sheet-preview { background: rgba(255, 255, 255, 0.045) !important; }
+body:not(.light-theme) .drawer-action-btn, body:not(.light-theme) .id-mode-toggle, body:not(.light-theme) .project-open,
+body:not(.light-theme) .top-btn { background: rgba(255, 255, 255, 0.06) !important; border-color: var(--v2-line) !important; }
+@media (min-width: 1100px) {
+  .sheet-content { max-height: none !important; overflow: visible; }
+  .bottom-sheet { overflow-y: auto; }
+  body:not(.light-theme) .top-panel, body:not(.light-theme) .bottom-toolbar { border-radius: var(--v2-r) !important; }
+  body:not(.light-theme) .bottom-toolbar { border-radius: 22px !important; }
+}
+@media (max-width: 1099px) {
+  body:not(.light-theme) .top-panel { border-width: 0 0 1px 0 !important; border-radius: 0 0 18px 18px !important; }
+  body:not(.light-theme) .bottom-toolbar { border-width: 1px 0 0 0 !important; border-radius: 20px 20px 0 0 !important; }
+  body:not(.light-theme) .bottom-sheet { border-radius: 22px 22px 0 0 !important; }
+}
+
+/* кнопка «Скан» заметна везде (телефон и ПК) */
+body #scanBtn, body.light-theme #scanBtn { background: var(--accent) !important; border-color: transparent !important; color: #04120e !important; }
+body #scanBtn svg { color: #04120e; }
+body #scanBtn::after { color: #04120e !important; opacity: 1 !important; }
+
+/* ============================================================
+   Паспорт детали (карточка): шрифты как на лендинге — Unbounded для названия, JetBrains Mono для кодов и цифр
+   ============================================================ */
+.detail-card { background: transparent !important; border: 0 !important; padding: 4px 2px 0 !important; gap: 0 !important; }
+.pp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.pp-code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; font-size: 12px;
+  letter-spacing: .04em; color: var(--accent); }
+.pp-name { font-family: 'Unbounded', 'Inter', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.15;
+  letter-spacing: -0.01em; color: var(--text-primary); text-wrap: balance; }
+.pp-sub { margin-top: 6px; font-size: 12px; color: var(--text-tertiary); }
+.pp-dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 14px 0 12px;
+  border-radius: 14px; overflow: hidden; background: var(--v2-line); border: 1px solid var(--v2-line); }
+.pp-dims > div { background: rgba(255, 255, 255, 0.035); padding: 10px 10px 9px; }
+body.light-theme .pp-dims > div { background: rgba(0, 0, 0, 0.03); }
+.pp-dims b { display: block; font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; font-size: 19px;
+  color: var(--text-primary); letter-spacing: -0.02em; }
+.pp-dims i { display: block; margin-top: 2px; font-style: normal; font-size: 10px; color: var(--text-tertiary); }
+.pp-draw { margin: 0 0 12px; border-radius: 14px; border: 1px solid var(--v2-line); padding: 6px 4px 2px;
+  color: var(--text-primary); background:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 16px 16px; }
+.pp-draw svg { display: block; width: 100%; height: auto; }
+.pp-rows { margin-bottom: 10px; }
+.pp-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 2px; font-size: 13px;
+  border-top: 1px solid var(--v2-line); }
+.pp-row span { color: var(--text-tertiary); flex: none; }
+.pp-row b { font-weight: 500; text-align: right; color: var(--text-primary); }
+.status-badge { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .06em; }
+.action-buttons { margin-top: 6px; }
+.action-btn { border-radius: 12px; }
+
+/* ---------- модули: спокойный список, цвет — только маленькая точка ---------- */
+.module-header { border-left-color: transparent !important; background: rgba(255, 255, 255, 0.035) !important; }
+.module-header::before { display: none !important; }
+.module-dot { width: 8px; height: 8px; opacity: .85; }
+.module-header { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; letter-spacing: .03em; }
+.drawer-section-title { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .12em; color: var(--text-tertiary) !important; }
+
+/* ---------- 3D: мягкое свечение под моделью, как на лендинге ---------- */
+#canvas3d { background: transparent; }
+body:not(.light-theme)::before { content: ''; position: fixed; left: 50%; top: 52%; width: min(70vw, 900px); height: min(50vh, 520px);
+  transform: translate(-50%, -50%); pointer-events: none; z-index: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 212, 170, 0.09), rgba(40, 90, 220, 0.07) 55%, transparent 100%); filter: blur(30px); }
+
+/* ============================================================
+   Экран входа — как главная страница сайта
+   ============================================================ */
+#loginPage { background:
+    radial-gradient(60% 45% at 70% 0%, rgba(0, 212, 170, 0.22), transparent 70%),
+    radial-gradient(55% 45% at 100% 60%, rgba(40, 90, 220, 0.22), transparent 70%),
+    radial-gradient(50% 40% at 0% 85%, rgba(0, 160, 200, 0.12), transparent 70%),
+    linear-gradient(180deg, #050b20, #030714 55%, #02040c);
+  gap: 56px; overflow: auto; }
+#loginPage::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(80% 70% at 60% 30%, #000 30%, transparent 80%);
+          mask-image: radial-gradient(80% 70% at 60% 30%, #000 30%, transparent 80%); }
+#loginPage > * { position: relative; z-index: 1; }
+body:not(.light-theme) .login-container { background: rgba(14, 16, 20, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 24px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 212, 170, 0.07) !important; }
+.login-logo h1 { font-family: 'Unbounded', 'Inter', sans-serif; font-size: 24px; letter-spacing: -0.02em; }
+.login-logo p { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .04em; }
+.login-form .form-group label { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .1em; }
+.login-hero { display: none; max-width: 560px; }
+.lh-badge { display: inline-flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
+  font: 500 12px 'JetBrains Mono', ui-monospace, monospace; color: #c9d4dc; letter-spacing: .03em; }
+.lh-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.login-hero h2 { margin: 22px 0 18px; font: 800 clamp(40px, 4.6vw, 68px)/1 'Unbounded', 'Inter', sans-serif;
+  letter-spacing: -0.035em; color: #f3f7fa; text-wrap: balance; }
+.login-hero h2 em { font-style: normal; background: linear-gradient(90deg, #00d4aa, #6ff0d2); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+.login-hero p { font-size: 17px; line-height: 1.55; color: #98a6b2; max-width: 480px; }
+.lh-chips { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; padding-top: 22px;
+  border-top: 1px solid rgba(255,255,255,.08); font: 500 12px 'JetBrains Mono', ui-monospace, monospace; color: #7d8b97; }
+.lh-chips b { color: #e8f0f5; font-weight: 700; margin-right: 4px; }
+.lh-shot { margin-top: 28px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 30px 80px -30px rgba(0, 212, 170, .35); max-height: 260px; }
+.lh-shot img { display: block; width: 100%; height: 260px; object-fit: cover; object-position: center 40%; }
+@media (min-width: 1000px) {
+  #loginPage { justify-content: center; padding: 40px 6vw; }
+  .login-hero { display: block; flex: 1 1 0; }
+  .login-container { flex: 0 0 400px; }
+}
+@media (max-height: 760px) and (min-width: 1000px) { .lh-shot { display: none; } }
+
+/* ============================================================
+   Пустой экран «Откройте проект»
+   ============================================================ */
+.empty-card { max-width: 520px !important; padding: 36px 30px 24px !important; border-radius: 26px !important;
+  background: rgba(14, 16, 20, 0.84) !important; border: 1px solid var(--v2-line) !important;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 212, 170, 0.06) !important; }
+.empty-icon { width: 64px; height: 64px; border-radius: 20px; box-shadow: 0 10px 40px -10px rgba(0, 212, 170, 0.5); }
+.empty-title { font-family: 'Unbounded', 'Inter', sans-serif !important; font-size: 28px !important; font-weight: 700 !important;
+  letter-spacing: -0.02em; margin-bottom: 12px !important; }
+.empty-text { font-size: 15px !important; max-width: 420px; margin-left: auto !important; margin-right: auto !important; }
+.empty-formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 22px; text-align: left; }
+.empty-formats > div { padding: 12px 12px 11px; border-radius: 14px; border: 1px solid var(--v2-line); background: rgba(255, 255, 255, 0.03); }
+.empty-formats b { display: block; font-size: 14px; color: var(--text-primary); }
+.empty-formats i { display: block; margin: 2px 0 6px; font: 500 11px 'JetBrains Mono', ui-monospace, monospace; font-style: normal; color: var(--accent); }
+.empty-formats span { font-size: 11px; line-height: 1.35; color: var(--text-tertiary); }
+.empty-main { min-height: 54px !important; border-radius: 16px !important; box-shadow: 0 12px 36px -10px rgba(0, 212, 170, 0.7) !important; }
+.empty-second { border-radius: 16px !important; min-height: 48px !important; }
+@media (max-width: 480px) { .empty-formats { grid-template-columns: 1fr; } .empty-formats > div { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .empty-formats i { margin: 0; } .empty-formats span { flex-basis: 100%; } .empty-title { font-size: 24px !important; } }
+/* пока проект не открыт, панели с деталями и док не нужны (ПК) */
+@media (min-width: 1100px) {
+  body:has(#emptyState:not([hidden])) .drawer,
+  body:has(#emptyState:not([hidden])) .bottom-toolbar,
+  body:has(#emptyState:not([hidden])) .bottom-sheet { display: none; }
+  .empty-state { inset: 76px 0 24px; }
+}
+body:not(.light-theme) .empty-card { background: rgba(14, 16, 20, 0.88) !important;
+  border: 1px solid var(--v2-line) !important; backdrop-filter: blur(26px) !important; -webkit-backdrop-filter: blur(26px) !important; }
+
+/* ============================================================
+   Анимации и вспышка при скане
+   ============================================================ */
+#scanPulse { position: fixed; inset: 0; z-index: 60; pointer-events: none; visibility: hidden; }
+#scanPulse.show { visibility: visible; }
+.sp-edge { position: absolute; inset: 0;
+  box-shadow: inset 0 0 0 3px rgba(0, 212, 170, 0.9), inset 0 0 90px 10px rgba(0, 212, 170, 0.45); opacity: 0; }
+#scanPulse.show .sp-edge { animation: spEdge 0.9s cubic-bezier(.2,.7,.2,1) both; }
+#scanPulse.bad .sp-edge { box-shadow: inset 0 0 0 3px rgba(255, 82, 82, 0.9), inset 0 0 90px 10px rgba(255, 82, 82, 0.4); }
+.sp-pill { position: absolute; left: 50%; top: calc(128px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -14px) scale(.94);
+  display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; max-width: min(92vw, 460px); opacity: 0;
+  border-radius: 999px; background: rgba(14, 16, 20, 0.92); border: 1px solid rgba(0, 212, 170, 0.45);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 212, 170, 0.25); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+#scanPulse.show .sp-pill { animation: spPill 1.7s cubic-bezier(.16,1,.3,1) both; }
+#scanPulse.bad .sp-pill { border-color: rgba(255, 82, 82, 0.5); box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 82, 82, 0.25); }
+.sp-pill i { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-weight: 800;
+  font-size: 17px; background: var(--accent); color: #04140f; }
+#scanPulse.bad .sp-pill i { background: #ff5252; color: #fff; }
+.sp-pill b { display: block; font: 700 13px 'JetBrains Mono', ui-monospace, monospace; color: #fff; letter-spacing: .02em; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 70vw; }
+.sp-pill span { display: block; margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, 0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70vw; }
+@keyframes spEdge { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes spPill { 0% { opacity: 0; transform: translate(-50%, -14px) scale(.94); } 14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -8px) scale(.98); } }
+/* счётчик подпрыгивает, шкала прогресса едет плавно */
+.stat-value.bump { animation: spBump 0.5s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes spBump { 0% { transform: scale(1); } 35% { transform: scale(1.3); color: #fff; } 100% { transform: scale(1); } }
+.progress-fill { transition: width 0.6s cubic-bezier(.2,.8,.2,1) !important; }
+/* привычная проверка (чеклист): не заливка всего экрана зелёным, а аккуратная карточка */
+.checklist-flash { background: rgba(5, 8, 14, 0.55) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.checklist-flash .flash-icon { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; font-size: 48px;
+  background: var(--accent); color: #04140f; box-shadow: 0 0 0 10px rgba(0, 212, 170, 0.18), 0 0 70px rgba(0, 212, 170, 0.55); }
+.checklist-flash.error .flash-icon { background: #ff5252; color: #fff; box-shadow: 0 0 0 10px rgba(255, 82, 82, 0.18), 0 0 70px rgba(255, 82, 82, 0.5); }
+.checklist-flash .flash-name { font-family: 'Unbounded', 'Inter', sans-serif; font-weight: 600; }
+.checklist-flash .flash-sub { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+/* панели появляются мягко */
+.bottom-sheet.open .sheet-content > * { animation: aivoRise .45s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  #scanPulse .sp-edge, #scanPulse .sp-pill, .stat-value.bump { animation-duration: 0.01s !important; }
+}

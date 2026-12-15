@@ -1,4 +1,7 @@
 import { findPartByScan } from './src/scanmatch.js';
+import { parseB3D, isB3DName } from './src/b3d.js';
+import { parseSkpProject, isSkpName } from './src/skp.js';
+import { openShare } from './src/share.js';
 import {
   init as initMaterials,
   createPartMaterial,
@@ -151,27 +154,47 @@ function _buildBgTexture(stops, haloAlpha, haloRGB) {
   return tex;
 }
 function _darkBgTexture() {
-  if (!_bgTexDark) {
-    // стиль «Полночь» как на сайте и в роликах: сине-чёрный градиент, изумрудное/синее/циан свечение, сетка
-    var W = 512, H = 1024, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var x = cv.getContext('2d');
-    var g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#01030b'); g.addColorStop(0.55, '#010208'); g.addColorStop(1, '#000104');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    var glow = function(cx, cy, r, c) {
-      var q = x.createRadialGradient(cx, cy, 0, cx, cy, r);
-      q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = q; x.fillRect(0, 0, W, H);
-    };
-    glow(W * 0.7, 0, H * 0.5, 'rgba(0,212,170,.07)');
-    glow(W, H * 0.58, H * 0.45, 'rgba(40,90,220,.07)');
-    glow(0, H * 0.88, H * 0.4, 'rgba(0,160,200,.05)');
-    x.strokeStyle = 'rgba(255,255,255,.012)'; x.lineWidth = 1;
-    for (var k = 0; k <= W; k += 32) { x.beginPath(); x.moveTo(k + 0.5, 0); x.lineTo(k + 0.5, H); x.stroke(); }
-    for (var m = 0; m <= H; m += 32) { x.beginPath(); x.moveTo(0, m + 0.5); x.lineTo(W, m + 0.5); x.stroke(); }
-    _bgTexDark = new THREE.CanvasTexture(cv);
-    _bgTexDark.colorSpace = THREE.SRGBColorSpace || undefined;
-  }
+  // Фон рисуется по настоящему размеру поля, чтобы на ПК (широкий экран) ничего не растягивалось:
+  // стиль «Полночь» как на сайте — сине-чёрный градиент, изумрудное/синее/циан свечение, сетка 64 px.
+  var sz = (typeof _canvasSize === 'function') ? _canvasSize() : { w: 800, h: 1200 };
+  var k = Math.min(1, 1800 / Math.max(sz.w, sz.h));
+  var W = Math.max(64, Math.round(sz.w * k)), H = Math.max(64, Math.round(sz.h * k));
+  if (_bgTexDark && _bgTexDark._w === W && _bgTexDark._h === H) return _bgTexDark;
+  var narrow = sz.w < 700; // телефон: прежний тёмный спокойный фон; ПК и планшет: как на сайте
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var x = cv.getContext('2d');
+  var g = x.createLinearGradient(0, 0, 0, H);
+  if (narrow) { g.addColorStop(0, '#01030b'); g.addColorStop(0.55, '#010208'); g.addColorStop(1, '#000104'); }
+  else { g.addColorStop(0, '#050b20'); g.addColorStop(0.55, '#030714'); g.addColorStop(1, '#02040c'); }
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  var R = Math.max(W, H);
+  var glow = function(cx, cy, rx, ry, c) {
+    x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
+    var q = x.createRadialGradient(0, 0, 0, 0, 0, rx);
+    q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = q; x.fillRect(-cx * 2, -cy * 2 - H, W * 4, H * 4); x.restore();
+  };
+  glow(W * 0.7, 0, R * 0.42, Math.min(H * 0.55, R * 0.42), (narrow ? 'rgba(0,212,170,.07)' : 'rgba(0,212,170,.12)'));
+  glow(W, H * 0.6, R * 0.4, H * 0.5, (narrow ? 'rgba(40,90,220,.07)' : 'rgba(40,90,220,.11)'));
+  glow(0, H * 0.88, R * 0.38, H * 0.4, (narrow ? 'rgba(0,160,200,.05)' : 'rgba(0,160,200,.09)'));
+  // сетка 64 px, видна в середине и тает к краям
+  var gl = document.createElement('canvas'); gl.width = W; gl.height = H;
+  var gx = gl.getContext('2d');
+  var cell = narrow ? 32 : 64;
+  gx.strokeStyle = narrow ? 'rgba(255,255,255,.015)' : 'rgba(255,255,255,.035)'; gx.lineWidth = 1;
+  for (var kx = 0; kx <= W; kx += cell) { gx.beginPath(); gx.moveTo(kx + 0.5, 0); gx.lineTo(kx + 0.5, H); gx.stroke(); }
+  for (var my = 0; my <= H; my += cell) { gx.beginPath(); gx.moveTo(0, my + 0.5); gx.lineTo(W, my + 0.5); gx.stroke(); }
+  gx.globalCompositeOperation = 'destination-in';
+  gx.save(); gx.translate(W * 0.6, H * 0.35); gx.scale(1, (H * 0.7) / (W * 0.8));
+  var mk = gx.createRadialGradient(0, 0, 0, 0, 0, W * 0.8);
+  mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(0.4, 'rgba(0,0,0,1)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
+  gx.fillStyle = mk; gx.fillRect(-W * 2, -W * 2, W * 4, W * 4); gx.restore();
+  x.drawImage(gl, 0, 0);
+  if (_bgTexDark) _bgTexDark.dispose();
+  _bgTexDark = new THREE.CanvasTexture(cv);
+  _bgTexDark._w = W; _bgTexDark._h = H;
+  _bgTexDark.colorSpace = THREE.SRGBColorSpace || undefined;
+  _bgTexDark.minFilter = THREE.LinearFilter; _bgTexDark.generateMipmaps = false;
   return _bgTexDark;
 }
 function _lightBgTexture() {
@@ -1219,6 +1242,18 @@ async function buildSceneAsync() {
         } catch (eHole) { /* malformed hole path — skip accent outline, panel still renders */ }
       });
     }
+    // Выемки в самом контуре (скос, дуга, угол): рёбра контура, которые не лежат на прямоугольнике детали, — жёлтым.
+    if (part.poly && part.poly.length >= 4) {
+      try {
+        var _nb = _notchEdgeSegments(part.poly, panelT, sc);
+        if (_nb) {
+          var _ng = new THREE.BufferGeometry();
+          _ng.setAttribute('position', new THREE.Float32BufferAttribute(_nb, 3));
+          _collectAccentRawSegments(part.id, _ng, panelMesh.position, panelMesh.quaternion);
+          _ng.dispose();
+        }
+      } catch (eNotch) { /* контур без выемок остаётся обычным */ }
+    }
     // Build detail overlays (grooves, holes, edges — cutouts are now in the shape)
     var details = buildPartDetails(part, panelMesh);
     if (details.length) {
@@ -1528,6 +1563,40 @@ function renderProcessingInfo(partData) {
   if (!counts.length) return "";
   return '<div style="margin-top:6px;font-size:10px;color:var(--text-tertiary)">' + counts.join(" · ") + '</div>';
 }
+// Рёбра контура детали вне её прямоугольника (выемка, скос, дуга). Возвращает пары точек в метрах
+// (верх и низ толщины + вертикали на концах участка и на острых углах) или null, если контур прямоугольный.
+function _notchEdgeSegments(poly, panelT, sc) {
+  var n = poly.length, i, maxX = 0, maxY = 0;
+  for (i = 0; i < n; i++) { if (poly[i][0] > maxX) maxX = poly[i][0]; if (poly[i][1] > maxY) maxY = poly[i][1]; }
+  var eps = 0.05;
+  function onBox(a, b) {
+    return (Math.abs(a[0]) < eps && Math.abs(b[0]) < eps) || (Math.abs(a[0] - maxX) < eps && Math.abs(b[0] - maxX) < eps) ||
+           (Math.abs(a[1]) < eps && Math.abs(b[1]) < eps) || (Math.abs(a[1] - maxY) < eps && Math.abs(b[1] - maxY) < eps);
+  }
+  var off = [];
+  for (i = 0; i < n; i++) off.push(!onBox(poly[i], poly[(i + 1) % n]));
+  var out = [], any = false;
+  function seg(a, b, z) { out.push(a[0] * sc, a[1] * sc, z, b[0] * sc, b[1] * sc, z); }
+  function vert(p) { out.push(p[0] * sc, p[1] * sc, 0, p[0] * sc, p[1] * sc, panelT); }
+  for (i = 0; i < n; i++) {
+    if (!off[i]) continue;
+    any = true;
+    var a = poly[i], b = poly[(i + 1) % n];
+    seg(a, b, 0); seg(a, b, panelT);
+    var prev = (i + n - 1) % n;
+    // вертикаль в начале ребра: начало участка или острый угол (более 15°)
+    var startRun = !off[prev];
+    var sharp = false;
+    if (!startRun) {
+      var p0 = poly[prev], ax = a[0] - p0[0], ay = a[1] - p0[1], bx = b[0] - a[0], by = b[1] - a[1];
+      var la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      if (la > 0 && lb > 0) sharp = (ax * bx + ay * by) / (la * lb) < Math.cos(15 * Math.PI / 180);
+    }
+    if (startRun || sharp) vert(a);
+    if (!off[(i + 1) % n]) vert(b);
+  }
+  return any ? out : null;
+}
 function findNeighbors(part) {
   if (!fastenerData.length || !part) return [];
   var neighbors = [];
@@ -1547,6 +1616,27 @@ function navigateToNeighbor(code) {
 }
 var sheetCollapsed = false;
 var _currentSheetPartId = null;
+// Мини-чертёж детали для карточки: контур (с вырезами), размеры по сторонам, отверстия/пазы если есть координаты.
+function _partDrawing(part) {
+  var L = +part.L || 0, W = +part.W || 0;
+  if (!(L > 0 && W > 0)) return '';
+  var poly = (part.poly && part.poly.length >= 3) ? part.poly : [[0, 0], [L, 0], [L, W], [0, W]];
+  var vw = 300, vh = 120, padX = 26, padY = 22;
+  var sc = Math.min((vw - padX * 2) / L, (vh - padY * 2) / W);
+  var ox = (vw - L * sc) / 2, oy = (vh - W * sc) / 2;
+  function pt(q) { return (ox + q[0] * sc).toFixed(1) + ',' + (oy + (W - q[1]) * sc).toFixed(1); }
+  var d = 'M' + poly.map(pt).join(' L') + ' Z';
+  (part.polyHoles || []).forEach(function(h) { if (h && h.length >= 3) d += ' M' + h.map(pt).join(' L') + ' Z'; });
+  var x1 = ox, x2 = ox + L * sc, y1 = oy, y2 = oy + W * sc;
+  return '<div class="pp-draw"><svg viewBox="0 0 ' + vw + ' ' + vh + '" role="img" aria-label="Чертёж детали">' +
+    '<path d="' + d + '" fill="rgba(0,212,170,.10)" stroke="#00d4aa" stroke-width="1.6" fill-rule="evenodd"/>' +
+    '<line x1="' + x1 + '" y1="' + (y1 - 9) + '" x2="' + x2 + '" y2="' + (y1 - 9) + '" stroke="currentColor" stroke-opacity=".35"/>' +
+    '<text x="' + ((x1 + x2) / 2) + '" y="' + (y1 - 13) + '" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".65" font-family="JetBrains Mono,monospace">' + L + '</text>' +
+    '<line x1="' + (x2 + 9) + '" y1="' + y1 + '" x2="' + (x2 + 9) + '" y2="' + y2 + '" stroke="currentColor" stroke-opacity=".35"/>' +
+    '<text x="' + (x2 + 13) + '" y="' + ((y1 + y2) / 2 + 3) + '" font-size="9" fill="currentColor" fill-opacity=".65" font-family="JetBrains Mono,monospace">' + W + '</text>' +
+    '</svg></div>';
+}
+
 function updateSheet(part) {
   if (part && _currentSheetPartId === part.id) return;
   _currentSheetPartId = part ? part.id : null;
@@ -1569,30 +1659,31 @@ function updateSheet(part) {
   var neighbors = findNeighbors(part);
   if (previewCodeEl) {
     var dims = (part.L || '?') + '×' + (part.W || '?') + '×' + (part.T || '?');
-    previewCodeEl.textContent = (displayCode || '—') + '  ' + dims + '  ' + (part.name || '');
+    previewCodeEl.textContent = (displayCode || '—') + '  ' + dims + '  ' + (part.name || '') + (part.notes ? '  ✎' : '');
   }
   var _h = ['<div class="detail-card">'];
-  _h.push('<div style="font-size:18px;font-weight:700;color:var(--code-color);font-family:Monaco,Menlo,monospace;margin-bottom:4px">' + escapeHtml(displayCode || '—') + '</div>');
-  if (displayCode2) {
-    _h.push('<div style="font-size:11px;color:var(--text-tertiary);font-family:Monaco,Menlo,monospace;margin-bottom:6px">' + escapeHtml(displayCode2) + '</div>');
-  }
-  _h.push('<div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:8px">' + escapeHtml(part.name || '—') + '</div>');
-  _h.push('<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">');
-  _h.push('<div class="dim"><span class="dim-label">Д</span><span class="dim-value">' + (part.L || '—') + '</span></div>');
-  _h.push('<div class="dim"><span class="dim-label">Ш</span><span class="dim-value">' + (part.W || '—') + '</span></div>');
-  _h.push('<div class="dim"><span class="dim-label">Т</span><span class="dim-value">' + (part.T || '—') + '</span></div>');
-  _h.push('<span class="material-tag">' + escapeHtml(part.material || 'Материал') + '</span>');
+  var pk = escapeHtml;
+  var edgesArr = part.edges || [];
+  var edgeTxt = edgesArr.length ? (edgesArr.length + ' ' + (edgesArr.length === 1 ? 'сторона' : (edgesArr.length < 5 ? 'стороны' : 'сторон')) + (edgesArr[0] && edgesArr[0].thickness ? ' · ' + edgesArr[0].thickness + ' мм' : '')) : '';
+  var modParts0 = (modKey !== 'HARDWARE' && modKey !== 'OTHER') ? (moduleMap.get(modKey) || []) : [];
+  var partIndex0 = modParts0.indexOf(part) + 1;
+  _h.push('<div class="pp-top"><span class="pp-code">' + pk(displayCode || '—') + '</span><span class="status-badge ' + (isScanned ? 'scanned' : 'waiting') + '">' + (isScanned ? 'СОБРАНО' : 'ОСТАЛОСЬ') + '</span></div>');
+  _h.push('<div class="pp-name">' + pk(part.name || '—') + '</div>');
+  _h.push('<div class="pp-sub">' + pk(modName || '') + (partIndex0 > 0 ? ' · деталь ' + partIndex0 + ' из ' + modParts0.length : '') + (displayCode2 ? ' · ' + pk(displayCode2) : '') + '</div>');
+  _h.push('<div class="pp-dims"><div><b>' + (part.L || '—') + '</b><i>длина, мм</i></div><div><b>' + (part.W || '—') + '</b><i>ширина, мм</i></div><div><b>' + (part.T || '—') + '</b><i>толщина, мм</i></div></div>');
+  _h.push(_partDrawing(part));
+  _h.push('<div class="pp-rows">');
+  _h.push('<div class="pp-row"><span>Материал</span><b>' + pk(part.material || '—') + '</b></div>');
+  if (edgeTxt) _h.push('<div class="pp-row"><span>Кромка</span><b>' + edgeTxt + '</b></div>');
+  var pcs = [];
+  if ((part.holes || []).length) pcs.push('отверстий ' + part.holes.length);
+  if ((part.pockets || []).length) pcs.push('пазов ' + part.pockets.length);
+  if ((part.cuts || part.cutouts || []).length) pcs.push('вырезов ' + (part.cuts || part.cutouts).length);
+  if (pcs.length) _h.push('<div class="pp-row"><span>Обработка</span><b>' + pcs.join(' · ') + '</b></div>');
   _h.push('</div>');
-  _h.push('<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">');
-  _h.push('<span class="status-badge ' + (isScanned ? 'scanned' : 'waiting') + '">' + (isScanned ? 'СОБРАНО' : 'ОЖИДАЕТ') + '</span>');
-  _h.push('<span class="module-badge" style="color:' + modColor + ';background:' + modColor + '18;border-color:' + modColor + '30">' + modName + '</span>');
-  _h.push('</div>');
-  if (modKey !== 'HARDWARE' && modKey !== 'OTHER') {
-    var modParts = moduleMap.get(modKey) || [];
-    var partIndex = modParts.indexOf(part) + 1;
-    if (partIndex > 0) {
-      _h.push('<div class="assembly-hint">' + modName + ' — деталь ' + partIndex + ' из ' + modParts.length + ' в модуле</div>');
-    }
+  if (part.notes) {
+    // Заметка конструктора из Базиса (например, «кромить с двух сторон»): показываем как есть, текстом.
+    _h.push('<div class="part-note"><div class="part-note-title">Заметка</div><div class="part-note-text">' + pk(String(part.notes)) + '</div></div>');
   }
   if (neighbors.length) {
     _h.push('<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">');
@@ -1604,7 +1695,6 @@ function updateSheet(part) {
     });
     _h.push('</div></div>');
   }
-  _h.push(renderProcessingInfo(part));
   _h.push('<div class="action-buttons">');
   var safeCodeAttr = JSON.stringify(displayCode || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   _h.push('<div class="action-btn" onclick="handleScan(' + safeCodeAttr + ')">Скан</div>');
@@ -2051,9 +2141,33 @@ function scanToast(found) {
   if (found.allDone) return "ℹ️ " + name + ": все " + found.copies + " шт. уже отмечены";
   return "✅ " + name + (found.copies > 1 ? " (" + found.copiesDone + " из " + found.copies + ") — подсвечены все " + found.copies : "");
 }
+// Вспышка при скане: изумрудное кольцо по краям экрана, плашка «найдено», лёгкая вибрация.
+function scanPulse(ok, title, sub) {
+  var el = document.getElementById("scanPulse");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "scanPulse";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<div class="sp-edge"></div><div class="sp-pill"><i></i><div><b></b><span></span></div></div>';
+    document.body.appendChild(el);
+  }
+  el.classList.remove("show", "bad");
+  void el.offsetWidth; // перезапуск анимации
+  el.classList.toggle("bad", !ok);
+  el.querySelector("i").textContent = ok ? "✓" : "✕";
+  el.querySelector("b").textContent = title || "";
+  el.querySelector("span").textContent = sub || "";
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(function() { el.classList.remove("show"); }, 1700);
+  try { if (navigator.vibrate) navigator.vibrate(ok ? 25 : [40, 40, 40]); } catch (e) {}
+  var sv = document.querySelector(".stat-value");
+  if (ok && sv) { sv.classList.remove("bump"); void sv.offsetWidth; sv.classList.add("bump"); }
+}
 function handleScan(scanData) {
   var found = findPartByScan(parts, scannedSet, scanData, idMode);
   if (!found) {
+    scanPulse(false, "Деталь не найдена", String(scanData).slice(0, 40));
     showToast("❌ Деталь не найдена: «" + String(scanData).slice(0, 40) + "»");
     return;
   }
@@ -2061,6 +2175,7 @@ function handleScan(scanData) {
   scannedSet.add(foundPart.id);
   updateStats();
   selectCopies(found);
+  scanPulse(true, (foundPart.code || foundPart.position || "Деталь") + " найдено", (foundPart.name || "") + "  ·  " + scannedSet.size + " / " + parts.length);
   showToast(scanToast(found));
   saveProgress();
   renderPartsList();
@@ -2272,8 +2387,32 @@ initEvents({
   toggleTheme, toggleVisibility, showAllParts, toggleXray, toggleExplode,
   toggleCSGVisibility, toggleDims, toggleRuler, resetProgress, showStats, printSpecification,
   selectPart, buildModuleMap, centerCamera, handleFileLoad: function(file) {
+    if (isSkpName(file.name)) {
+      // SketchUp: только панели корпуса и только для просмотра (кодов деталей в файле нет)
+      showToast("Читаю файл SketchUp…");
+      var skpTitle = file.name.replace(/\.skp$/i, "");
+      file.arrayBuffer().then(function(buf) { return parseSkpProject(buf, { title: skpTitle }); }).then(function(res) {
+        var text = JSON.stringify(res);
+        openProjectText(text, skpTitle, projectId(file.name, text));
+      }).catch(function(err) {
+        showToast("❌ " + (err && err.message ? err.message : "Не удалось прочитать файл SketchUp"));
+      });
+      return;
+    }
+    if (isB3DName(file.name)) {
+      // Файл Базиса читаем сами, без скрипта экспорта: превращаем в тот же JSON и открываем как обычно.
+      showToast("Читаю файл Базиса…");
+      file.arrayBuffer().then(function(buf) { return parseB3D(buf); }).then(function(res) {
+        var text = JSON.stringify(res);
+        var title = file.name.replace(/\.b3d$/i, "");
+        openProjectText(text, title, projectId(file.name, text));
+      }).catch(function(err) {
+        showToast("❌ " + (err && err.message ? err.message : "Не удалось прочитать файл Базиса"));
+      });
+      return;
+    }
     if (!file.name.toLowerCase().endsWith('.json')) {
-      showToast("❌ Только JSON файлы поддерживаются");
+      showToast("❌ Поддерживаются файлы .json, .b3d (Базис) и .skp (SketchUp)");
       return;
     }
     var reader = new FileReader();
@@ -2285,6 +2424,13 @@ initEvents({
     reader.onerror = function() { showToast("❌ Не удалось прочитать файл"); };
     reader.readAsText(file, "UTF-8");
   }
+});
+
+document.addEventListener("click", function(e) {
+  if (!e.target.closest || !e.target.closest("#shareBtn")) return;
+  var c = window.__shareCtx;
+  if (!c) { showToast("Ссылку можно сделать для проекта из SketchUp"); return; }
+  openShare({ db: db, auth: auth, getText: function() { return c.text; }, title: c.title, projectKey: c.key, toast: showToast });
 });
 
 // Открыть проект из текста JSON (из файла или из «Моих проектов») и запомнить его в «Моих проектах».
@@ -2319,6 +2465,9 @@ function openProjectText(text, title, id) {
     hideOverlay();
     return;
   }
+  // Проект из SketchUp — только просмотр: без скана, прогресса и чеклиста
+  document.body.classList.toggle("view-only", !!data.viewOnly);
+  window.__shareCtx = data.viewOnly ? { text: text, title: title || data.projectName || "Проект", key: id } : null;
   setParts(loadedParts);
   setFastenerData(data.fasteners || []);
   setDimsData(data.dims || []);
@@ -2591,6 +2740,7 @@ function _scheduleFit() {
   _resizeTimer = setTimeout(() => {
     if (!renderer || !camera) return; // 3D ещё не создан (экран входа)
     _fitRenderer(renderer, camera);
+    if (scene && isDarkTheme) scene.background = _darkBgTexture();
     setNeedsRender(true);
   }, 100);
 }

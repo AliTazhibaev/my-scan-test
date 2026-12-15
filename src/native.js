@@ -5,6 +5,17 @@
 // - в приложении для магазинов нет ссылок на оплату (правила Google/Apple).
 // ============================================================
 
+import { parseB3D } from './b3d.js';
+
+// Файл Базиса (.b3d) → тот же JSON, что у скрипта экспорта; дальше всё как с обычным проектом.
+function b3dToProject(bytes, name, opts) {
+  return parseB3D(bytes).then(function (res) {
+    opts.openShared(JSON.stringify(res), String(name || 'Проект.b3d').replace(/\.b3d$/i, '.json'));
+  }).catch(function (err) {
+    if (opts.onShareError) opts.onShareError(err && err.message ? err.message : 'Не удалось прочитать файл Базиса');
+  });
+}
+
 export function isNative() {
   try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
   catch (e) { return false; }
@@ -39,9 +50,11 @@ export function initNative(opts) {
       var name = decodeURIComponent(url.split('/').pop() || 'Проект.json');
       // iPhone кладёт повторно открытый файл как «имя-1.json», «имя-2.json» — это тот же проект.
       name = name.replace(/-\d+(\.json)$/i, '$1');
+      var isB3d = /\.b3d$/i.test(name);
+      name = name.replace(/-\d+(\.b3d)$/i, '$1');
       fetch(window.Capacitor.convertFileSrc(url))
-        .then(function (r) { if (!r.ok) throw new Error('read'); return r.text(); })
-        .then(function (text) { opts.openShared(text, name); })
+        .then(function (r) { if (!r.ok) throw new Error('read'); return isB3d ? r.arrayBuffer() : r.text(); })
+        .then(function (body) { return isB3d ? b3dToProject(new Uint8Array(body), name, opts) : opts.openShared(body, name); })
         .catch(function () { if (opts.onShareError) opts.onShareError('Не удалось открыть файл'); });
     };
     App.addListener('appUrlOpen', function (e) { openFileUrl(e && e.url); });
@@ -52,6 +65,13 @@ export function initNative(opts) {
   if (Share) {
     var deliver = function (data) {
       if (data && data.error && opts.onShareError) { opts.onShareError(data.error); return; }
+      if (data && data.b3d) {
+        // Android присылает файл Базиса как base64
+        var bin = atob(data.b3d), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        b3dToProject(bytes, data.name, opts);
+        return;
+      }
       if (!data || !data.text) return;
       opts.openShared(data.text, data.name || 'Проект.json');
     };
