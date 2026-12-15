@@ -1974,6 +1974,7 @@ function toggleXray() {
   }
 }
 function toggleExplode() {
+  _introToken++; // останавливаем анимацию сборки
   setExplodeActive(!explodeActive);
   document.getElementById("explodeBtn").classList.toggle("active", explodeActive);
   if (!explodeActive) {
@@ -2044,7 +2045,7 @@ function applyExplode() {
 // _doRenderPartsList, createPartItem handled by src/ui.js
 function showStats() {
   if (parts.length === 0) {
-    showToast("📁 Сначала загрузите JSON");
+    showToast("📁 Сначала загрузите проект");
     return;
   }
   var totalMass = massKg(parts);
@@ -2089,7 +2090,7 @@ function showStats() {
 }
 function printSpecification() {
   if (parts.length === 0) {
-    showToast("📁 Сначала загрузите JSON");
+    showToast("📁 Сначала загрузите проект");
     return;
   }
   let printHtml = "<html><head><title>Спецификация</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left}th{background:#f0f0f0;font-weight:700}.mod{background:#e8e8ff;font-weight:700}</style></head><body>";
@@ -2226,7 +2227,7 @@ function resetProgress() {
 // === Checklist (ОТК / проверка сборки) ===
 var _checklistOpen = false;
 function openChecklist() {
-  if (parts.length === 0) { showToast("📁 Сначала загрузите JSON"); return; }
+  if (parts.length === 0) { showToast("📁 Сначала загрузите проект"); return; }
   closeDrawer();
   _checklistOpen = true;
   document.getElementById("checklistPanel").style.display = "flex";
@@ -2430,7 +2431,7 @@ initEvents({
 document.addEventListener("click", function(e) {
   if (!e.target.closest || !e.target.closest("#shareBtn")) return;
   var c = window.__shareCtx;
-  if (!c) { showToast("Ссылку можно сделать для проекта из SketchUp"); return; }
+  if (!c) { showToast("Сначала откройте проект"); return; }
   openShare({ db: db, auth: auth, getText: function() { return c.text; }, title: c.title, projectKey: c.key, toast: showToast });
 });
 
@@ -2462,13 +2463,13 @@ function openProjectText(text, title, id) {
   }
   if (!Array.isArray(loadedParts) || loadedParts.length === 0) {
     clearTimeout(_loadSafetyTimer);
-    showToast("❌ Неверный формат JSON — массив деталей пуст");
+    showToast("❌ Неверный формат файла — деталей нет");
     hideOverlay();
     return;
   }
   // Проект из SketchUp — только просмотр: без скана, прогресса и чеклиста
   document.body.classList.toggle("view-only", !!data.viewOnly);
-  window.__shareCtx = data.viewOnly ? { text: text, title: title || data.projectName || "Проект", key: id } : null;
+  window.__shareCtx = { text: text, title: title || data.projectName || "Проект", key: id };
   setParts(loadedParts);
   setFastenerData(data.fasteners || []);
   setDimsData(data.dims || []);
@@ -2511,12 +2512,49 @@ function openProjectText(text, title, id) {
 function reducedMotion() {
   try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
 }
+var _introToken = 0;
 function playAssembleIntro() {
   if (explodeActive || reducedMotion() || !originalPositions.size) return;
   setExplodeModuleKey(null);
-  setExplodeProgress(0.85);
-  applyExplode();
-  setTimeout(function() { animateExplodeTo(0, 1300, true); }, 120);
+  setExplodeProgress(0);
+  var token = ++_introToken;
+  var center = new THREE.Vector3(), n = 0;
+  originalPositions.forEach(function(p) { center.add(p); n++; });
+  if (!n) return;
+  center.divideScalar(n);
+  var minY = Infinity, maxY = -Infinity;
+  originalPositions.forEach(function(p) { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; });
+  var span = Math.max(maxY - minY, 0.0001);
+  var items = [];
+  parts.forEach(function(part) {
+    var mesh = meshMap.get(part.id), orig = originalPositions.get(part.id);
+    if (!mesh || !orig) return;
+    var dir = new THREE.Vector3().subVectors(orig, center), dist = dir.length();
+    if (dist > 0.001) dir.normalize();
+    // волна снизу вверх: нижние детали собираются первыми
+    items.push({ mesh: mesh, orig: orig, off: dir.multiplyScalar(dist * 0.9 + 0.05), delay: ((orig.y - minY) / span) * 800 + Math.random() * 120 });
+  });
+  var DUR = 1000, start = performance.now() + 150;
+  items.forEach(function(it) { it.mesh.position.copy(it.orig).add(it.off); it.mesh.material.emissive.setHex(0x00D4AA); it.mesh.material.emissiveIntensity = 0.5; });
+  _syncAllEdgeOffsets();
+  setNeedsRender(true);
+  function frame(now) {
+    if (token !== _introToken) return; // открыли другой проект или запустили взрыв
+    var alive = false;
+    items.forEach(function(it) {
+      var t = Math.min(Math.max((now - start - it.delay) / DUR, 0), 1);
+      var e = 1 - Math.pow(1 - t, 4);
+      it.mesh.position.set(it.orig.x + it.off.x * (1 - e), it.orig.y + it.off.y * (1 - e), it.orig.z + it.off.z * (1 - e));
+      // изумрудное свечение гаснет, когда деталь встала на место
+      it.mesh.material.emissiveIntensity = 0.5 * (1 - e) * (1 - e);
+      if (t < 1) alive = true;
+    });
+    _syncAllEdgeOffsets();
+    setNeedsRender(true);
+    if (alive) requestAnimationFrame(frame);
+    else items.forEach(function(it) { it.mesh.position.copy(it.orig); it.mesh.material.emissive.setHex(0); it.mesh.material.emissiveIntensity = 0; _syncAllEdgeOffsets(); setNeedsRender(true); });
+  }
+  requestAnimationFrame(frame);
 }
 
 // Праздник: короткий салют, когда модуль или весь проект проверен.

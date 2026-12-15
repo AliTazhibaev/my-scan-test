@@ -159,8 +159,8 @@ export function initEvents(deps) {
     var files = e.dataTransfer && e.dataTransfer.files;
     if (files && files.length > 0) {
       var file = files[0];
-      if (!file.name.endsWith('.json')) {
-        showToast('❌ Только JSON файлы поддерживаются');
+      if (!/\.(json|b3d|skp)$/i.test(file.name)) {
+        showToast('❌ Поддерживаются файлы .json, .b3d (Базис) и .skp (SketchUp)');
         return;
       }
       handleFileLoad(file);

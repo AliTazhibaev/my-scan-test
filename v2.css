@@ -272,3 +272,48 @@ body:not(.light-theme) .empty-card { background: rgba(14, 16, 20, 0.88) !importa
 @media (prefers-reduced-motion: reduce) {
   #scanPulse .sp-edge, #scanPulse .sp-pill, .stat-value.bump { animation-duration: 0.01s !important; }
 }
+
+/* ===== Живые шторки и кнопки ===== */
+/* шторка меню и карточка детали выезжают с лёгкой пружиной (на телефоне) */
+@media (max-width: 1099px) {
+  .drawer { transition: transform .5s cubic-bezier(.22, 1.15, .36, 1), opacity .3s ease !important; }
+  .bottom-sheet { transition: transform .5s cubic-bezier(.22, 1.1, .36, 1), max-height .45s cubic-bezier(.22, 1, .36, 1), opacity .3s ease !important; }
+}
+/* на ПК панели при старте плавно выплывают с краёв */
+@media (min-width: 1100px) {
+  .drawer { animation: aivoFromLeft .7s cubic-bezier(.16, 1, .3, 1) both; }
+  .bottom-toolbar { animation: aivoFromBottom .7s .12s cubic-bezier(.16, 1, .3, 1) both; }
+  .top-panel { animation: aivoFromTop .6s cubic-bezier(.16, 1, .3, 1) both; }
+  .bottom-sheet.open { animation: aivoFromRight .5s cubic-bezier(.16, 1, .3, 1) both; }
+}
+@keyframes aivoFromLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes aivoFromRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes aivoFromBottom { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes aivoFromTop { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
+
+/* стрелка модуля поворачивается */
+.module-header .module-arrow, .module-header .arrow { transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+
+/* кнопки: приподнимаются, светятся по краю, при нажатии «вдавливаются» */
+.toolbar-btn, .drawer-action-btn, .action-btn, .upload-btn, .modal-btn {
+  transition: transform .22s cubic-bezier(.16, 1, .3, 1), background-color .2s, border-color .2s, box-shadow .25s !important; }
+.toolbar-btn:hover, .drawer-action-btn:hover, .action-btn:hover { transform: translateY(-2px); }
+.drawer-action-btn:hover, .action-btn:hover { border-color: rgba(0, 212, 170, 0.45); box-shadow: 0 8px 22px -12px rgba(0, 212, 170, 0.6); }
+.toolbar-btn:active, .drawer-action-btn:active, .action-btn:active, .upload-btn:active, .modal-btn:active { transform: scale(.94) !important; transition-duration: .08s !important; }
+.toolbar-btn svg { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.toolbar-btn:hover svg { transform: translateY(-1px) scale(1.12); }
+/* включённый режим (рентген, взрыв…): светящаяся точка под кнопкой */
+.toolbar-btn.active { position: relative; }
+.toolbar-btn.active::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 14px; height: 3px; margin-left: -7px; border-radius: 3px;
+  background: var(--accent); box-shadow: 0 0 10px rgba(0, 212, 170, 0.9); animation: aivoDot .35s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes aivoDot { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+/* главная кнопка «Скан»: блик пробегает при наведении */
+#scanBtn { position: relative; overflow: hidden; }
+#scanBtn::before { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); opacity: 0; }
+#scanBtn:hover::before { opacity: 1; left: 130%; transition: left .7s ease, opacity .2s; }
+#scanBtn:active { box-shadow: 0 0 0 6px rgba(0, 212, 170, 0.25) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .drawer, .bottom-toolbar, .top-panel, .bottom-sheet.open, .toolbar-btn.active::after { animation: none !important; }
+  .toolbar-btn:hover, .drawer-action-btn:hover, .action-btn:hover { transform: none; }
+}

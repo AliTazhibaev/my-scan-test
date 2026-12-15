@@ -175,7 +175,7 @@ function _doRenderPartsList() {
   }
   const searchVal = document.getElementById('searchInput')?.value.toLowerCase() || '';
   if (parts.length === 0) {
-    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:11px">📁 Загрузите JSON файл для начала</div>';
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:11px">📁 Загрузите проект для начала</div>';
     return;
   }
   const fragment = document.createDocumentFragment();

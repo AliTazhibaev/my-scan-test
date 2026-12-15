@@ -6,6 +6,7 @@
 // ============================================================
 
 import { parseB3D } from './b3d.js';
+import { parseSkpProject } from './skp.js';
 
 // Файл Базиса (.b3d) → тот же JSON, что у скрипта экспорта; дальше всё как с обычным проектом.
 function b3dToProject(bytes, name, opts) {
@@ -13,6 +14,16 @@ function b3dToProject(bytes, name, opts) {
     opts.openShared(JSON.stringify(res), String(name || 'Проект.b3d').replace(/\.b3d$/i, '.json'));
   }).catch(function (err) {
     if (opts.onShareError) opts.onShareError(err && err.message ? err.message : 'Не удалось прочитать файл Базиса');
+  });
+}
+
+// Файл SketchUp (.skp) → проект только для просмотра (без сканирования).
+function skpToProject(bytes, name, opts) {
+  var title = String(name || 'Проект.skp').replace(/\.skp$/i, '');
+  return parseSkpProject(bytes, { title: title }).then(function (res) {
+    opts.openShared(JSON.stringify(res), title + '.json');
+  }).catch(function (err) {
+    if (opts.onShareError) opts.onShareError(err && err.message ? err.message : 'Не удалось прочитать файл SketchUp');
   });
 }
 
@@ -50,11 +61,16 @@ export function initNative(opts) {
       var name = decodeURIComponent(url.split('/').pop() || 'Проект.json');
       // iPhone кладёт повторно открытый файл как «имя-1.json», «имя-2.json» — это тот же проект.
       name = name.replace(/-\d+(\.json)$/i, '$1');
-      var isB3d = /\.b3d$/i.test(name);
-      name = name.replace(/-\d+(\.b3d)$/i, '$1');
+      var isB3d = /\.b3d$/i.test(name), isSkp = /\.skp$/i.test(name);
+      name = name.replace(/-\d+(\.(b3d|skp))$/i, '$1');
+      var binary = isB3d || isSkp;
       fetch(window.Capacitor.convertFileSrc(url))
-        .then(function (r) { if (!r.ok) throw new Error('read'); return isB3d ? r.arrayBuffer() : r.text(); })
-        .then(function (body) { return isB3d ? b3dToProject(new Uint8Array(body), name, opts) : opts.openShared(body, name); })
+        .then(function (r) { if (!r.ok) throw new Error('read'); return binary ? r.arrayBuffer() : r.text(); })
+        .then(function (body) {
+          if (isB3d) return b3dToProject(new Uint8Array(body), name, opts);
+          if (isSkp) return skpToProject(new Uint8Array(body), name, opts);
+          return opts.openShared(body, name);
+        })
         .catch(function () { if (opts.onShareError) opts.onShareError('Не удалось открыть файл'); });
     };
     App.addListener('appUrlOpen', function (e) { openFileUrl(e && e.url); });
@@ -65,11 +81,11 @@ export function initNative(opts) {
   if (Share) {
     var deliver = function (data) {
       if (data && data.error && opts.onShareError) { opts.onShareError(data.error); return; }
-      if (data && data.b3d) {
-        // Android присылает файл Базиса как base64
-        var bin = atob(data.b3d), bytes = new Uint8Array(bin.length);
+      if (data && (data.b3d || data.skp)) {
+        // Android присылает файл Базиса или SketchUp как base64
+        var bin = atob(data.b3d || data.skp), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        b3dToProject(bytes, data.name, opts);
+        if (data.skp) skpToProject(bytes, data.name, opts); else b3dToProject(bytes, data.name, opts);
         return;
       }
       if (!data || !data.text) return;

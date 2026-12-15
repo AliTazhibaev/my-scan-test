@@ -2500,5 +2500,4 @@ body.view-only #checklistBtn,
 body.view-only #resetProgressBtn,
 body.view-only .sheet-content .action-buttons .action-btn:first-child,
 body.view-only .sheet-content .status-badge { display: none !important; }
-.share-only{display:none}
-body.view-only .share-only{display:inline-flex}
+.share-only{display:inline-flex}

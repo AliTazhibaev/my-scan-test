@@ -747,6 +747,8 @@ export function createPartMaterial(partData, geoType) {
   var matName = partData.material || '';
   var info = classifyMaterial(matName);
   var baseColor = info.color;
+  // материал не опознан, но в файле (SketchUp) есть его цвет — берём его вместо серо-коричневого
+  if (info.cat === 'unknown' && partData.color) baseColor = partData.color;
   var isSmooth = info.smooth || false;
 
   // All panels transparent:true for xray, fully opaque by default

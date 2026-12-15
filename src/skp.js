@@ -54,19 +54,22 @@ function faceLoops(def, iu, iv, it, min, su, sv) {
   const emap = new Map();
   for (const e of def.edges) emap.set(e.id, e);
   let best = null, bestArea = 0;
+  const flats = []; // все плоские грани поперёк толщины: нужны, чтобы отличить глухую чашку от сквозного отверстия
   for (const f of def.faces) {
     if (f.hidden || !f.loops || !f.loops.length) continue;
     const n = [Math.abs(f.normal[0]), Math.abs(f.normal[1]), Math.abs(f.normal[2])];
     if (n[it] < 0.99) continue;
     const loop = f.loops[0];
     const pts = [];
+    let tRaw = null;
     for (const ce of loop) {
       const e = emap.get(ce.edgeId);
       if (!e) continue;
       const v = vmap.get(ce.orientation ? e.v1Id : e.v2Id) || vmap.get(e.v1Id);
-      if (v) pts.push([(([v.x, v.y, v.z])[iu] - min[iu]) * su, (([v.x, v.y, v.z])[iv] - min[iv]) * sv]);
+      if (v) { pts.push([(([v.x, v.y, v.z])[iu] - min[iu]) * su, (([v.x, v.y, v.z])[iv] - min[iv]) * sv]); tRaw = ([v.x, v.y, v.z])[it]; }
     }
     if (pts.length < 3) continue;
+    flats.push({ t: tRaw, u0: Math.min(...pts.map((q) => q[0])), u1: Math.max(...pts.map((q) => q[0])), v0: Math.min(...pts.map((q) => q[1])), v1: Math.max(...pts.map((q) => q[1])) });
     let ar = 0;
     for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; ar += p[0] * q[1] - q[0] * p[1]; }
     ar = Math.abs(ar / 2);
@@ -83,11 +86,14 @@ function faceLoops(def, iu, iv, it, min, su, sv) {
         }
         if (hp.length >= 3) holes.push(hp);
       }
-      best = { pts, holes };
+      best = { pts, holes, tBest: tRaw };
     }
   }
+  if (best) best.flats = flats;
   return best;
 }
+
+const HARDWARE_RE = /петл|ручк|направляющ|ножк|крепеж|крепёж|болт|винт|шуруп|шкант|эксцентрик|стяжк|доводчик|подъемник|подъёмник|газлифт|hinge|handle|slide|screw|\bleg\b|fastener|bolt|dowel/i;
 
 const hex2 = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
 
@@ -112,6 +118,8 @@ export async function parseSkpProject(input, opts) {
       const d = model.definitions.get(ins.refIdx);
       if (!d || ins.hidden) continue;
       if (ins.layer && /^holes?$/i.test(ins.layer)) continue;
+      // фурнитуру (петли, ручки, направляющие, ножки, крепёж) не берём: в просмотре только панели
+      if (HARDWARE_RE.test((ins.name || '') + ' ' + (d.name || ''))) continue;
       const W = mul(M, mat4(ins.matrix));
       const im = ins.materialId != null ? ins.materialId : mat;
       let take = false;
@@ -162,9 +170,25 @@ export async function parseSkpProject(input, opts) {
     const su = dim[iu] / ((bx.max[iu] - bx.min[iu]) || 1), sv = dim[iv] / ((bx.max[iv] - bx.min[iv]) || 1);
     let poly = [[0, 0], [r3(L), 0], [r3(L), r3(Wd)], [0, r3(Wd)]], polyHoles = [];
     const fl = faceLoops(d, iu, iv, it, bx.min, su, sv);
+    let pockets = [];
     if (fl && fl.pts.length > 4 || fl && fl.holes.length) {
       poly = fl.pts.map((p) => [r3(p[0]), r3(p[1])]);
-      polyHoles = fl.holes.map((h) => h.map((p) => [r3(p[0]), r3(p[1])]));
+      const st = dim[it] / ((bx.max[it] - bx.min[it]) || 1);
+      const flip = dot(az, At) < 0; // локальная ось Z детали направлена против оси толщины файла
+      const zOf = (t) => (flip ? (bx.max[it] - t) : (t - bx.min[it])) * st;
+      const Tl = dim[it];
+      const faceSide = zOf(fl.tBest) > Tl / 2 ? 'B' : 'A';
+      for (const h of fl.holes) {
+        const hu0 = Math.min(...h.map((q) => q[0])), hu1 = Math.max(...h.map((q) => q[0]));
+        const hv0 = Math.min(...h.map((q) => q[1])), hv1 = Math.max(...h.map((q) => q[1]));
+        // дно чашки: плоская грань на промежуточной глубине, лежащая внутри отверстия по размеру
+        const tol = 1.5;
+        const bottom = (fl.flats || []).find((g) => Math.abs(zOf(g.t) - zOf(fl.tBest)) > 0.3 && Math.abs(zOf(g.t) - (faceSide === 'B' ? 0 : Tl)) > 0.3
+          && Math.abs(g.u0 - hu0) < tol && Math.abs(g.u1 - hu1) < tol && Math.abs(g.v0 - hv0) < tol && Math.abs(g.v1 - hv1) < tol);
+        const pts = h.map((q) => [r3(q[0]), r3(q[1])]);
+        if (bottom) pockets.push({ t: 'poly', pts, face: faceSide, depth: r3(Math.abs(zOf(fl.tBest) - zOf(bottom.t))), name: 'чашка' });
+        else polyHoles.push(pts);
+      }
     }
     const mt = im != null ? mats.get(im) : null;
     const name = (ins.name || d.name || 'Деталь').trim();
@@ -185,6 +209,7 @@ export async function parseSkpProject(input, opts) {
       },
       edges: [], polyHoles, poly
     };
+    if (pockets.length) part.pockets = pockets;
     if (mt && mt.color) part.color = '#' + hex2(mt.color.r) + hex2(mt.color.g) + hex2(mt.color.b);
     parts.push(part);
   }

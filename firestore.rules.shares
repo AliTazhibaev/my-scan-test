@@ -4,8 +4,23 @@
 // Ссылки для согласования (клиенты открывают без входа)
 match /shares/{shareId} {
   // читать можно только по точному коду и пока ссылка живая; списка нет
-  allow get: if resource.data.revoked == false
-             && resource.data.expiresAt > request.time;
+  // Ссылка ждёт клиента до expiresAt (сутки). Её открывают не больше двух человек (v1, v2).
+  // Час на просмотр отсчитывается от первого открытия (v1At), потом просмотр закрыт.
+  function liveShare(s) {
+    return s.revoked == false && s.expiresAt > request.time
+      && (s.get('v1At', null) == null || s.v1At + duration.value(30, 'm') > request.time);
+  }
+  allow get: if liveShare(resource.data);
+  // открытие клиентом: первый ставит v1 и время сервера, второй — v2; третий не вписывается
+  allow update: if liveShare(resource.data) && (
+      (resource.data.get('v1', null) == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v1', 'v1At'])
+        && request.resource.data.v1 is string && request.resource.data.v1.size() <= 40
+        && request.resource.data.v1At == request.time)
+      || (resource.data.get('v1', null) != null && resource.data.get('v2', null) == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v2'])
+        && request.resource.data.v2 is string && request.resource.data.v2.size() <= 40
+        && request.resource.data.v2 != resource.data.v1));
   allow list: if request.auth != null && resource.data.ownerUid == request.auth.uid;
   allow create: if request.auth != null
                 && request.resource.data.ownerUid == request.auth.uid
@@ -13,13 +28,12 @@ match /shares/{shareId} {
                 && request.resource.data.model is string
                 && request.resource.data.model.size() < 900000
                 && request.resource.data.expiresAt is timestamp
-                && request.resource.data.expiresAt < request.time + duration.value(61, 'd');
+                && request.resource.data.expiresAt <= request.time + duration.value(26, 'h');
   allow update, delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
 
   // ответы клиентов: писать может любой по живой ссылке, читает только владелец
   match /responses/{rid} {
-    allow create: if get(/databases/$(database)/documents/shares/$(shareId)).data.revoked == false
-                  && get(/databases/$(database)/documents/shares/$(shareId)).data.expiresAt > request.time
+    allow create: if liveShare(get(/databases/$(database)/documents/shares/$(shareId)).data)
                   && request.resource.data.keys().hasOnly(['status', 'name', 'comment', 'createdAt'])
                   && request.resource.data.status in ['approved', 'comments']
                   && request.resource.data.name is string
