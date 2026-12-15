@@ -1668,7 +1668,7 @@ function updateSheet(part) {
   var edgeTxt = edgesArr.length ? (edgesArr.length + ' ' + (edgesArr.length === 1 ? 'сторона' : (edgesArr.length < 5 ? 'стороны' : 'сторон')) + (edgesArr[0] && edgesArr[0].thickness ? ' · ' + edgesArr[0].thickness + ' мм' : '')) : '';
   var modParts0 = (modKey !== 'HARDWARE' && modKey !== 'OTHER') ? (moduleMap.get(modKey) || []) : [];
   var partIndex0 = modParts0.indexOf(part) + 1;
-  _h.push('<div class="pp-top"><span class="pp-code">' + pk(displayCode || '—') + '</span><span class="status-badge ' + (isScanned ? 'scanned' : 'waiting') + '">' + (isScanned ? 'СОБРАНО' : 'ОСТАЛОСЬ') + '</span></div>');
+  _h.push('<div class="pp-top"><span class="pp-code">' + pk(displayCode || '—') + '</span><span class="status-badge ' + (isScanned ? 'scanned' : 'waiting') + '">' + (isScanned ? 'Собрано' : 'Осталось') + '</span></div>');
   _h.push('<div class="pp-name">' + pk(part.name || '—') + '</div>');
   _h.push('<div class="pp-sub">' + pk(modName || '') + (partIndex0 > 0 ? ' · деталь ' + partIndex0 + ' из ' + modParts0.length : '') + (displayCode2 ? ' · ' + pk(displayCode2) : '') + '</div>');
   _h.push('<div class="pp-dims"><div><b>' + (part.L || '—') + '</b><i>длина, мм</i></div><div><b>' + (part.W || '—') + '</b><i>ширина, мм</i></div><div><b>' + (part.T || '—') + '</b><i>толщина, мм</i></div></div>');
@@ -1687,12 +1687,12 @@ function updateSheet(part) {
     _h.push('<div class="part-note"><div class="part-note-title">Заметка</div><div class="part-note-text">' + pk(String(part.notes)) + '</div></div>');
   }
   if (neighbors.length) {
-    _h.push('<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">');
-    _h.push('<div style="font-size:10px;font-weight:700;color:var(--text-tertiary);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:4px">Соседи</div>');
-    _h.push('<div style="display:flex;gap:4px;flex-wrap:wrap">');
+    _h.push('<div class="pp-nbs">');
+    _h.push('<div class="pp-nb-title">Соседи</div>');
+    _h.push('<div class="pp-nb-list">');
     neighbors.forEach(function(nb) {
       var safeNbAttr = JSON.stringify(nb || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      _h.push('<span onclick="navigateToNeighbor(' + safeNbAttr + ')" style="font-size:11px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--code-color);font-family:Monaco,Menlo,monospace;cursor:pointer">' + escapeHtml(nb) + '</span>');
+      _h.push('<span class="pp-nb" onclick="navigateToNeighbor(' + safeNbAttr + ')">' + escapeHtml(nb) + '</span>');
     });
     _h.push('</div></div>');
   }
@@ -2070,20 +2070,20 @@ function showStats() {
     tile(scannedSet.size, 'собрано', 'var(--success)') +
     tile('≈' + totalMass.toFixed(1), 'кг масса', 'var(--warning)') +
     '</div>';
-  html += head('МАТЕРИАЛЫ', mats.reduce(function(s, x) { return s + x.area; }, 0).toFixed(2) + ' м²', 'var(--accent)');
+  html += head('Материалы', mats.reduce(function(s, x) { return s + x.area; }, 0).toFixed(2) + ' м²', 'var(--accent)');
   mats.forEach(function(x) { html += row(x.name, x.count + ' шт · ' + x.area.toFixed(2) + ' м²', 'var(--accent)'); });
-  html += head('ФУРНИТУРА', furn.total + ' шт', '#ff9800');
+  html += head('Фурнитура', furn.total + ' шт', '#ff9800');
   if (furn.list.length) furn.list.forEach(function(x) { html += row(x.name, x.count + ' шт', '#ff9800'); });
   else html += '<div class="stat-empty">В файле нет фурнитуры</div>';
-  html += head('ПАЗЫ', grooves.count ? grooves.count + ' шт · ' + m(grooves.totalLen) : '0', '#F5B800');
+  html += head('Пазы', grooves.count ? grooves.count + ' шт · ' + m(grooves.totalLen) : '0', '#F5B800');
   if (grooves.list.length) grooves.list.forEach(function(x) { html += row(x.name, x.count + ' шт · ' + m(x.len), '#F5B800'); });
   else html += '<div class="stat-empty">Пазов нет</div>';
   if (grooves.cups.length) {
-    html += head('ВЫБОРКИ', grooves.cupCount + ' шт', '#F5B800');
+    html += head('Выборки', grooves.cupCount + ' шт', '#F5B800');
     grooves.cups.forEach(function(x) { html += row(x.name, x.count + ' шт', '#F5B800'); });
   }
   if (holes.total) {
-    html += head('ОТВЕРСТИЯ (Ø × глубина, мм)', holes.total + ' шт', 'var(--text-secondary)');
+    html += head('Отверстия (Ø × глубина, мм)', holes.total + ' шт', 'var(--text-secondary)');
     holes.list.forEach(function(x) { html += row(x.name, x.count + ' шт', 'var(--text-secondary)'); });
   }
   document.getElementById("statsContent").innerHTML = html;

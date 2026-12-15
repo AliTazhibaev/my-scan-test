@@ -53,7 +53,7 @@ export async function openShare(opts) {
   const body = b.querySelector('.share-body');
   b.classList.remove('hidden');
   const user = opts.auth.currentUser;
-  if (!user) { body.innerHTML = '<p style="margin-bottom:14px">Войдите в аккаунт, чтобы поделиться проектом.</p>'; return; }
+  if (!user) { body.innerHTML = '<p class="share-text">Войдите в аккаунт, чтобы поделиться проектом.</p>'; return; }
   const map = loadMap();
   let known = map[opts.projectKey];
   // состояние берём из базы (там время открытия клиентом); нет сети — по памяти устройства
@@ -62,9 +62,9 @@ export async function openShare(opts) {
     if (q.size) { const x = q.docs[0].data(); known = { id: q.docs[0].id, exp: x.expiresAt.toMillis(), opened: x.v1At && x.v1At.toMillis ? x.v1At.toMillis() : 0, n: (x.v1 ? 1 : 0) + (x.v2 ? 1 : 0), off: x.revoked === true }; }
   } catch (e) {}
   if (known) return showLink(body, opts, known);
-  body.innerHTML = '<h3 style="margin-bottom:8px">Поделиться для согласования</h3>' +
-    '<p style="opacity:.8;margin-bottom:14px;line-height:1.4">Клиент или дизайнер откроет ссылку без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Клиент открывает её без входа: ссылку откроют не больше двух человек. После первого открытия просмотр идёт 30 минут, потом закрывается. Ссылка делается один раз для проекта.</p>' +
-    '<button type="button" class="modal-btn share-make" style="width:100%">Создать ссылку</button>';
+  body.innerHTML = '<h3>Поделиться для согласования</h3>' +
+    '<p class="share-text">Клиент или дизайнер откроет ссылку без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Клиент открывает её без входа: ссылку откроют не больше двух человек. После первого открытия просмотр идёт 30 минут, потом закрывается. Ссылка делается один раз для проекта.</p>' +
+    '<button type="button" class="modal-btn share-make">Создать ссылку</button>';
   body.querySelector('.share-make').onclick = async function () {
     this.disabled = true; this.textContent = 'Создаю…';
     try {
@@ -82,7 +82,7 @@ export async function openShare(opts) {
       localStorage.setItem(LS, JSON.stringify(map));
       showLink(body, opts, rec);
     } catch (e) {
-      body.innerHTML = '<p>❌ ' + esc(e && e.message ? e.message : 'Не получилось создать ссылку') + '</p>';
+      body.innerHTML = '<p class="share-text">❌ ' + esc(e && e.message ? e.message : 'Не получилось создать ссылку') + '</p>';
     }
   };
 }
@@ -93,18 +93,18 @@ function showLink(body, opts, rec) {
   const url = base.replace(/\/$/, '') + '/view.html#' + rec.id;
   const st = stateOf(rec);
   if (!st.live) {
-    body.innerHTML = '<h3 style="margin-bottom:8px">Ссылка для клиента</h3>' +
-      '<p style="opacity:.8;margin-bottom:12px;line-height:1.4">' + st.text + ' Для этого проекта ссылка делается один раз.</p>' +
-      '<div class="share-res" style="margin-bottom:6px;font-size:14px;line-height:1.4">Ответы клиента: загружаю…</div>';
+    body.innerHTML = '<h3>Ссылка для клиента</h3>' +
+      '<p class="share-text">' + st.text + ' Для этого проекта ссылка делается один раз.</p>' +
+      '<div class="share-res">Ответы клиента: загружаю…</div>';
     return loadResponses(body, opts, rec);
   }
-  body.innerHTML = '<h3 style="margin-bottom:8px">Ссылка для клиента</h3>' +
-    '<input readonly class="share-url" value="' + esc(url) + '" style="width:100%;padding:11px;border-radius:10px;border:1px solid #3b5d7c;background:transparent;color:inherit;margin-bottom:10px">' +
-    '<div style="display:flex;gap:8px;margin-bottom:6px"><button type="button" class="modal-btn share-copy" style="flex:1">Копировать</button>' +
-    (navigator.share ? '<button type="button" class="modal-btn share-send" style="flex:1">Отправить</button>' : '') + '</div>' +
-    '<p style="opacity:.7;font-size:13px;margin-bottom:12px">' + esc(st.text) + '</p>' +
-    '<div class="share-res" style="margin-bottom:12px;font-size:14px;line-height:1.4">Ответы клиента: загружаю…</div>' +
-    '<button type="button" class="modal-btn secondary share-off" style="width:100%">Отключить ссылку</button>';
+  body.innerHTML = '<h3>Ссылка для клиента</h3>' +
+    '<input readonly class="share-url" aria-label="Ссылка для клиента" value="' + esc(url) + '">' +
+    '<div class="share-row"><button type="button" class="modal-btn share-copy">Копировать</button>' +
+    (navigator.share ? '<button type="button" class="modal-btn secondary share-send">Отправить</button>' : '') + '</div>' +
+    '<p class="share-state">' + esc(st.text) + '</p>' +
+    '<div class="share-res">Ответы клиента: загружаю…</div>' +
+    '<button type="button" class="modal-btn secondary share-off">Отключить ссылку</button>';
   body.querySelector('.share-copy').onclick = () => {
     const i = body.querySelector('.share-url'); i.select();
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => opts.toast('Ссылка скопирована'), () => { document.execCommand('copy'); opts.toast('Ссылка скопирована'); });
@@ -115,7 +115,7 @@ function showLink(body, opts, rec) {
     try {
       await opts.db.collection('shares').doc(rec.id).update({ revoked: true });
       const m = loadMap(); m[opts.projectKey] = { id: rec.id, exp: rec.exp, off: true }; localStorage.setItem(LS, JSON.stringify(m));
-      body.innerHTML = '<p>Ссылка отключена. Клиент её больше не откроет, новую для этого проекта сделать нельзя.</p>';
+      body.innerHTML = '<p class="share-text">Ссылка отключена. Клиент её больше не откроет, новую для этого проекта сделать нельзя.</p>';
     } catch (e) { opts.toast('❌ Не удалось отключить'); }
   };
   loadResponses(body, opts, rec);
@@ -127,8 +127,8 @@ function loadResponses(body, opts, rec) {
     if (!s.size) { el.textContent = 'Ответов пока нет.'; return; }
     el.innerHTML = s.docs.map((d) => {
       const x = d.data(); const t = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate().toLocaleString('ru-RU') : '';
-      return '<div style="margin-bottom:8px;padding:8px 10px;border-radius:10px;background:' + (x.status === 'approved' ? '#12a87422' : '#e0a02022') + '">' +
-        '<b>' + (x.status === 'approved' ? '✓ Согласовано' : '✎ Замечания') + '</b> — ' + esc(x.name) + ' <span style="opacity:.6">' + esc(t) + '</span>' +
+      return '<div class="share-resp' + (x.status === 'approved' ? ' ok' : '') + '">' +
+        '<b>' + (x.status === 'approved' ? 'Согласовано' : 'Замечания') + '</b> — ' + esc(x.name) + ' <time>' + esc(t) + '</time>' +
         (x.comment ? '<div>' + esc(x.comment) + '</div>' : '') + '</div>';
     }).join('');
   }).catch(() => { body.querySelector('.share-res').textContent = 'Ответы пока недоступны.'; });
