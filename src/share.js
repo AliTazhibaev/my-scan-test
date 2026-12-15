@@ -72,7 +72,9 @@ export async function openShare(opts) {
 }
 
 function showLink(body, opts, rec) {
-  const url = location.origin.replace(/\/$/, '') + '/view.html#' + rec.id;
+  // Ссылка всегда на сайт: внутри приложения (Android/iPhone) location.origin — это «localhost», такая ссылка у клиента не откроется.
+  const base = /(^|\.)aivoscan\.work$/.test(location.hostname) ? location.origin : 'https://aivoscan.work';
+  const url = base.replace(/\/$/, '') + '/view.html#' + rec.id;
   const left = Math.max(0, Math.ceil((rec.exp - Date.now()) / 86400000));
   body.innerHTML = '<h3 style="margin-bottom:8px">Ссылка для клиента</h3>' +
     '<input readonly class="share-url" value="' + esc(url) + '" style="width:100%;padding:11px;border-radius:10px;border:1px solid #3b5d7c;background:transparent;color:inherit;margin-bottom:10px">' +
