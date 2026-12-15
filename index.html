@@ -55,13 +55,13 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "Что нужно, чтобы начать?", "acceptedAnswer": { "@type": "Answer", "text": "Загрузите файл проекта из Базиса (.b3d) или SketchUp (.skp). Все детали сразу появятся в 3D-модели. Файл JSON тоже подходит." } },
-      { "@type": "Question", "name": "Нужно ли что-то устанавливать?", "acceptedAnswer": { "@type": "Answer", "text": "Нет, Aivo Scan работает в браузере. Есть и приложение: в App Store для iPhone и файл APK для Android." } },
-      { "@type": "Question", "name": "Как быстро найти нужную деталь?", "acceptedAnswer": { "@type": "Answer", "text": "Наведите камеру на QR-код детали, и она подсветится в 3D-модели. Деталь можно выбрать и вручную, в модели или в списке." } },
-      { "@type": "Question", "name": "Как отправить модель клиенту?", "acceptedAnswer": { "@type": "Answer", "text": "Нажмите «Клиенту» в меню проекта. Клиент или дизайнер откроет ссылку без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Ссылка делается один раз для проекта, открыть её могут двое, просмотр закрывается через 30 минут." } },
-      { "@type": "Question", "name": "Можно ли сканировать детали из SketchUp?", "acceptedAnswer": { "@type": "Answer", "text": "Файл SketchUp нужен для просмотра и согласования: кодов деталей в нём нет. Сканирование QR и пошаговая сборка работают с проектами из Базиса." } },
-      { "@type": "Question", "name": "Можно ли подготовить фрезеровку для ЧПУ?", "acceptedAnswer": { "@type": "Answer", "text": "Да. Выберите профиль фрезеровки для фасада, настройте параметры и экспортируйте DXF-файл для станка с ЧПУ." } },
-      { "@type": "Question", "name": "Сколько это стоит и как получить доступ?", "acceptedAnswer": { "@type": "Answer", "text": "Цех: 2 500 сом в месяц или 20 000 сом в год, один аккаунт и до 5 устройств. Сборщик: 800 сом в месяц или 6 500 сом в год, до 2 устройств. Оплата по QR через M Bank на странице тарифов." } }
+      {"@type": "Question", "name": "Что нужно, чтобы начать?", "acceptedAnswer": {"@type": "Answer", "text": "Файл проекта из Базиса (.b3d) или SketchUp (.skp). Откройте его в приложении, и все детали появятся в 3D."}},
+      {"@type": "Question", "name": "Нужно ли что-то устанавливать?", "acceptedAnswer": {"@type": "Answer", "text": "Не обязательно. Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android."}},
+      {"@type": "Question", "name": "Работает ли сканирование с проектами из SketchUp?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса."}},
+      {"@type": "Question", "name": "Как отправить модель клиенту?", "acceptedAnswer": {"@type": "Answer", "text": "Откройте проект и нажмите «Клиенту» в меню. Получится ссылка. Клиент откроет её без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Открыть ссылку могут двое, работает она 30 минут после первого открытия."}},
+      {"@type": "Question", "name": "Можно ли сделать файл для ЧПУ?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Выберите профиль фрезеровки для фасада, настройте его и сохраните DXF-файл для станка."}},
+      {"@type": "Question", "name": "Пойдёт ли на старом телефоне?", "acceptedAnswer": {"@type": "Answer", "text": "Android 7 и новее. Приложение само снижает качество 3D на слабом телефоне, чтобы модель крутилась без рывков."}},
+      {"@type": "Question", "name": "Сколько стоит и как оплатить?", "acceptedAnswer": {"@type": "Answer", "text": "Цех — 2 500 сом в месяц, до 5 устройств. Сборщик — 800 сом в месяц, до 2 устройств. Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть."}}
     ]
   }
   </script>
@@ -419,74 +419,310 @@
       .hc-visual img, .hc-tag, .hc-ring, .hc-beam { animation: none !important; opacity: 1; }
       .hc-beam { display: none; }
     }
-  </style>
+  
+/* ===== новый первый экран ===== */
+
+/* B3 · первый экран: один яркий момент — деталь, найденная по QR, и карточка рядом; обвязка тихая */
+.h3{
+  --bg:#040914; --bg-3:#0b1530;
+  --ink:#eef3fb; --ink-2:#b6c2d8; --ink-3:#8c9ab4;
+  --em:#00D4AA; --em-hi:#3ee6c4; --em-ink:#02251d;
+  --edge:rgba(190,210,255,.12); --edge-2:rgba(190,210,255,.22);
+  --black:#000;
+  --ti-1:#2c3038; --ti-2:#4b5059; --ti-3:#7d838d; --ti-4:#c4c9d1; --ti-5:#e9ecf0;
+
+  --f-d:"Unbounded",system-ui,sans-serif;
+  --f-t:"Inter",system-ui,sans-serif;
+
+  --m:clamp(20px,4.4vw,64px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  /* ширина телефона: по ширине и по высоте экрана, чтобы телефон и вкладки целиком помещались */
+  --pw:clamp(220px,min(22vw,calc((100svh - 264px) / 2.065)),360px);
+  --cw:216px;                              /* колонка карточки справа от телефона */
+}
+.h3 *{box-sizing:border-box;margin:0;padding:0}
+.h3{font-family:var(--f-t);color:var(--ink);font-size:17px;line-height:1.55;background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--em);outline-offset:3px;border-radius:8px}
+
+/* ================= первый экран ================= */
+.h3-stage{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;overflow:clip;background:var(--bg)}
+/* тонкая сетка 64 px, почти невидимая */
+.h3-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(190,210,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(190,210,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;background-position:center top}
+
+.h3-top{position:relative;z-index:30;display:flex;align-items:center;gap:40px;height:80px;flex:none;
+  width:min(100%,1440px);margin:0 auto;padding:0 var(--m)}
+.h3-brand{display:flex;align-items:center;gap:12px;font-family:var(--f-d);font-weight:600;font-size:18px;letter-spacing:-.01em}
+.h3-brand img{width:32px;height:32px;border-radius:8px}
+.h3-brand b{color:var(--em);font-weight:600}
+.h3-nav{display:flex;gap:32px;margin-left:auto;font-size:15px;color:var(--ink-2)}
+.h3-nav a{padding:8px 0;transition:color .2s var(--ease)}
+.h3-nav a:hover{color:var(--ink)}
+.h3-top-cta{height:40px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;
+  color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge-2);transition:box-shadow .2s var(--ease),background-color .2s var(--ease)}
+.h3-top-cta:hover{box-shadow:inset 0 0 0 1px rgba(190,210,255,.4);background-color:rgba(190,210,255,.06)}
+
+.h3-hero{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(40px,4.4vw,72px);align-items:center;
+  width:min(100%,1440px);margin:0 auto;padding:24px var(--m) 72px}
+
+/* ---- текст ---- */
+.h3-copy{min-width:0;position:relative;z-index:5;margin-top:-16px;container-type:inline-size}
+h1{font-family:var(--f-d);font-weight:600;font-size:clamp(26px,7.9cqi,80px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+h1 span{display:block;white-space:nowrap}
+.h3-lede{margin-top:28px;font-size:clamp(17px,1.25vw,20px);line-height:1.55;color:var(--ink-2);max-width:32em}
+
+.h3-actions{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.h3-btn,.h3-badge{display:inline-flex;align-items:center;gap:10px;height:52px;border-radius:12px;white-space:nowrap;
+  transition:transform .15s var(--ease),background-color .2s var(--ease),box-shadow .2s var(--ease)}
+.h3-btn:active,.h3-badge:active{transform:scale(.98)}
+.h3-btn{justify-content:center;padding:0 24px;font-weight:600;font-size:16px}
+.h3-btn svg{width:18px;height:18px;flex:none}
+.h3-btn-em{background:var(--em);color:var(--em-ink)}
+.h3-btn-em:hover{background:var(--em-hi)}
+/* чёрные значки магазинов с тонкой обводкой */
+.h3-badge{padding:0 18px 0 14px;background:var(--black);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
+.h3-badge:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.h3-badge svg{width:24px;height:24px;flex:none}
+.h3-badge span{display:flex;flex-direction:column;line-height:1}
+.h3-badge small{font-size:11px;font-weight:500;letter-spacing:.01em}
+.h3-badge b{margin-top:3px;font-size:19px;font-weight:600;letter-spacing:-.015em}
+.h3-note{margin-top:16px;font-size:14px;line-height:20px;color:var(--ink-3)}
+
+.h3-formats{margin-top:40px;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;line-height:20px;color:var(--ink-2);list-style:none}
+.h3-formats li{position:relative}
+.h3-formats li+li::before{content:"";position:absolute;left:-14px;top:8px;width:4px;height:4px;border-radius:2px;background:var(--ink-3)}
+.h3-formats-m{display:none}
+
+/* ---- телефон, карточка, вкладки ---- */
+.h3-scene{position:relative;min-width:0;display:grid;grid-template-columns:var(--pw) var(--cw);column-gap:36px;
+  grid-template-rows:auto auto;perspective:1900px;perspective-origin:40% 35%}
+.h3-rig{grid-column:1;grid-row:1;position:relative;width:var(--pw);transform-style:preserve-3d;
+  transform:rotateZ(-3deg) rotateY(calc(-11deg + var(--ry,0deg))) rotateX(calc(4deg + var(--rx,0deg)));transform-origin:50% 45%}
+.h3-phone{position:relative;width:100%;padding:calc(var(--pw)*.044);border-radius:calc(var(--pw)*.175);transform-style:preserve-3d;
+  background:linear-gradient(140deg,var(--ti-3) 0%,var(--ti-5) 7%,var(--ti-3) 14%,var(--ti-1) 36%,var(--ti-2) 60%,var(--ti-4) 84%,var(--ti-2) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 0 2px rgba(0,0,0,.55),inset 0 1px 1px 2px rgba(255,255,255,.12)}
+.h3-phone::before{content:"";position:absolute;inset:0;border-radius:inherit;transform:translateZ(-14px);
+  background:linear-gradient(140deg,var(--ti-2),var(--ti-1) 40%,#1b1e24 70%,var(--ti-2));box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.h3-phone::after{content:"";position:absolute;inset:0;border-radius:inherit;transform:translateZ(-7px);background:var(--ti-1)}
+.h3-key{position:absolute;width:calc(var(--pw)*.012);border-radius:3px;background:linear-gradient(90deg,var(--ti-1),var(--ti-4) 50%,var(--ti-2));transform:translateZ(-6px)}
+.h3-key.l{left:calc(var(--pw)*-.009)} .h3-key.r{right:calc(var(--pw)*-.009)}
+/* экран: полоса под вырезом камеры, запись приложения ниже неё — заголовок приложения не прячется под вырезом */
+.h3-screen{position:relative;aspect-ratio:1290/2796;border-radius:calc(var(--pw)*.131);overflow:hidden;background:#0f1d25;
+  box-shadow:0 0 0 calc(var(--pw)*.026) var(--black);transform:translateZ(.5px)}
+.h3-screen .h3-media{position:absolute;left:3%;right:3%;bottom:0;top:6%}
+.h3-screen video,.h3-screen .h3-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.h3-screen .h3-still{opacity:0}
+.h3-screen.static .h3-still.on{opacity:1}
+.h3-screen.static video{visibility:hidden}
+.h3-island{position:absolute;z-index:4;top:1.9%;left:50%;width:32%;height:3.4%;translate:-50% 0;border-radius:99px;background:var(--black)}
+.h3-glass{position:absolute;inset:0;z-index:5;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.03) 22%,rgba(255,255,255,0) 34%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.h3-anchor{position:absolute;left:74%;top:38%;width:2px;height:2px}
+.h3-cast{position:absolute;inset:6% -2% -2% 6%;z-index:-1;border-radius:calc(var(--pw)*.2);background:rgba(0,0,0,.55);filter:blur(28px);transform:translateZ(-20px)}
+
+.h3-callout{grid-column:2;grid-row:1;align-self:start;justify-self:start;position:relative;z-index:8;
+  margin-top:calc(var(--pw)*.62);padding:16px;border-radius:14px;white-space:nowrap;
+  background:var(--bg-3);box-shadow:inset 0 0 0 1px var(--edge);
+  opacity:0;transform:translateX(-8px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.h3-callout.on{opacity:1;transform:none}
+.h3-callout .h3-row{display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.h3-callout .h3-ok{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--em);color:var(--em-ink);flex:none}
+.h3-callout .h3-ok svg{width:12px;height:12px}
+.h3-callout dl{margin-top:12px;display:grid;grid-template-columns:auto auto;gap:4px 16px;font-size:13px;line-height:18px}
+.h3-callout dt{color:var(--ink-3)}
+.h3-callout dd{color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+
+.h3-beam{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:visible;width:100%;height:100%}
+.h3-beam path{fill:none;stroke:var(--em);stroke-width:1.5;stroke-linecap:round}
+.h3-beam circle{fill:var(--em)}
+.h3-beam .h3-ring{fill:none;stroke:var(--em);stroke-width:1.5}
+.h3-beam g{opacity:0;transition:opacity .4s var(--ease)}
+.h3-beam g.on{opacity:1}
+
+.h3-tabs{grid-column:1 / -1;grid-row:2;justify-self:start;position:relative;margin-top:28px;padding-bottom:10px}
+.h3-tabs [role=tablist]{display:flex;gap:20px;white-space:nowrap}
+.h3-tab{all:unset;cursor:pointer;font-size:14px;line-height:24px;font-weight:500;color:var(--ink-3);transition:color .2s var(--ease)}
+.h3-tab:hover,.h3-tab[aria-selected="true"]{color:var(--ink)}
+.h3-tab:focus-visible{outline:2px solid var(--em);outline-offset:4px;border-radius:4px}
+.h3-track{position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:1px;background:rgba(190,210,255,.1);overflow:hidden}
+.h3-fill{position:absolute;top:0;left:0;height:100%;width:1px;background:var(--em);transform-origin:0 0;transform:translateX(var(--x,0)) scaleX(var(--w,0))}
+
+.h3-next{position:absolute;z-index:40;left:var(--m);bottom:24px;font-size:15px;line-height:24px;color:var(--ink-2);display:inline-flex;align-items:center;gap:10px;transition:color .2s var(--ease)}
+.h3-next svg{width:16px;height:16px}
+.h3-next:hover{color:var(--ink)}
+
+/* ---- одно появление при загрузке ---- */
+.h3-in{animation:rise .8s var(--ease) both}
+.h3-i2{animation-delay:.08s}.h3-i3{animation-delay:.16s}.h3-i4{animation-delay:.24s}.h3-i5{animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+.h3-below{padding:160px var(--m);width:min(100%,1440px);margin:0 auto}
+.h3-below h2{font-family:var(--f-d);font-weight:600;font-size:clamp(28px,3vw,44px);letter-spacing:-.035em}
+
+/* ================= ноутбук ================= */
+@media (max-width:1360px){
+  :root{--cw:200px}
+  .h3-scene{column-gap:28px}
+  .h3-callout{padding:14px}
+  .h3-callout .h3-row{font-size:14px}
+  .h3-callout dl{font-size:12px;gap:4px 12px}
+}
+/* ================= планшет и телефон: всё в одну колонку ================= */
+@media (max-width:1100px){
+  .h3-nav{display:none}
+  .h3-top-cta{margin-left:auto}
+  .h3-hero{grid-template-columns:minmax(0,1fr);padding:16px var(--m) 64px;align-items:start}
+  .h3-copy{margin-top:0;max-width:640px}
+  .h3-scene{--pw:min(272px,64vw);margin-top:48px;justify-self:center}
+  .h3-next{display:none}
+}
+@media (max-width:700px){
+  .h3-scene{grid-template-columns:var(--pw);justify-items:center}
+  .h3-callout,.h3-beam{display:none}
+  .h3-tabs{justify-self:center;max-width:calc(100vw - 2 * var(--m));overflow-x:auto;scrollbar-width:none;margin-top:24px}
+  .h3-tabs::-webkit-scrollbar{display:none}
+  .h3-tabs [role=tablist]{gap:16px}
+  .h3-tab{font-size:13px}
+  .h3-track{position:sticky;left:0;width:100%;display:block;margin-top:8px}
+  .h3-tabs{padding-bottom:0}
+}
+@media (max-width:560px){
+  .h3-top{height:64px;gap:12px}
+  .h3-brand{font-size:16px}
+  .h3-top-cta .h3-long{display:none}
+  .h3-hero{padding-top:8px}
+  .h3-lede{margin-top:16px;font-size:16px;line-height:1.5}
+  .h3-lede .h3-l3{display:none}
+  .h3-actions{margin-top:24px;display:grid;grid-template-columns:auto auto;justify-content:start;gap:10px}
+  .h3-actions .h3-btn-em{padding:0 18px;font-size:15px}
+  .h3-actions .h3-btn-em svg{display:none}
+  .h3-badge{padding:0 14px 0 12px;justify-self:start}
+  .h3-badge b{font-size:17px}
+  .h3-note{margin-top:12px;font-size:13px;line-height:18px}
+  .h3-formats{display:none}
+  .h3-formats-m{display:flex;margin-top:32px;justify-content:center;max-width:340px;margin-inline:auto}
+  .h3-scene{margin-top:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
 <div class="backdrop" aria-hidden="true"></div>
 
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a href="/" class="brand"><img src="logo.svg" alt="" width="32" height="32">Aivo Scan</a>
-    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="navLinks">
-      <svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <svg class="i-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <nav class="nav-links" id="navLinks" aria-label="Главное меню">
-      <a href="#story">Как работает</a>
-      <a href="#features">Возможности</a>
-      <a href="#pricing">Тарифы</a>
-      <a href="#faq">Вопросы</a>
-      <a href="#contacts">Контакты</a>
-      <a href="app.html" class="nav-cta">Открыть приложение</a>
-    </nav>
-  </div>
-</header>
+
 
 <main id="main">
 <!-- ===== ГЕРОЙ ===== -->
-<section class="hero hero-c">
-  <div class="wrap">
-    <div class="hc-visual" aria-hidden="true">
-      <img src="img/hero-model.jpg" width="1056" height="1280" alt="" fetchpriority="high">
-      <div class="hc-beam"></div>
-      <span class="hc-tag t1">720×400×18</span>
-      <span class="hc-tag t2">GAR_02_004</span>
-      <span class="hc-ring"></span>
-      <span class="hc-tag on t3">✓ GAR_01_003 найдено</span>
-    </div>
-    <div class="hc-text">
-      <span class="hero-tag"><i></i>3D-сканер мебели для цехов</span>
-      <h1>Каждая деталь <span class="accent">на своём месте.</span></h1>
-      <p class="lead">3D-модель из Базиса или SketchUp в телефоне. Сканируйте QR-код на детали — и она светится там, где стоит в шкафу. А клиенту модель уходит ссылкой на согласование.</p>
-      <div class="hero-actions">
-        <a href="https://apps.apple.com/kg/app/aivo-scan/id6831321228" class="store-badge" target="_blank" rel="noopener" aria-label="Загрузить Aivo Scan в App Store">
-          <img src="img/app-store-badge.svg" alt="Download on the App Store" width="162" height="54">
-        </a>
-        <a href="download/AivoScan.apk" class="btn btn-ghost" download>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M17.6 9.5l1.7-3a.4.4 0 0 0-.7-.4l-1.7 3A10.4 10.4 0 0 0 12 8.2c-1.7 0-3.3.4-4.9 1l-1.7-3a.4.4 0 0 0-.7.4l1.7 3A9.6 9.6 0 0 0 2.4 17h19.2a9.6 9.6 0 0 0-4-7.5zM8.7 14.3a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8zm6.6 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z"/></svg>
-          Скачать для Android
-        </a>
-        <a href="app.html" class="btn btn-ghost">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="16" height="16"><path d="M7 4.5v15l12-7.5z"/></svg>
-          Открыть в браузере
-        </a>
+<div class="h3">
+<div class="h3-stage">
+  <header class="h3-top">
+    <a class="h3-brand" href="#" aria-label="Aivo Scan, на главную">
+      <img src="logo.svg" alt="" width="32" height="32">
+      <span>Aivo <b>Scan</b></span>
+    </a>
+    <nav class="h3-nav" aria-label="Разделы">
+      <a href="#how">Как работает</a>
+      <a href="#features">Возможности</a>
+      <a href="#pricing">Цены</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a class="h3-top-cta" href="https://aivoscan.work/app.html">Открыть<span class="h3-long">&nbsp;приложение</span></a>
+  </header>
+
+  <main class="h3-hero" id="hero">
+    <div class="h3-copy">
+      <h1 class="h3-in"><span>Видно, куда ставить</span><span>каждую деталь</span></h1>
+      <p class="h3-lede h3-in h3-i2">Откройте проект из Базиса или SketchUp в телефоне. Сборщик сканирует QR-код на этикетке, и деталь подсвечивается в 3D-модели на своём месте.<span class="h3-l3"> Клиенту модель уходит ссылкой на согласование.</span></p>
+      <div class="h3-actions h3-in h3-i3">
+        <a class="h3-btn h3-btn-em" href="https://aivoscan.work/app.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18"/></svg>
+          Открыть в браузере</a>
+        <a class="h3-badge" href="https://apps.apple.com/kg/app/aivo-scan/id6831321228" aria-label="Загрузить в App Store">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.15 6.9c-.95 0-2.42-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.21 3.09 3.79 3.04 1.52-.07 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.33 1.66-3.42-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.68 1.09-4.61 1.09zm3.38-3.07c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.8-3.53 1.82-.78.9-1.46 2.34-1.27 3.71 1.34.1 2.71-.69 3.55-1.7z"/></svg>
+          <span><small>Загрузить в</small><b>App Store</b></span></a>
+        <a class="h3-badge" href="https://aivoscan.work/download/AivoScan.apk" aria-label="Скачать для Android">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M3.5 18a8.5 8.5 0 0 1 17 0z"/><path d="M7.2 7.6 5.6 5M16.8 7.6 18.4 5" stroke="#3ddc84" stroke-width="1.6" stroke-linecap="round"/><circle cx="8.6" cy="14" r="1.1" fill="#000"/><circle cx="15.4" cy="14" r="1.1" fill="#000"/></svg>
+          <span><small>Скачать для</small><b>Android</b></span></a>
       </div>
-      <p class="apk-note">Android 7 и новее. После скачивания откройте файл и разрешите установку из браузера.</p>
-      <div class="hero-meta">
-        <span><b>БАЗИС</b> .b3d</span>
-        <span><b>SKETCHUP</b> .skp</span>
-        <span><b>360°</b> 3D-модель</span>
-        <span><b>QR</b> поиск детали</span>
-        <span><b>DXF</b> для ЧПУ</span>
+      <p class="h3-note h3-in h3-i3">Android 7 и новее. После скачивания откройте файл и разрешите установку.</p>
+      <ul class="h3-formats h3-in h3-i4" aria-label="Что открывает Aivo Scan">
+        <li>Базис .b3d</li><li>SketchUp .skp</li><li>3D-модель</li><li>Поиск по QR</li><li>DXF для ЧПУ</li>
+      </ul>
+    </div>
+
+    <div class="h3-scene h3-in h3-i5" id="scene">
+      <div class="h3-rig" id="rig">
+        <span class="h3-cast" aria-hidden="true"></span>
+        <div class="h3-phone">
+          <span class="h3-key h3-l" style="top:17%;height:4.5%" aria-hidden="true"></span>
+          <span class="h3-key h3-l" style="top:25%;height:8%" aria-hidden="true"></span>
+          <span class="h3-key h3-l" style="top:35%;height:8%" aria-hidden="true"></span>
+          <span class="h3-key h3-r" style="top:27%;height:12%" aria-hidden="true"></span>
+          <div class="h3-screen" id="screen" role="tabpanel" aria-label="Запись экрана Aivo Scan">
+            <div class="h3-media">
+              <video id="vid" muted loop playsinline preload="none" poster="img/b3-poster.jpg" data-src="img/b3-screen.mp4" aria-label="Запись экрана приложения: деталь найдена по QR-коду и подсвечена в модели шкафа, затем декоры, рентген, взрыв и страница для клиента"></video>
+              <img class="h3-still" data-src="img/b3-poster.jpg" alt="Деталь GAR_01_003, правый бок 579 × 1773 × 16, подсвечена в модели" width="660" height="1430">
+              <img class="h3-still" data-src="img/b2-shot1.jpg" alt="Шкаф из 134 деталей в 3D с декорами" width="660" height="1430">
+              <img class="h3-still" data-src="img/b2-shot2.jpg" alt="Рентген: корпус прозрачный, видно внутренние детали" width="660" height="1430">
+              <img class="h3-still" data-src="img/b2-shot3.jpg" alt="Взрыв: детали разведены по местам" width="660" height="1430">
+              <img class="h3-still" data-src="img/b2-shot5.jpg" alt="Страница клиента с кнопками «Согласовать» и «Есть замечания»" width="660" height="1430">
+            </div>
+            <span class="h3-anchor" id="anchor" aria-hidden="true"></span>
+            <span class="h3-island" aria-hidden="true"></span>
+            <span class="h3-glass" aria-hidden="true"></span>
+          </div>
+        </div>
       </div>
+
+      <div class="h3-callout" id="callout" aria-hidden="true">
+        <div class="h3-row"><span class="h3-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>GAR_01_003 найдено</div>
+        <dl>
+          <dt>Деталь</dt><dd>правый бок</dd>
+          <dt>Размер</dt><dd>579 × 1773 × 16</dd>
+          <dt>Собрано</dt><dd>1 / 134</dd>
+        </dl>
+      </div>
+
+      <div class="h3-tabs" id="tabs">
+        <div role="tablist" aria-label="Что показывает приложение">
+          <button class="h3-tab" role="tab" aria-selected="true" aria-controls="screen" data-at="0">Поиск детали</button>
+          <button class="h3-tab" role="tab" aria-selected="false" aria-controls="screen" data-at="6.6" tabindex="-1">Декоры</button>
+          <button class="h3-tab" role="tab" aria-selected="false" aria-controls="screen" data-at="10.2" tabindex="-1">Рентген</button>
+          <button class="h3-tab" role="tab" aria-selected="false" aria-controls="screen" data-at="13.5" tabindex="-1">Взрыв</button>
+          <button class="h3-tab" role="tab" aria-selected="false" aria-controls="screen" data-at="17.1" tabindex="-1">Клиенту</button>
+        </div>
+        <span class="h3-track" aria-hidden="true"><i class="h3-fill" id="fill"></i></span>
+      </div>
+
+      <svg class="h3-beam" id="beam" aria-hidden="true">
+        <g id="beamG">
+          <path id="beamPath"/>
+          <circle class="h3-ring" id="beamRing" r="7"/>
+          <circle id="beamDot" r="3"/>
+          <circle id="beamEnd" r="2.5"/>
+        </g>
+      </svg>
     </div>
-    <!-- старый рисованный шкаф больше не показываем; svg оставлен для скрипта анимации -->
-    <div class="hero-art" aria-hidden="true" hidden>
-      <svg id="heroCab" viewBox="-5.4 -9.2 12.4 16.2"></svg>
-    </div>
-  </div>
-</section>
+
+    <ul class="h3-formats h3-formats-m" aria-label="Что открывает Aivo Scan">
+      <li>Базис .b3d</li><li>SketchUp .skp</li><li>3D-модель</li><li>Поиск по QR</li><li>DXF для ЧПУ</li>
+    </ul>
+
+    <a class="h3-next" href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m0 0-5-5m5 5 5-5"/></svg>Три шага до сборки</a>
+  </main>
+</div>
+</div>
+
 
 <!-- ===== ИСТОРИЯ: ПРОБЛЕМА → РЕШЕНИЕ → СБОРКА ===== -->
 <section class="story" id="story" aria-label="Как работает Aivo Scan">
@@ -496,21 +732,21 @@
       <div class="chapters">
         <article class="chapter is-active" data-ch="0">
           <span class="chapter-num">01 / ПРОБЛЕМА</span>
-          <h3>Сотни деталей, и все похожи</h3>
-          <p>Боковины, полки, фасады одного цвета. Сборщик теряет время на поиск и путает детали между модулями.</p>
-          <ul><li>Перепутанные детали — переделка</li><li>Бумажная схема теряется</li><li>Новичку сложно разобраться</li></ul>
+          <h3>Похожие детали путают</h3>
+          <p>Боковины, полки и фасады одного цвета. Сборщик ищет нужную, путает детали между модулями, потом переделывает.</p>
+          <ul><li>Перепутал деталь — переделка</li><li>Бумажная схема теряется</li><li>Новичку трудно разобраться</li></ul>
         </article>
         <article class="chapter" data-ch="1">
           <span class="chapter-num">02 / РЕШЕНИЕ</span>
           <h3>Навёл камеру — деталь нашлась</h3>
-          <p>Сканируйте QR-код на этикетке. Деталь подсветится в 3D-модели, рядом её размеры, материал и модуль.</p>
-          <ul><li>Работает с камерой телефона</li><li>Можно выбрать вручную в списке</li><li>Пазы и вырезы видны жёлтым</li></ul>
+          <p>Сканируйте QR-код на этикетке. Деталь подсветится в модели, рядом размер, материал и модуль.</p>
+          <ul><li>Работает через камеру телефона</li><li>Можно выбрать деталь в списке</li><li>Пазы и вырезы видны жёлтым</li></ul>
         </article>
         <article class="chapter" data-ch="2">
           <span class="chapter-num">03 / СБОРКА</span>
-          <h3>Шаг за шагом до готового шкафа</h3>
-          <p>Режим сборки показывает, какую деталь ставить следующей. Прогресс сохраняется, видно, что осталось.</p>
-          <ul><li>Подсветка текущей детали</li><li>Чеклист по модулям</li><li>Печать спецификации</li></ul>
+          <h3>Собирайте по шагам</h3>
+          <p>Приложение показывает, какую деталь ставить следующей. Прогресс сохраняется, видно, что осталось.</p>
+          <ul><li>Подсветка текущей детали</li><li>Чеклист по модулям</li><li>Спецификация на печать</li></ul>
         </article>
       </div>
     </div>
@@ -526,9 +762,9 @@
 <section class="section" id="showcase">
   <div class="wrap">
     <div class="section-head rv">
-      <span class="eyebrow">Живой интерфейс</span>
-      <h2 class="h2">Выглядит как <span class="accent">настоящая мебель</span></h2>
-      <p class="lead">Реальные декоры, объём, пазы и вырезы — как в вашем проекте из БАЗИС.</p>
+      <span class="eyebrow">Интерфейс</span>
+      <h2 class="h2">Модель выглядит как <span class="accent">ваш шкаф</span></h2>
+      <p class="lead">Те же декоры, размеры, пазы и вырезы, что в проекте из Базиса.</p>
     </div>
     <div class="phone-show rv">
       <div class="phone-frame">
@@ -547,12 +783,12 @@
       </div>
     </div>
     <div class="shot-tabs" role="tablist" aria-label="Экраны приложения">
-      <button class="shot-tab" role="tab" aria-selected="true" data-i="0">Реальные декоры</button>
+      <button class="shot-tab" role="tab" aria-selected="true" data-i="0">Декоры</button>
       <button class="shot-tab" role="tab" aria-selected="false" data-i="1">Режим взрыва</button>
       <button class="shot-tab" role="tab" aria-selected="false" data-i="2">Поиск детали</button>
       <button class="shot-tab" role="tab" aria-selected="false" data-i="3">Чеклист</button>
     </div>
-    <p class="shot-caption" id="shotCaption" aria-live="polite">Фото дуба, ореха, камня и бетона с правильным направлением волокон. Разные материалы всегда легко различить.</p>
+    <p class="shot-caption" id="shotCaption" aria-live="polite">Дуб, орех, камень и бетон с верным направлением волокон. Детали из разных материалов не спутать.</p>
   </div>
 </section>
 
@@ -561,22 +797,22 @@
   <div class="wrap">
     <div class="section-head rv">
       <span class="eyebrow">Возможности</span>
-      <h2 class="h2">Всё для <span class="accent">сборщика</span></h2>
-      <p class="lead">От 3D-модели до согласования с клиентом и подготовки ЧПУ — в приложении для iPhone и Android или прямо в браузере.</p>
+      <h2 class="h2">Что умеет <span class="accent">приложение</span></h2>
+      <p class="lead">Для сборщика, технолога и разговора с клиентом. На iPhone, Android и в браузере на компьютере.</p>
     </div>
     <div class="grid rv">
-      <div class="cell"><span class="cell-num">/01</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></div><h3>3D-модель 360°</h3><p>Вращайте и приближайте, смотрите каждую деталь до сборки.</p></div>
-      <div class="cell"><span class="cell-num">/02</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v4M7 13v4h4"/></svg></div><h3>QR-поиск</h3><p>Камера телефона находит деталь в модели за секунду.</p></div>
-      <div class="cell"><span class="cell-num">/03</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Пошаговая сборка</h3><p>Подсветка текущей детали и чеклист по модулям.</p></div>
-      <div class="cell"><span class="cell-num">/04</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></div><h3>Режим взрыва</h3><p>Разведите детали и увидьте конструкцию изнутри.</p></div>
-      <div class="cell"><span class="cell-num">/05</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div><h3>Реальные декоры</h3><p>Дуб, орех, камень, бетон с верным направлением волокон.</p></div>
-      <div class="cell yellow"><span class="cell-num">/06</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14" stroke-dasharray="2 2"/><path d="M12 12h6"/></svg></div><h3>Пазы и вырезы</h3><p>Фрезеровки и пазы под подсветку видны с глубиной, жёлтым.</p></div>
-      <div class="cell"><span class="cell-num">/07</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div><h3>Спецификация</h3><p>Печать списка деталей с группировкой по модулям.</p></div>
-      <div class="cell"><span class="cell-num">/08</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>iPhone, Android, браузер</h3><p>Приложение в App Store, APK для Android, а на компьютере — прямо в браузере.</p></div>
-      <div class="cell"><span class="cell-num">/09</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div><h3>Базис и SketchUp</h3><p>Файлы .b3d и .skp открываются напрямую, без экспорта и перепаковки.</p></div>
-      <div class="cell"><span class="cell-num">/10</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div><h3>Ссылка клиенту</h3><p>Клиент или дизайнер смотрит 3D без входа и нажимает «Согласовать» или «Есть замечания».</p></div>
-      <div class="cell"><span class="cell-num">/11</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Ссылка на 30 минут</h3><p>Одна ссылка на проект, открыть её могут двое. Через 30 минут просмотр закрывается.</p></div>
-      <div class="cell"><span class="cell-num">/12</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div><h3>Лёгкий на телефоне</h3><p>Само подстраивает качество 3D под телефон, чтобы модель вращалась плавно.</p></div>
+      <div class="cell"><span class="cell-num">/01</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></div><h3>3D-модель</h3><p>Покрутите и приблизьте любую деталь ещё до сборки</p></div>
+      <div class="cell"><span class="cell-num">/02</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v4M7 13v4h4"/></svg></div><h3>Поиск по QR</h3><p>Навели камеру на этикетку — деталь подсветилась в модели</p></div>
+      <div class="cell"><span class="cell-num">/03</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Сборка по шагам</h3><p>Подсветка текущей детали и чеклист по модулям, ничего не пропустите</p></div>
+      <div class="cell"><span class="cell-num">/04</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></div><h3>Режим взрыва</h3><p>Детали расходятся, и видно, как устроен шкаф</p></div>
+      <div class="cell"><span class="cell-num">/05</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div><h3>Реальные декоры</h3><p>Дуб, орех, камень, бетон — как будет в жизни</p></div>
+      <div class="cell yellow"><span class="cell-num">/06</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14" stroke-dasharray="2 2"/><path d="M12 12h6"/></svg></div><h3>Пазы и чашки</h3><p>Глухие чашки под петли и пазы видны с глубиной</p></div>
+      <div class="cell"><span class="cell-num">/07</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div><h3>Спецификация</h3><p>Список деталей по модулям, готовый к печати</p></div>
+      <div class="cell"><span class="cell-num">/08</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Телефон, планшет, компьютер</h3><p>App Store, файл APK для Android или браузер</p></div>
+      <div class="cell"><span class="cell-num">/09</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div><h3>Базис и SketchUp</h3><p>Файлы .b3d и .skp открываются как есть, без пересохранения</p></div>
+      <div class="cell"><span class="cell-num">/10</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div><h3>Ссылка клиенту</h3><p>Клиент смотрит 3D без входа и сразу отвечает</p></div>
+      <div class="cell"><span class="cell-num">/11</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Рентген</h3><p>Модель становится прозрачной, видно, что внутри корпуса</p></div>
+      <div class="cell"><span class="cell-num">/12</span><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></div><h3>DXF для ЧПУ</h3><p>Профиль фрезеровки для фасада и файл для станка</p></div>
     </div>
   </div>
 </section>
@@ -586,12 +822,28 @@
   <div class="wrap">
     <div class="section-head rv">
       <span class="eyebrow">Начать просто</span>
-      <h2 class="h2">Три шага до <span class="accent">результата</span></h2>
+      <h2 class="h2">Три шага до <span class="accent">сборки</span></h2>
     </div>
     <div class="steps">
-      <div class="step rv"><b>01</b><h3>Загрузите проект</h3><p>Откройте файл Базиса (.b3d) или SketchUp (.skp). Все детали появятся в 3D.</p></div>
-      <div class="step rv"><b>02</b><h3>Сканируйте QR-код</h3><p>Наведите камеру на этикетку детали. Приложение покажет, где она в модели.</p></div>
-      <div class="step rv"><b>03</b><h3>Собирайте пошагово</h3><p>Включите режим сборки и следуйте подсказкам. Каждая деталь подсвечена.</p></div>
+      <div class="step rv"><b>01</b><h3>Откройте проект</h3><p>Файл из Базиса (.b3d) или SketchUp (.skp). Все детали появятся в 3D.</p></div>
+      <div class="step rv"><b>02</b><h3>Отсканируйте деталь</h3><p>Наведите камеру на QR-код на этикетке. Деталь подсветится там, где она стоит.</p></div>
+      <div class="step rv"><b>03</b><h3>Собирайте по шагам</h3><p>Включите сборку. Приложение показывает, что ставить следующим, и отмечает готовое.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ССЫЛКА КЛИЕНТУ ===== -->
+<section class="section" id="client" style="padding-top:0">
+  <div class="wrap duo">
+    <div class="panel rv">
+      <span class="eyebrow">Клиенту</span>
+      <h3>Согласуйте проект <span class="accent">без встречи</span></h3>
+      <p>Отправьте клиенту или дизайнеру ссылку. Он откроет 3D-модель в телефоне без входа и регистрации, покрутит её и нажмёт «Согласовать» или «Есть замечания».</p>
+      <p style="margin-top:12px;color:var(--text-3);font-size:14px">Ссылка открывается для двух человек и работает 30 минут после первого открытия. Так проект не уходит дальше.</p>
+      <a href="#faq" class="btn btn-ghost" style="margin-top:20px">Как отправить ссылку</a>
+    </div>
+    <div class="panel rv" style="display:flex;justify-content:center;align-items:center;padding:24px">
+      <img src="img/b2-shot5.jpg" width="330" height="715" loading="lazy" decoding="async" alt="Страница клиента с кнопками «Согласовать» и «Есть замечания»" style="width:min(100%,300px);height:auto;border-radius:28px;border:1px solid var(--line-2)">
     </div>
   </div>
 </section>
@@ -601,9 +853,9 @@
   <div class="wrap duo">
     <div class="panel panel-cnc rv">
       <span class="eyebrow">ЧПУ</span>
-      <h3>Подготовка <span class="accent">фрезеровки</span></h3>
-      <p>Загрузите проект, выберите профиль фрезеровки для фасада, настройте параметры и получите DXF для станка.</p>
-      <div class="chips"><span>3 профиля</span><span>2D превью</span><span>Экспорт DXF</span></div>
+      <h3>Фрезеровка фасада <span class="accent">для станка</span></h3>
+      <p>Выберите профиль фрезеровки, задайте размеры и получите DXF-файл для ЧПУ.</p>
+      <div class="chips"><span>3 профиля</span><span>Просмотр перед экспортом</span><span>Файл DXF</span></div>
       <a href="milling.html" class="btn btn-ghost">Открыть фрезеровку
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
@@ -611,8 +863,8 @@
     <div class="panel qr-box rv">
       <img class="qr-img" src="qr-logo.svg" width="148" height="148" alt="QR-код для открытия Aivo Scan на телефоне">
       <span class="eyebrow">На телефоне</span>
-      <h3>Наведите камеру</h3>
-      <p>Добавьте на домашний экран — откроется как обычное приложение.</p>
+      <h3>Как приложение на телефоне</h3>
+      <p>Откройте сайт и добавьте его на экран «Домой». Он запустится как обычное приложение.</p>
     </div>
   </div>
 </section>
@@ -623,31 +875,32 @@
   <div class="wrap">
     <div class="section-head rv">
       <span class="eyebrow">Тарифы</span>
-      <h2 class="h2">Простые <span class="accent">цены</span></h2>
+      <h2 class="h2"><span class="accent">Цены</span></h2>
       <p class="lead">Оплата по QR через M Bank. Доступ включаем после проверки оплаты.</p>
     </div>
     <div class="prices">
       <div class="price rv">
         <h3>Цех</h3>
-        <p class="price-who">1 аккаунт · до 5 устройств</p>
+        <p class="price-who">Для цеха, где с проектом работают несколько человек. Один аккаунт, до 5 устройств.</p>
         <div class="price-row"><b>2 500 сом</b><span>в месяц</span></div>
         <div class="price-row"><b>20 000 сом</b><span>в год <i>выгода 10 000 сом</i></span></div>
         <div class="price-actions">
-          <a href="buy.html?plan=shop_month" class="btn btn-primary">Месяц</a>
-          <a href="buy.html?plan=shop_year" class="btn btn-ghost">Год</a>
+          <a href="buy.html?plan=shop_month" class="btn btn-primary">Оплатить месяц</a>
+          <a href="buy.html?plan=shop_year" class="btn btn-ghost">Оплатить год</a>
         </div>
       </div>
       <div class="price rv">
         <h3>Сборщик</h3>
-        <p class="price-who">1 аккаунт · до 2 устройств</p>
+        <p class="price-who">Для сборщика, который ездит по объектам. Один аккаунт, до 2 устройств.</p>
         <div class="price-row"><b>800 сом</b><span>в месяц</span></div>
         <div class="price-row"><b>6 500 сом</b><span>в год <i>выгода 3 100 сом</i></span></div>
         <div class="price-actions">
-          <a href="buy.html?plan=solo_month" class="btn btn-primary">Месяц</a>
-          <a href="buy.html?plan=solo_year" class="btn btn-ghost">Год</a>
+          <a href="buy.html?plan=solo_month" class="btn btn-primary">Оплатить месяц</a>
+          <a href="buy.html?plan=solo_year" class="btn btn-ghost">Оплатить год</a>
         </div>
       </div>
     </div>
+    <p class="lead rv" style="margin-top:24px">Не знаете, какой выбрать — позвоните или напишите в WhatsApp: <a href="tel:+996990551884">+996 990 551 884</a></p>
   </div>
 </section>
 
@@ -658,13 +911,13 @@
       <h2 class="h2">Частые <span class="accent">вопросы</span></h2>
     </div>
     <div class="faq">
-      <details class="rv" name="faq"><summary>Что нужно, чтобы начать?</summary><p>Загрузите файл проекта из Базиса (.b3d) или SketchUp (.skp). Все детали сразу появятся в 3D-модели. Файл JSON тоже подходит.</p></details>
-      <details class="rv" name="faq"><summary>Нужно ли что-то устанавливать?</summary><p>Нет, Aivo Scan работает в браузере. Есть и приложение: в App Store для iPhone и файл APK для Android. На телефоне сайт можно добавить на домашний экран, и он откроется как обычное приложение.</p></details>
-      <details class="rv" name="faq"><summary>Как быстро найти нужную деталь?</summary><p>Наведите камеру на QR-код детали, и она подсветится в 3D-модели. Деталь можно выбрать и вручную, в модели или в списке.</p></details>
-       <details class="rv" name="faq"><summary>Как отправить модель клиенту?</summary><p>Откройте проект и нажмите «Клиенту» в меню. Получится ссылка: клиент или дизайнер откроет её без входа, посмотрит модель в 3D и нажмёт «Согласовать» или «Есть замечания». Ссылка делается один раз для проекта, открыть её могут двое, а просмотр закрывается через 30 минут после первого открытия.</p></details>
-      <details class="rv" name="faq"><summary>Можно ли сканировать детали из SketchUp?</summary><p>Файл SketchUp нужен для просмотра и согласования: панели корпуса видны в 3D, но кодов деталей в нём нет. Сканирование QR и пошаговая сборка работают с проектами из Базиса.</p></details>
-      <details class="rv" name="faq"><summary>Можно ли подготовить фрезеровку для ЧПУ?</summary><p>Да. Выберите профиль фрезеровки для фасада, настройте параметры и экспортируйте DXF-файл для станка с ЧПУ.</p></details>
-      <details class="rv" name="faq"><summary>Сколько это стоит и как получить доступ?</summary><p>Цех: 2 500 сом в месяц или 20 000 сом в год, один аккаунт и до 5 устройств. Сборщик: 800 сом в месяц или 6 500 сом в год, до 2 устройств. Оплатить можно по QR через M Bank на <a href="buy.html">странице тарифов</a>. После проверки оплаты включим доступ, а если аккаунт уже есть, продлим его.</p></details>
+      <details class="rv" name="faq"><summary>Что нужно, чтобы начать?</summary><p>Файл проекта из Базиса (.b3d) или SketchUp (.skp). Откройте его в приложении, и все детали появятся в 3D.</p></details>
+      <details class="rv" name="faq"><summary>Нужно ли что-то устанавливать?</summary><p>Не обязательно. Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android.</p></details>
+      <details class="rv" name="faq"><summary>Работает ли сканирование с проектами из SketchUp?</summary><p>Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса.</p></details>
+      <details class="rv" name="faq"><summary>Как отправить модель клиенту?</summary><p>Откройте проект и нажмите «Клиенту» в меню. Получится ссылка. Клиент откроет её без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Открыть ссылку могут двое, работает она 30 минут после первого открытия.</p></details>
+      <details class="rv" name="faq"><summary>Можно ли сделать файл для ЧПУ?</summary><p>Да. Выберите профиль фрезеровки для фасада, настройте его и сохраните DXF-файл для станка.</p></details>
+      <details class="rv" name="faq"><summary>Пойдёт ли на старом телефоне?</summary><p>Android 7 и новее. Приложение само снижает качество 3D на слабом телефоне, чтобы модель крутилась без рывков.</p></details>
+      <details class="rv" name="faq"><summary>Сколько стоит и как оплатить?</summary><p>Цех — 2 500 сом в месяц, до 5 устройств. Сборщик — 800 сом в месяц, до 2 устройств. Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть.</p></details>
     </div>
   </div>
 </section>
@@ -672,18 +925,18 @@
 <!-- ===== ФИНАЛ + КОНТАКТЫ ===== -->
 <section class="final" id="contacts">
   <div class="wrap">
-    <span class="eyebrow rv">Готовы начать?</span>
-    <h2 class="h2 rv">Первый проект — <span class="accent">за минуты</span></h2>
-    <p class="lead rv">Откройте приложение и загрузите проект из БАЗИС. Нужен доступ — выберите тариф и оплатите по QR, или напишите нам, поможем с настройкой.</p>
+    <span class="eyebrow rv">Начать</span>
+    <h2 class="h2 rv">Откройте свой проект <span class="accent">сегодня</span></h2>
+    <p class="lead rv">Загрузите файл из Базиса и посмотрите его в 3D. Нужна помощь с настройкой — позвоните или напишите в WhatsApp.</p>
     <div class="hero-actions rv">
       <a href="app.html" class="btn btn-primary">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
-        Запустить Aivo Scan
+        Открыть Aivo Scan
       </a>
       <a href="https://apps.apple.com/kg/app/aivo-scan/id6831321228" class="store-badge" target="_blank" rel="noopener" aria-label="Загрузить Aivo Scan в App Store">
         <img src="img/app-store-badge.svg" alt="Download on the App Store" width="156" height="52">
       </a>
-      <a href="buy.html" class="btn btn-ghost">Тарифы и оплата</a>
+      <a href="buy.html" class="btn btn-ghost">Тарифы</a>
     </div>
     <div class="contacts rv">
       <a class="contact" href="tel:+996990551884"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+996 990 551 884</a>
@@ -717,17 +970,7 @@
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- меню ---------- */
-  var burger = document.getElementById('burger'), links = document.getElementById('navLinks');
-  function closeMenu() { links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
-  burger.addEventListener('click', function () {
-    var open = links.classList.toggle('open');
-    burger.setAttribute('aria-expanded', String(open));
-  });
-  links.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeMenu); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && links.classList.contains('open')) { closeMenu(); burger.focus(); }
-  });
-  var nav = document.getElementById('nav');
+  var nav = { classList: { toggle: function () {} } };
 
   /* ---------- появление ---------- */
   if ('IntersectionObserver' in window && !calm) {
@@ -741,7 +984,7 @@
 
   /* ---------- витрина ---------- */
   var INFO = [
-    'Фото дуба, ореха, камня и бетона с правильным направлением волокон. Разные материалы всегда легко различить.',
+    'Дуб, орех, камень и бетон с верным направлением волокон. Детали из разных материалов не спутать.',
     'Шкаф разбирается на детали: видно, как устроена конструкция и где стоит каждая панель.',
     'Отсканировали QR-код — деталь светится в модели, внизу её код, размеры и название.',
     'Чеклист по модулям: у каждого свой счётчик, проверенный модуль отмечается зелёным.'
@@ -859,46 +1102,6 @@
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function fill(v) { var a = []; for (var i = 0; i < PARTS.length; i++) a.push(v); return a; }
 
-  /* ---------- герой: шкаф собирается при загрузке ---------- */
-  var heroSvg = document.getElementById('heroCab');
-  var heroRender = cabinet(heroSvg);
-  // размерные линии
-  (function dims() {
-    var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'dims');
-    function line(a, b) { var l = document.createElementNS(NS, 'polyline'); l.setAttribute('class', 'dim-line'); l.setAttribute('points', pts([a, b])); g.appendChild(l); }
-    function text(p, s, dx, dy) { var q = P(p[0], p[1], p[2]); var t = document.createElementNS(NS, 'text'); t.setAttribute('class', 'dim-text'); t.setAttribute('x', (q[0] + dx).toFixed(3)); t.setAttribute('y', (q[1] + dy).toFixed(3)); t.setAttribute('text-anchor', 'middle'); t.textContent = s; g.appendChild(t); }
-    var zf = 4.6;
-    line([0, -0.5, zf], [6, -0.5, zf]); line([0, -0.3, zf], [0, -0.7, zf]); line([6, -0.3, zf], [6, -0.7, zf]);
-    text([3, -0.5, zf], '600', 0, 0.75);
-    line([6.5, 0, 4.2], [6.5, 7.38, 4.2]); line([6.3, 0, 4.2], [6.7, 0, 4.2]); line([6.3, 7.38, 4.2], [6.7, 7.38, 4.2]);
-    text([6.5, 3.7, 4.2], '738', 0.75, 0.1);
-    line([6.5, 7.8, 0], [6.5, 7.8, 4.2]);
-    text([6.5, 7.8, 2.1], '400', 0.62, -0.25);
-    heroSvg.appendChild(g);
-    heroSvg._dims = g;
-  })();
-  var HERO_SCALE = 0.42;
-  if (calm) {
-    heroRender({ ex: fill(0), grey: 0, hl: 0 });
-    heroSvg._dims.classList.add('show');
-  } else {
-    var t0 = null, DUR = 1900;
-    heroRender({ ex: fill(HERO_SCALE), grey: 0, hl: 0 });
-    var startHero = function () {
-      requestAnimationFrame(function step(ts) {
-        if (t0 === null) t0 = ts;
-        var t = (ts - t0) / DUR, ex = [];
-        for (var i = 0; i < PARTS.length; i++) {
-          var local = clamp((t - i * 0.05) / 0.6, 0, 1);
-          ex.push(HERO_SCALE * (1 - ease(local)));
-        }
-        heroRender({ ex: ex, grey: 0, hl: 0 });
-        if (t < 1.05) requestAnimationFrame(step); else heroSvg._dims.classList.add('show');
-      });
-    };
-    setTimeout(startHero, 350);
-  }
-
   /* ---------- история: сцена закреплена, шкаф реагирует на прокрутку ---------- */
   var story = document.getElementById('story');
   var storySvg = document.getElementById('storyCab');
@@ -996,6 +1199,135 @@
 
   /* ---------- PWA ---------- */
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function () {}); }
+})();
+</script>
+<script>
+(function(){
+
+(() => {
+  const vid = document.getElementById('vid');
+  const screen = document.getElementById('screen');
+  const stills = [...screen.querySelectorAll('.h3-still')];
+  const tabs = [...document.querySelectorAll('.h3-tab')];
+  const fill = document.getElementById('fill');
+  const callout = document.getElementById('callout');
+  const anchor = document.getElementById('anchor');
+  const scene = document.getElementById('scene');
+  const rig = document.getElementById('rig');
+  const beamG = document.getElementById('beamG');
+  const bPath = document.getElementById('beamPath');
+  const bRing = document.getElementById('beamRing'), bDot = document.getElementById('beamDot'), bEnd = document.getElementById('beamEnd');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = matchMedia('(min-width: 701px)');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+
+  const AT = tabs.map(t => +t.dataset.at);
+  const END = 20.2;
+  const SCAN = 0;                            // «Поиск детали» — первая глава ролика
+  const CARD_FROM = 0.4, CARD_TO = AT[1] - 0.3;
+  let cur = -1, staticMode = false, cardOn = false;
+
+  const segOf = t => { let i = 0; AT.forEach((a, k) => { if (t >= a - 0.01) i = k; }); return i; };
+
+  function setFill(i, p) {
+    const t = tabs[i];
+    fill.style.setProperty('--x', t.offsetLeft + 'px');
+    fill.style.setProperty('--w', (t.offsetWidth * p).toFixed(1));
+  }
+  function select(i) {
+    if (i === cur) return;
+    cur = i;
+    tabs.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    stills.forEach((s, k) => s.classList.toggle('h3-on', k === i));
+    const box = document.getElementById('tabs');
+    if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: tabs[i].offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  // ---- линия от подсвеченной детали к карточке ----
+  function drawBeam() {
+    if (!wide.matches) return;
+    const s = scene.getBoundingClientRect(), a = anchor.getBoundingClientRect(), c = callout.getBoundingClientRect();
+    const ax = a.left - s.left, ay = a.top - s.top, bx = c.left - s.left, by = c.top - s.top + 26;
+    const mx = ax + (bx - ax) * .55;
+    bPath.setAttribute('d', `M${ax.toFixed(1)} ${ay.toFixed(1)} C${mx.toFixed(1)} ${ay.toFixed(1)} ${(mx - 10).toFixed(1)} ${by.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
+    [bRing, bDot].forEach(e => { e.setAttribute('cx', ax); e.setAttribute('cy', ay); });
+    bEnd.setAttribute('cx', bx); bEnd.setAttribute('cy', by);
+  }
+  function showCard(on) {
+    if (on === cardOn) return;
+    cardOn = on;
+    callout.classList.toggle('h3-on', on);
+    beamG.classList.toggle('h3-on', on);
+    if (on) drawBeam();
+  }
+
+  // без анимации: картинки подставляются только здесь
+  function goStatic(i) {
+    staticMode = true;
+    screen.classList.add('h3-static');
+    try { vid.pause(); } catch (e) {}
+    stills.forEach(s => { if (!s.getAttribute('src')) s.src = s.dataset.src; });
+    cur = -1; select(i == null ? SCAN : i);
+    setFill(cur, 1);
+    showCard(cur === SCAN);
+  }
+  function play() {
+    if (!vid.getAttribute('src')) { vid.src = vid.dataset.src; vid.addEventListener('error', () => goStatic(), { once: true }); }
+    vid.play().catch(() => goStatic(cur < 0 ? SCAN : cur));
+  }
+
+  tabs.forEach((t, k) => {
+    t.addEventListener('click', () => {
+      if (staticMode) { select(k); setFill(k, 1); showCard(k === SCAN); return; }
+      select(k); showCard(false);
+      if (!vid.getAttribute('src')) play();
+      const seek = () => { vid.currentTime = AT[k] + 0.02; };
+      vid.readyState >= 1 ? seek() : vid.addEventListener('loadedmetadata', seek, { once: true });
+      vid.play().catch(() => {});
+    });
+    t.addEventListener('keydown', e => {
+      const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (dir) { e.preventDefault(); const n = (cur + dir + tabs.length) % tabs.length; tabs[n].click(); tabs[n].focus(); }
+    });
+  });
+
+  select(SCAN);
+  if (reduce) { goStatic(SCAN); }
+  else {
+    // ролик грузится и играет, только когда экран телефона виден
+    new IntersectionObserver(([en]) => { if (staticMode) return; en.isIntersecting ? play() : vid.pause(); }, { threshold: .15 }).observe(screen);
+    const tick = () => {
+      if (!staticMode && vid.getAttribute('src')) {
+        const t = vid.currentTime, i = segOf(t);
+        select(i);
+        const e = i + 1 < AT.length ? AT[i + 1] : END;
+        setFill(i, Math.min(Math.max((t - AT[i]) / (e - AT[i]), 0), 1));
+        showCard(i === SCAN && t >= CARD_FROM && t < CARD_TO);
+        if (cardOn) drawBeam();
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', () => { if (cardOn) drawBeam(); if (cur >= 0 && staticMode) setFill(cur, 1); });
+
+  // ---- спокойный наклон телефона за мышью ----
+  if (!reduce) {
+    let tx = 0, ty = 0, x = 0, y = 0, moving = false;
+    addEventListener('pointermove', e => {
+      if (!fine.matches || !wide.matches) return;
+      tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2;
+      if (!moving) { moving = true; requestAnimationFrame(step); }
+    }, { passive: true });
+    function step() {
+      x += (tx - x) * .06; y += (ty - y) * .06;
+      rig.style.setProperty('--ry', (x * 3).toFixed(2) + 'deg');
+      rig.style.setProperty('--rx', (-y * 2).toFixed(2) + 'deg');
+      if (Math.abs(tx - x) + Math.abs(ty - y) > .002) requestAnimationFrame(step); else moving = false;
+    }
+  }
+})();
+
 })();
 </script>
 </body>
