@@ -254,7 +254,8 @@ function initThree() {
   }
   const _renderer = new THREE.WebGLRenderer({
     canvas: canvas,
-    antialias: true,
+    // сглаживание краёв оставляем везде, кроме самых слабых телефонов: без него линии идут ступеньками
+    antialias: deviceQuality !== 'low',
     alpha: false,
     powerPreference: 'high-performance'
   });
@@ -2515,6 +2516,8 @@ function reducedMotion() {
 var _introToken = 0;
 function playAssembleIntro() {
   if (explodeActive || reducedMotion() || !originalPositions.size) return;
+  // на слабых телефонах и в больших проектах сборку не показываем: она только нагружает
+  if (deviceQuality === 'low' || (deviceQuality !== 'high' && parts.length > 250)) return;
   setExplodeModuleKey(null);
   setExplodeProgress(0);
   var token = ++_introToken;
@@ -2756,7 +2759,18 @@ function animate(now) {
     }
     renderer.render(scene, camera);
     setNeedsRender(false);
-  }
+    // следим за плавностью: идут кадры подряд (вращение) и каждый дольше ~34 мс — снижаем разрешение
+    if (_lastRendered && _lastFrame) {
+      var dt = now - _lastFrame;
+      if (dt > 34) _slow++; else if (dt < 26 && _slow > 0) _slow--;
+      if (_slow > 18) {
+        _slow = 0;
+        var cur = Math.min(renderer.getPixelRatio(), _adaptCap);
+        if (cur > 1) { _adaptCap = Math.max(1, cur - 0.25); _fitRenderer(renderer, camera); setNeedsRender(true); }
+      }
+    }
+    _lastRendered = true; _lastFrame = now;
+  } else { _lastRendered = false; }
 }
 // Настоящий размер поля 3D (CSS 100% экрана); пока поле скрыто — размер окна.
 function _canvasSize() {
@@ -2765,10 +2779,14 @@ function _canvasSize() {
   var h = (cv && cv.clientHeight) || window.innerHeight || 1;
   return { w: w, h: h };
 }
+var _adaptCap = 9; // если телефон не успевает, разрешение понижается само (не ниже 1)
+var _slow = 0, _lastFrame = 0, _lastRendered = false;
 function _fitRenderer(r, cam) {
   var size = _canvasSize();
   // DetalQR-style pixel ratio cap: sqrt(6M pixels) — saves fill rate on 4K/retina
   var bestPR = Math.min(window.devicePixelRatio, Math.max(1.75, Math.sqrt(6000000 / (size.w * size.h))));
+  // телефоны рисуют в меньшем разрешении: резкость почти та же, а нагрузка в разы меньше
+  bestPR = Math.min(bestPR, deviceQuality === 'low' ? 1 : deviceQuality === 'medium' ? 1.5 : 9, _adaptCap);
   r.setPixelRatio(bestPR);
   r.setSize(size.w, size.h, false); // false: не трогаем CSS, поле всегда на весь экран
   if (cam) { cam.aspect = size.w / size.h; cam.updateProjectionMatrix(); }

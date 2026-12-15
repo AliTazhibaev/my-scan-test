@@ -108,8 +108,9 @@ function build(model){
   var parts=model.parts||[];
   function tick(){var m=Math.ceil((window.__endAt-Date.now())/60000);if(m<=0){say('Время просмотра закончилось<small>Ссылка действовала 30 минут после открытия. Попросите новую.</small>');return}$('cnt').textContent='деталей: '+parts.length+' · осталось '+m+' мин';}
   tick();setInterval(tick,20000);
-  renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  var phone=/Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2;
+  renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:!weak,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,weak?1:phone?1.5:2));
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(35,1,10,100000);
   scene.add(new THREE.HemisphereLight(0xffffff,0x3a4a5a,0.95));
@@ -168,7 +169,7 @@ function build(model){
 }
 // Детали слетаются на места волной снизу вверх и светятся, пока летят
 function intro(list,box){
-  if(!list.length||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  if(!list.length||list.length>250||(navigator.hardwareConcurrency||4)<=2||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
   var c=box.getCenter(new THREE.Vector3()),minY=Infinity,maxY=-Infinity;
   list.forEach(function(a){if(a.o.y<minY)minY=a.o.y;if(a.o.y>maxY)maxY=a.o.y});
   var span=Math.max(maxY-minY,1);
