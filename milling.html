@@ -367,13 +367,16 @@
     w: { l: 'Ширина паза', min: 1, max: 400 }, h: { l: 'Глубина', min: 0.5, max: 60 }, d: { l: 'Ширина канавки', min: 1, max: 100 },
     angle: { l: 'Угол', u: '°', min: 5, max: 170 }, a: { l: 'Высота по кромке', min: 0.5, max: 60 }, b: { l: 'Ширина по лицу', min: 0.5, max: 200 },
     r: { l: 'Радиус', min: 0.5, max: 60 }, n: { l: 'Волн по ширине', u: 'шт', min: 1, max: 20, int: true },
-    f: { l: 'Рамка (от края до профиля)', min: 5, max: 600 }, e: { l: 'Скругление кромки', min: 0, max: 10 }, g: { l: 'Между пазами', min: 2, max: 400 }
+    f: { l: 'Рамка (от края до профиля)', min: 5, max: 600 }, e: { l: 'Скругление кромки', min: 0, max: 10 }, g: { l: 'Между пазами', min: 2, max: 400 },
+    q: { l: 'Глубина четверти', min: 1, max: 40 }
   };
   var CATS = [
     { id: 'flute', name: 'Рифлёные', hint: 'Канавки по детали. Разрез показан от центра канавки.' },
     { id: 'classic', name: 'Классика', hint: 'Рамка и опущенная филёнка. Разрез от края фасада к центру, размеры от края.' },
     { id: 'neo', name: 'Неоклассика', hint: 'Тонкие пазы-рамки на ровном фасаде. Размеры от края фасада.' },
     { id: 'hitech', name: 'Хайтек', hint: 'Полосы, косая решётка, ручка-паз, фаска, гладкий.' },
+    { id: 'mold', name: 'С обкладом', hint: 'На фасад клеятся фрезерованные рейки, они выступают над лицом. Разрез от края, размеры от края.' },
+    { id: 'pocket', name: 'Выборки', hint: 'Материал выбирается на площади: поле, вырез под стекло, углубление под ручку.' },
     { id: 'base', name: 'Пазы и кромки', hint: 'Отдельный паз или обработка кромки, как раньше.' },
     { id: 'own', name: 'Свой', hint: 'Нарисуйте разрез сами или возьмите из своих профилей.' }
   ];
@@ -392,6 +395,7 @@
     { id: 'fl_framed', cat: 'flute', name: 'Рифление в рамке', shape: 'ball', place: 'groove', prm: { d: 8, h: 3 }, tool: { type: 'ball', d: 8, angle: 90 }, lay: 'v', layo: { step: 14, edge: 70, ends: 'margin', endGap: 70 } },
     { id: 'fl_band', cat: 'flute', name: 'Рифлёная полоса', shape: 'ball', place: 'groove', prm: { d: 8, h: 3 }, tool: { type: 'ball', d: 8, angle: 90 }, lay: 'v', layo: { step: 14, edge: 20, zone: 'mid', zoneH: 200 } },
     { id: 'fl_louver', cat: 'flute', name: 'Жалюзи', shape: 'slope', place: 'groove', prm: { w: 14, h: 4 }, tool: { type: 'shape', d: 16, angle: 90 }, lay: 'h', layo: { step: 20, edge: 40 } },
+    { id: 'fl_slate', cat: 'flute', name: 'Шифер (сплошная волна)', shape: 'wave', cont: true, place: 'groove', prm: { w: 30, h: 5, n: 1 }, tool: { type: 'ball', d: 12, angle: 90 }, lay: 'v', layo: { edge: 20 } },
     // Классика: рамка + опущенная филёнка
     { id: 'cl_panel', cat: 'classic', name: 'Филёнка с рамкой', shape: 'fr_ogee', place: 'frame', prm: { f: 60, w: 20, h: 6, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, panel: { top: 'rect' } },
     { id: 'cl_slope', cat: 'classic', name: 'Филёнка со скосом', shape: 'fr_slope', place: 'frame', prm: { f: 50, w: 30, h: 6, e: 2 }, tool: { type: 'shape', d: 32, angle: 90 }, panel: { top: 'rect' } },
@@ -413,6 +417,17 @@
     { id: 'ht_handle', cat: 'hitech', name: 'Ручка-паз сверху', shape: 'handle', place: 'edge', prm: { b: 30, a: 10 }, tool: { type: 'shape', d: 30, angle: 90 }, lay: 'edges', layo: { sides: SH } },
     { id: 'ht_chamfer', cat: 'hitech', name: 'Фаска по кромке', shape: 'chamfer', place: 'edge', prm: { a: 3, angle: 45 }, tool: { type: 'v', d: 20, angle: 90 }, lay: 'edges' },
     { id: 'ht_plain', cat: 'hitech', name: 'Гладкий, кромка R2', shape: 'round', place: 'edge', prm: { r: 2 }, tool: { type: 'shape', d: 16, angle: 90 }, lay: 'edges' },
+    // С обкладом: рейки клеятся на лицо и выступают
+    { id: 'ml_rect', cat: 'mold', name: 'Рамка из рейки', shape: 'ml_rect', place: 'frame', prm: { f: 50, w: 20, h: 8 }, tool: { type: 'shape', d: 20, angle: 90 }, panel: { corner: 'sharp' } },
+    { id: 'ml_round', cat: 'mold', name: 'Рейка полукруглая', shape: 'ml_round', place: 'frame', prm: { f: 50, w: 20, h: 8 }, tool: { type: 'shape', d: 20, angle: 90 }, panel: { corner: 'sharp' } },
+    { id: 'ml_chamf', cat: 'mold', name: 'Рейка с фаской', shape: 'ml_chamf', place: 'frame', prm: { f: 50, w: 24, h: 8 }, tool: { type: 'shape', d: 24, angle: 90 }, panel: { corner: 'sharp' } },
+    { id: 'ml_double', cat: 'mold', name: 'Двойная рамка из рейки', shape: 'ml_double', place: 'frame', prm: { f: 40, w: 16, h: 6, g: 30 }, tool: { type: 'shape', d: 16, angle: 90 }, panel: { corner: 'sharp' } },
+    { id: 'ml_panel', cat: 'mold', name: 'Обклад и филёнка', shape: 'ml_panel', place: 'frame', prm: { f: 50, w: 20, h: 8, g: 15, d: 5 }, tool: { type: 'shape', d: 20, angle: 90 }, panel: { corner: 'sharp' } },
+    { id: 'ml_arch', cat: 'mold', name: 'Обклад с аркой', shape: 'ml_round', place: 'frame', prm: { f: 50, w: 20, h: 8 }, tool: { type: 'shape', d: 20, angle: 90 }, panel: { corner: 'sharp', top: 'arch', a: 80 } },
+    // Выборки
+    { id: 'pk_field', cat: 'pocket', name: 'Выборка поля', shape: 'fr_pocket', place: 'frame', prm: { f: 60, h: 4, e: 0 }, tool: { type: 'flat', d: 12, angle: 90 }, tool2: { type: 'flat', d: 12, angle: 90 }, panel: { corner: 'round', cr: 6 } },
+    { id: 'pk_glass', cat: 'pocket', name: 'Под стекло', shape: 'fr_glass', place: 'frame', prm: { f: 60, b: 8, q: 6, h: 18 }, tool: { type: 'flat', d: 12, angle: 90 }, tool2: { type: 'flat', d: 12, angle: 90 }, panel: { corner: 'round', cr: 6 } },
+    { id: 'pk_handle', cat: 'pocket', name: 'Под ручку', shape: 'rect', place: 'groove', prm: { w: 30, h: 8 }, tool: { type: 'flat', d: 12, angle: 90 }, lay: 'slot', layo: { side: 't', slotL: 120, slotOff: 35 } },
     // Пазы и кромки (прежние 12)
     { id: 'rect', cat: 'base', name: 'Прямоугольный паз', place: 'groove', prm: { w: 8, h: 5 }, tool: { type: 'flat', d: 8, angle: 90 }, lay: 'frame' },
     { id: 'v', cat: 'base', name: 'V-паз (уголком)', place: 'groove', prm: { angle: 90, h: 5 }, tool: { type: 'v', d: 16, angle: 90 }, lay: 'frame' },
@@ -428,7 +443,8 @@
     { id: 'round', cat: 'base', name: 'Скругление кромки', place: 'edge', prm: { r: 5 }, tool: { type: 'shape', d: 16, angle: 90 }, lay: 'edges' }
   ];
   var LAY_DEF = { type: 'v', step: 30, count: 0, edge: 30, ends: 'through', endGap: 50, zone: 'all', zoneH: 200, sides: { t: true, b: true, l: true, r: true } };
-  var LAY_NAMES = { v: 'вдоль высоты', h: 'поперёк', frame: 'рамкой', grid: 'решёткой', diag: 'косой решёткой под 45°', edges: 'по кромке', panel: 'рамочный фасад' };
+  var LAY_NAMES = { v: 'вдоль высоты', h: 'поперёк', frame: 'рамкой', grid: 'решёткой', diag: 'косой решёткой под 45°', edges: 'по кромке', panel: 'рамочный фасад', slot: 'углубление под ручку' };
+  var SIDE_NAMES = { t: 'сверху', b: 'снизу', l: 'слева', r: 'справа' };
   var ZONE_NAMES = { all: 'по всей высоте', top: 'полосой сверху', mid: 'полосой посередине', bottom: 'полосой снизу' };
   var Q = 1 - Math.SQRT1_2;
 
@@ -446,6 +462,7 @@
     var P = preset(id) || preset('ball');
     var pr = { kind: P.id, name: P.name, place: P.place, prm: clone(P.prm), tool: clone(P.tool), rep: clone(P.rep || { on: false, n: 3, step: 12 }), pts: null };
     if (P.place === 'frame') { pr.panel = panelOf({ panel: P.panel }); pr.tool2 = clone(P.tool2 || TOOL2_DEF); }
+    if (P.cont) pr.cont = true;
     return pr;
   }
   function layFor(id) {
@@ -463,6 +480,13 @@
   function eStart(e) { return e > 0 ? [[0, e, -r2(e * Q)], [e, 0, 0]] : [[0, 0, 0]]; }
   // Классический профиль: выпуклая дуга от рамки и вогнутая к филёнке, обе касаются лица и поля по горизонтали.
   function ogee(f, w, h) { var dx = w / 2, dy = h / 2, c2 = dx * dx + dy * dy, R = c2 / (2 * dy), s = r2(R - Math.sqrt(Math.max(0, R * R - c2 / 4))); return [[f, 0, -s], [f + w / 2, h / 2, s], [f + w, h, 0]]; }
+  // Рейка обклада над лицом (y < 0 = выступ): прямоугольная, полукруглая или с фаской.
+  function rail(k, f, w, h) {
+    if (k === 'o') return [[f, 0, -h], [f + w, 0, 0]];
+    if (k === 'c') { var c = Math.min(h * 0.6, w / 3); return [[f, 0, 0], [f, -(h - c), 0], [f + c, -h, 0], [f + w - c, -h, 0], [f + w, -(h - c), 0], [f + w, 0, 0]]; }
+    return [[f, 0, 0], [f, -h, 0], [f + w, -h, 0], [f + w, 0, 0]];
+  }
+  function isMold(prof) { return /^ml_/.test(shapeOf(prof.kind)); }
   function grooveAt(f, d, h) { return h <= d / 2 + 1e-9 ? [[f, 0, h], [f + d, 0, 0]] : [[f, 0, 0], [f, h - d / 2, d / 2], [f + d, h - d / 2, 0], [f + d, 0, 0]]; }
   function presetPts(kind, p) {
     var hw, c, r;
@@ -487,6 +511,13 @@
       case 'fr_slope': return eStart(p.e || 0).concat([[p.f, 0, 0], [p.f + p.w, p.h, 0]]);
       case 'fr_vslope': return eStart(p.e || 0).concat([[p.f, 0, 0], [p.f + p.h * Math.tan(rad(p.angle / 2)), p.h, 0]]);
       case 'fr_double': return eStart(p.e || 0).concat(grooveAt(p.g, p.d, p.d / 2), ogee(p.f, p.w, p.h));
+      case 'ml_rect': return [[0, 0, 0]].concat(rail('r', p.f, p.w, p.h));
+      case 'ml_round': return [[0, 0, 0]].concat(rail('o', p.f, p.w, p.h));
+      case 'ml_chamf': return [[0, 0, 0]].concat(rail('c', p.f, p.w, p.h));
+      case 'ml_double': return [[0, 0, 0]].concat(rail('o', p.f, p.w, p.h), rail('o', p.f + p.w + p.g, p.w, p.h));
+      case 'ml_panel': return [[0, 0, 0]].concat(rail('r', p.f, p.w, p.h), ogee(p.f + p.w + p.g, 20, p.d));
+      case 'fr_pocket': return eStart(p.e || 0).concat([[p.f, 0, 0], [p.f, p.h, 0]]);
+      case 'fr_glass': return [[0, 0, 0], [p.f, 0, 0], [p.f, p.h, 0]];
       case 'fr_groove': return eStart(p.e || 0).concat(grooveAt(p.f, p.d, p.h));
       case 'fr_groove2': return eStart(p.e || 0).concat(grooveAt(p.f, p.d, p.h), grooveAt(p.f + p.d + p.g, p.d, p.h));
     }
@@ -533,9 +564,9 @@
     if (fl[0][1] > EPS) { while (i < fl.length && fl[i][1] > EPS) i++; e = i < fl.length ? fl[i][0] : fl[fl.length - 1][0]; }
     for (; i < fl.length; i++) {
       var q = fl[i];
-      if (q[1] > EPS) {
-        if (!cur) { var pv = fl[i - 1] || q; cur = { a: Math.min(pv[0], q[0]), b: Math.max(pv[0], q[0]), depth: q[1] }; }
-        else { cur.a = Math.min(cur.a, q[0]); cur.b = Math.max(cur.b, q[0]); cur.depth = Math.max(cur.depth, q[1]); }
+      if (Math.abs(q[1]) > EPS) {
+        if (!cur) { var pv = fl[i - 1] || q; cur = { a: Math.min(pv[0], q[0]), b: Math.max(pv[0], q[0]), depth: Math.max(0, q[1]), up: Math.max(0, -q[1]) }; }
+        else { cur.a = Math.min(cur.a, q[0]); cur.b = Math.max(cur.b, q[0]); cur.depth = Math.max(cur.depth, q[1]); cur.up = Math.max(cur.up, -q[1]); }
       } else if (cur) { cur.b = Math.max(cur.b, q[0]); runs.push(cur); cur = null; }
     }
     if (cur) { cur.field = true; runs.push(cur); }
@@ -564,7 +595,12 @@
 
   function checks(prof, t) {
     var m = metrics(prof), w = [], tr = prof.tool.d / 2, k = shapeOf(prof.kind), p = prof.prm;
-    if (m.depth >= t) w.push('Глубина ' + nf(m.depth) + ' мм не меньше толщины детали ' + nf(t) + ' мм: фреза пройдёт насквозь.');
+    var glass = k === 'fr_glass';
+    if (glass) {
+      if (p.b >= p.f) w.push('Четверть ' + nf(p.b) + ' мм шире рамки ' + nf(p.f) + ' мм: рамки не останется.');
+      if (p.q > t - 3) w.push('Четверть ' + nf(p.q) + ' мм почти во всю толщину ' + nf(t) + ' мм: рамка у стекла станет тонкой.');
+    }
+    else if (m.depth >= t) w.push('Глубина ' + nf(m.depth) + ' мм не меньше толщины детали ' + nf(t) + ' мм: фреза пройдёт насквозь.');
     else if (t - m.depth < 3) w.push('Под фрезеровкой останется всего ' + nf(t - m.depth) + ' мм материала.');
     if (prof.tool.type === 'flat' || prof.tool.type === 'ball') m.arcs.forEach(function (a) {
       if (a.concave && a.r < tr - 0.01) w.push('Радиус дуги ' + nf(a.r) + ' мм меньше радиуса фрезы (' + nf(tr) + ' мм): так фреза не сделает. Нужна фреза меньше.');
@@ -579,6 +615,7 @@
       if (m.edge > 0.01 && m.runs.length && m.edge >= m.runs[0].a - 0.01) w.push('Скругление кромки заходит на профиль: уменьшите его.');
       if ((k === 'fr_double') && p.g + p.d >= p.f) w.push('Паз на рамке заходит на профиль: от края до паза плюс ширина паза должны быть меньше рамки (' + nf(p.f) + ' мм).');
       if (!m.runs.length) w.push('В разрезе нет фрезеровки: все точки на лице детали.');
+      if (k === 'ml_double' && p.g < 2) w.push('Рейки двойной рамки слиплись: увеличьте расстояние между ними.');
     }
     if (m.width <= 0) w.push('Профиль без ширины: проверьте точки.');
     return w;
@@ -675,9 +712,19 @@
     var bars = Math.max(0, Math.min(5, Math.round(+P.bars || 0))), g0 = m.runs.filter(function (r) { return !r.field; })[0], bc = g0 ? (g0.a + g0.b) / 2 : wf, bw = g0 ? g0.b - g0.a : 6;
     var barTop = H - wf - a - crF;
     for (var i = 1; i <= bars; i++) { var y = wf + (barTop - wf) * i / (bars + 1); lines.push({ pts: [[bc, y], [W - bc, y]], bar: true, bw: bw }); }
-    if (lowered) facts.push('Рамка: ' + nf(m.frameW) + ' мм от края фасада до профиля');
-    else if (m.runs.length) facts.push('От края фасада до паза: ' + nf(m.runs[0].a) + ' мм');
-    if (lowered) facts.push('Филёнка: ' + nf(fw) + ' × ' + nf(fh) + ' мм, опущена на ' + nf(m.field) + ' мм (' + nf(wf) + ' мм от края)');
+    var sk = shapeOf(pos.prof.kind), ups = m.runs.filter(function (r) { return r.up > 0.01; });
+    if (sk === 'fr_glass') facts.push('Вырез под стекло насквозь: ' + nf(fw) + ' × ' + nf(fh) + ' мм, рамка ' + nf(wf) + ' мм; со спины четверть ' + nf(pos.prof.prm.b) + ' мм шириной и ' + nf(pos.prof.prm.q) + ' мм глубиной, стекло вставляется сзади');
+    else if (sk === 'fr_pocket') facts.push('Выборка поля: ' + nf(fw) + ' × ' + nf(fh) + ' мм, на глубину ' + nf(m.field) + ' мм, ' + nf(wf) + ' мм от края');
+    else {
+      if (lowered) facts.push('Рамка: ' + nf(m.frameW) + ' мм от края фасада до профиля');
+      else if (m.runs.length) facts.push('От края фасада до ' + (ups.length ? 'рейки' : 'паза') + ': ' + nf(m.runs[0].a) + ' мм');
+      if (lowered) facts.push('Филёнка: ' + nf(fw) + ' × ' + nf(fh) + ' мм, опущена на ' + nf(m.field) + ' мм (' + nf(wf) + ' мм от края)');
+    }
+    ups.forEach(function (r, i) {
+      var la = W - 2 * r.a, lb = H - 2 * r.a, arch = P.top !== 'rect' && i === ups.length - 1;
+      facts.push('Рейка обклада' + (ups.length > 1 ? ' ' + (i + 1) : '') + ': сечение ' + nf(r.b - r.a) + ' × ' + nf(r.up) + ' мм, клеится в ' + nf(r.a) + ' мм от края');
+      facts.push('Рейки на 1 фасад: ' + (arch ? '1 шт по ' + nf(la) + ' мм (низ), 2 шт по ' + nf(lb - a) + ' мм (бока), верх арочный по шаблону' : '2 шт по ' + nf(la) + ' мм и 2 шт по ' + nf(lb) + ' мм') + '; длина по наружному краю, углы на ус 45°, запас 10 мм на рейку');
+    });
     if (P.top !== 'rect') facts.push('Верх филёнки: ' + TOP_NAMES[P.top] + (P.top === 'half' ? '' : ', высота ' + nf(a) + ' мм'));
     facts.push(P.corner === 'round' ? 'Углы скруглены: R ' + nf(crF) + ' мм по филёнке' : 'Углы острые: в углах фреза поднимается (V-фрезой), без скругления');
     if (md) facts.push('Медальон в филёнке: ' + MEDAL_NAMES[P.medal] + ', отступ ' + nf(P.mg) + ' мм от края филёнки');
@@ -689,7 +736,9 @@
     res.a = a; res.cr = crF; res.fw = fw; res.fh = fh; res.medal = md;
     return res;
   }
+  function sync(pos) { if (pos && pos.prof && shapeOf(pos.prof.kind) === 'fr_glass') pos.prof.prm.h = pos.t; return pos; }
   function front(pos) {
+    sync(pos);
     var W = pos.w, H = pos.h, L = pos.lay, m = metrics(pos.prof), lines = [], facts = [], dims = [], ok = true;
     if (pos.prof.place === 'frame') return frontFrame(pos, m);
     var offs = []; for (var i = 0; i < m.n; i++) offs.push((i - (m.n - 1) / 2) * m.step);
@@ -713,7 +762,7 @@
       var zone = vert && L.zone && L.zone !== 'all' && ZONE_NAMES[L.zone], zl = 0;
       if (zone) { zl = Math.min(Math.max(10, +L.zoneH || 0), H); a = L.zone === 'top' ? H - zl : L.zone === 'bottom' ? 0 : (H - zl) / 2; a1 = a + zl; }
       var edge = Math.max(L.edge, m.group / 2);
-      var cs = L.count > 0 ? countRow(across, L.count, edge) : evenRow(across, L.step, edge);
+      var cs = L.count > 0 && !pos.prof.cont ? countRow(across, L.count, edge) : evenRow(across, pos.prof.cont ? m.width : L.step, edge);
       if (!cs.length || a1 - a <= 0) ok = false;
       else {
         cs.forEach(function (c) { offs.forEach(function (o) { lines.push({ pts: vert ? [[c + o, a], [c + o, a1]] : [[a, c + o], [a1, c + o]] }); }); });
@@ -726,6 +775,18 @@
           else if (a) dims.push({ k: 'v', a: H - a, b: H });
         }
         else { dims.push({ k: 'v', a: cs[cs.length - 1], b: H }); if (cs.length > 1) dims.push({ k: 'v', a: cs[cs.length - 2], b: cs[cs.length - 1] }); if (a) dims.push({ k: 'h', a: 0, b: a }); }
+      }
+      if (pos.prof.cont) facts.push('Волны идут вплотную, без плоских промежутков: шаг = ширина волны ' + nf(m.width) + ' мм');
+    } else if (L.type === 'slot') {
+      var sd = L.side || 't', sl = Math.max(10, +L.slotL || 0), so = Math.max(0, +L.slotOff || 0), hz = sd === 't' || sd === 'b', len = hz ? W : H, c0 = so;
+      var p0 = (len - sl) / 2 + m.width / 2, p1 = (len + sl) / 2 - m.width / 2;
+      if (p1 - p0 < 0 || so < m.width / 2 || so > (hz ? H : W) / 2) ok = false;
+      else {
+        var cc = sd === 't' ? H - so : sd === 'r' ? W - so : so;
+        lines.push({ pts: hz ? [[p0, cc], [p1, cc]] : [[cc, p0], [cc, p1]] });
+        facts.push('Углубление под ручку ' + SIDE_NAMES[sd] + ': длина ' + nf(sl) + ' мм, ширина ' + nf(m.width) + ' мм, глубина ' + nf(m.depth) + ' мм, по центру');
+        facts.push('От края детали до центра углубления: ' + nf(so) + ' мм');
+        if (hz) dims.push({ k: 'v', a: sd === 't' ? cc : 0, b: sd === 't' ? H : cc }); else dims.push({ k: 'h', a: sd === 'r' ? cc : 0, b: sd === 'r' ? W : cc });
       }
     } else if (L.type === 'frame' || L.type === 'grid' || L.type === 'diag') {
       var e = L.edge, x0 = e, y0 = e, x1 = W - e, y1 = H - e;
@@ -782,12 +843,14 @@
     else if (P.top === 'arch2' && a > hw / 2 + 0.01) w.push('Двойная арка слишком высокая: при ширине филёнки ' + nf(fw) + ' мм высота не больше ' + nf(hw / 2) + ' мм.');
     else if (P.top === 'tomb' && a > hw - 1) w.push('Надгробие: высота выреза больше половины ширины филёнки.');
     if (P.corner === 'round' && cr > Math.min(fw, fh) / 2) w.push('Радиус угла ' + nf(cr) + ' мм больше половины филёнки.');
+    if (isMold(pos.prof) && P.corner === 'round') w.push('Обклад со скруглёнными углами рейкой не сделать: углы на ус (острые) или гнутые вставки.');
     var t2 = pos.prof.tool2 || TOOL2_DEF;
     if (P.corner === 'round' && m.field > 0.01 && cr < t2.d / 2 - 0.01) w.push('Радиус угла ' + nf(cr) + ' мм меньше радиуса фрезы для поля (' + nf(t2.d / 2) + ' мм): так фреза не сделает. Поставьте не меньше ' + nf(t2.d / 2) + ' мм или острые углы.');
     if (P.medal && P.medal !== 'none' && !medalContour(W, H, wf, P)) w.push('Медальон не помещается в филёнку: уменьшите отступ медальона.');
     return w;
   }
   function warnings(pos) {
+    sync(pos);
     var w = checks(pos.prof, pos.t);
     if (!(pos.w >= 20 && pos.h >= 20)) w.push('Проверьте размер детали.');
     if (pos.prof.place === 'frame') return w.concat(frameWarnings(pos));
@@ -800,11 +863,11 @@
     var m = metrics(prof), k = shapeOf(prof.kind), chain = [], prev = 0, lowered = m.field > 0.01, depths = [];
     m.runs.forEach(function (r, i) {
       if (r.a - prev > 0.5) chain.push({ a: prev, b: r.a, label: (i === 0 ? (r.field ? 'рамка ' : 'от края ') : 'между ') + nf(r.a - prev) });
-      chain.push({ a: r.a, b: r.b, label: (r.field ? (k === 'fr_slope' || k === 'fr_vslope' ? 'скос ' : 'профиль ') : 'паз ') + nf(r.b - r.a) });
-      if (!r.field) depths.push({ x: (r.a + r.b) / 2, y: r.depth, label: nf(r.depth) });
+      if (r.b - r.a > 0.5) chain.push({ a: r.a, b: r.b, label: (r.up > 0.01 ? 'рейка ' + nf(r.b - r.a) + '×' + nf(r.up) : r.field ? (k === 'fr_slope' || k === 'fr_vslope' ? 'скос ' : 'профиль ') : 'паз ') + (r.up > 0.01 ? '' : nf(r.b - r.a)) });
+      if (!r.field && !(r.up > 0.01)) depths.push({ x: (r.a + r.b) / 2, y: r.depth, label: nf(r.depth) });
       prev = r.b;
     });
-    if (lowered) depths.push({ x: m.width, y: m.field, label: nf(m.field), field: true });
+    if (lowered) depths.push({ x: m.width, y: m.field, label: k === 'fr_glass' ? 'насквозь' : nf(m.field), field: true });
     var total = chain.length > 1 ? { a: 0, b: m.width, label: (lowered ? 'до филёнки ' : 'от края ') + nf(m.width) } : null;
     return { chain: chain, total: total, depths: depths };
   }
@@ -820,10 +883,14 @@
       out.push('Разрез от края фасада к центру (половина фасада), все размеры от края');
       out.push(m.edge > 0.01 ? 'Кромка: скругление ' + nf(m.edge) + ' мм' : 'Кромка: без обработки');
       m.runs.forEach(function (r) {
-        if (r.field) out.push('Профиль к филёнке: от ' + nf(r.a) + ' до ' + nf(r.b) + ' мм от края' + (k === 'fr_slope' || k === 'fr_vslope' ? ', скос ' + nf(r.b - r.a) + ' мм' : ''));
+        if (r.up > 0.01) out.push('Рейка обклада: от ' + nf(r.a) + ' до ' + nf(r.b) + ' мм от края, ширина ' + nf(r.b - r.a) + ' мм, выступает на ' + nf(r.up) + ' мм над лицом');
+        else if (k === 'fr_glass' || k === 'fr_pocket') out.push((k === 'fr_glass' ? 'Вырез насквозь' : 'Выборка') + ' начинается в ' + nf(r.a) + ' мм от края');
+        else if (r.field) out.push('Профиль к филёнке: от ' + nf(r.a) + ' до ' + nf(r.b) + ' мм от края' + (k === 'fr_slope' || k === 'fr_vslope' ? ', скос ' + nf(r.b - r.a) + ' мм' : ''));
         else out.push('Паз: от ' + nf(r.a) + ' до ' + nf(r.b) + ' мм от края, ширина ' + nf(r.b - r.a) + ' мм, глубина ' + nf(r.depth) + ' мм');
       });
-      out.push(m.field > 0.01 ? 'Глубина филёнки: ' + nf(m.field) + ' мм, ширина рамки ' + nf(m.frameW) + ' мм' : 'Поле на уровне рамки (не опущено)');
+      if (k === 'fr_glass') out.push('Четверть под стекло со спины: ширина ' + nf(p.b) + ' мм, глубина ' + nf(p.q) + ' мм');
+      else if (k === 'fr_pocket') out.push('Глубина выборки: ' + nf(m.field) + ' мм, дно ровное');
+      else out.push(m.field > 0.01 ? 'Глубина филёнки: ' + nf(m.field) + ' мм, ширина рамки ' + nf(m.frameW) + ' мм' : 'Поле на уровне рамки (не опущено)');
       if (k === 'fr_vslope') out.push('Фаска под V-фрезу ' + nf(p.angle) + '°');
     } else if (prof.place === 'edge') out.push('По кромке: ' + nf(m.width) + ' мм по лицу, ' + nf(m.edgeH) + ' мм по торцу');
     else out.push('Ширина канавки: ' + nf(m.width) + ' мм, глубина ' + nf(m.depth) + ' мм');
@@ -843,7 +910,8 @@
       out.push('Точки профиля, мм (' + (prof.place === 'groove' ? 'от центра канавки' : 'от края детали') + ' / глубина): ' + s.join('; '));
     }
     out.push((prof.place === 'frame' ? 'Фреза по профилю: ' : 'Фреза: ') + toolText(prof.tool));
-    if (prof.place === 'frame' && m.field > 0.01) out.push('Фреза для поля филёнки: ' + toolText(prof.tool2 || TOOL2_DEF));
+    if (prof.place === 'frame' && /^ml_/.test(k)) out.push('Рейки обклада фрезеруются отдельно и клеятся на лицо фасада');
+    if (prof.place === 'frame' && m.field > 0.01) out.push((k === 'fr_glass' ? 'Фреза для выреза: ' : k === 'fr_pocket' ? 'Фреза для выборки: ' : 'Фреза для поля филёнки: ') + toolText(prof.tool2 || TOOL2_DEF));
     if (m.n > 1) out.push('Канавок рядом: ' + m.n + ', шаг ' + nf(m.step) + ' мм, общая ширина ' + nf(m.group) + ' мм');
     return out;
   }
@@ -982,13 +1050,14 @@
 
   // ---- карта глубин для 3D: глубина фрезеровки в каждой точке лица детали (шаг сетки step мм)
   function depthTable(prof, from, to) {
-    var fl = flatten(basePts(prof), 0.2), st = 0.25, n = Math.max(2, Math.ceil((to - from) / st) + 1), t = new Float32Array(n);
+    var fl = flatten(basePts(prof), 0.2), st = 0.25, n = Math.max(2, Math.ceil((to - from) / st) + 1), t = new Float32Array(n), tn = new Float32Array(n);
     for (var i = 1; i < fl.length; i++) {
       var a = fl[i - 1], b = fl[i], x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
       var j0 = Math.max(0, Math.ceil((x0 - from) / st)), j1 = Math.min(n - 1, Math.floor((x1 - from) / st));
-      for (var j = j0; j <= j1; j++) { var x = from + j * st, y = x1 - x0 < 1e-9 ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); if (y > t[j]) t[j] = y; }
+      for (var j = j0; j <= j1; j++) { var x = from + j * st, y = x1 - x0 < 1e-9 ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); if (y > t[j]) t[j] = y; if (y < tn[j]) tn[j] = y; }
       if (x1 - x0 < 1e-9) { var jj = Math.round((x0 - from) / st); if (jj >= 0 && jj < n) t[jj] = Math.max(t[jj], a[1], b[1]); }
     }
+    for (var j2 = 0; j2 < n; j2++) if (!(t[j2] > 0)) t[j2] = tn[j2];
     return function (x) { if (x < from || x > to) return 0; var u = (x - from) / st, j = Math.floor(u), f = u - j; return j >= n - 1 ? t[n - 1] : t[j] * (1 - f) + t[j + 1] * f; };
   }
   function segDist(px, py, a, b) {
@@ -1001,7 +1070,8 @@
   }
   function heightField(pos, step) {
     var W = pos.w, H = pos.h, prof = pos.prof, f = front(pos), nx = Math.max(2, Math.round(W / step) + 1), ny = Math.max(2, Math.round(H / step) + 1);
-    var sx = W / (nx - 1), sy = H / (ny - 1), z = new Float32Array(nx * ny), maxD = pos.t - 0.2, i, j, x, y, d;
+    sync(pos);
+    var sx = W / (nx - 1), sy = H / (ny - 1), z = new Float32Array(nx * ny), hole = shapeOf(prof.kind) === 'fr_glass', maxD = hole ? pos.t : pos.t - 0.2, i, j, x, y, d;
     var b = basePts(prof), fl = flatten(b), minX = Math.min.apply(null, fl.map(function (p) { return p[0]; })), maxX = Math.max.apply(null, fl.map(function (p) { return p[0]; }));
     if (prof.place === 'frame') {
       if (!f.ok) return { nx: nx, ny: ny, sx: sx, sy: sy, z: z };
@@ -1040,10 +1110,10 @@
         z[j * nx + i] = Math.min(d, maxD);
       }
     }
-    return { nx: nx, ny: ny, sx: sx, sy: sy, z: z };
+    return { nx: nx, ny: ny, sx: sx, sy: sy, z: z, hole: hole };
   }
 
-  root.ChpuCore = { TOOLS: TOOLS, COLORS: COLORS, PRESETS: PRESETS, PRM: PRM, CATS: CATS, LAY_DEF: LAY_DEF, LAY_NAMES: LAY_NAMES, ZONE_NAMES: ZONE_NAMES, PANEL_DEF: PANEL_DEF, TOOL2_DEF: TOOL2_DEF,
+ root.ChpuCore = { sync: sync, isMold: isMold, SIDE_NAMES: SIDE_NAMES, TOOLS: TOOLS, COLORS: COLORS, PRESETS: PRESETS, PRM: PRM, CATS: CATS, LAY_DEF: LAY_DEF, LAY_NAMES: LAY_NAMES, ZONE_NAMES: ZONE_NAMES, PANEL_DEF: PANEL_DEF, TOOL2_DEF: TOOL2_DEF,
     TOP_NAMES: TOP_NAMES, MEDAL_NAMES: MEDAL_NAMES, preset: preset, shapeOf: shapeOf, catOf: catOf, catName: catName, panelOf: panelOf, makeProfile: makeProfile, layFor: layFor, newPos: newPos,
     presetPts: presetPts, basePts: basePts, arc: arc, flatten: flatten, copies: copies, metrics: metrics, checks: checks, front: front, evenRow: evenRow, frameRuns: frameRuns, frameDims: frameDims,
     panelContour: panelContour, medalContour: medalContour, area: area, inPoly: inPoly, millLength: millLength, warnings: warnings, describe: describe, row: row, totals: totals, orderText: orderText,
@@ -1119,17 +1189,18 @@
     var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), edge = pos.prof.place === 'edge';
     var span = Math.max(maxX - minX, 4), pad = Math.max(span * 0.45, pos.t * 0.5, 4);
     var x0 = minX - pad, x1 = edge ? Math.max(maxX, 0) + Math.max(pad * 0.35, 3) : maxX + pad;
-    var y0 = -pos.t * 0.12 - 1, y1 = pos.t * 1.12 + 1;
+    var upY = Math.min.apply(null, cp.map(function (c) { return Math.min.apply(null, C.flatten(c).map(function (p) { return p[1]; })); }).concat([0]));
+    var y0 = upY - pos.t * 0.12 - 1, y1 = pos.t * 1.12 + 1;
     var padL = dimsOn ? 56 : 4, padR = dimsOn ? 64 : 4, padT = dimsOn ? (m.n > 1 ? 64 : 42) : 4, padB = dimsOn ? 18 : 4;
     if (pos.prof.place === 'frame') {
       x0 = -Math.max(2, pos.t * 0.25); x1 = Math.max(m.width, 4) + Math.max(m.width * 0.3, 14, pos.t * 0.8);
-      if (dimsOn) { padT = C.frameDims(pos.prof).total ? 84 : 54; padR = 56; }
+      if (dimsOn) { padT = C.frameDims(pos.prof).total ? 120 : 88; padR = 56; }
     }
     var sc = Math.min((w - padL - padR) / (x1 - x0), (h - padT - padB) / (y1 - y0));
     return { sc: sc, cx: (x0 + x1) / 2 - (padR - padL) / 2 / sc, cy: (y0 + y1) / 2 - (padB - padT) / 2 / sc };
   }
   function drawSection(ctx, pos, box, opt) {
-    opt = opt || {};
+    opt = opt || {}; C.sync(pos);
     var th = opt.paper ? PAPER : DARK, v = opt.view || fitView(pos, box.w, box.h, opt.dims), prof = pos.prof, edge = prof.place === 'edge';
     var X = function (x) { return box.x + box.w / 2 + (x - v.cx) * v.sc; }, Y = function (y) { return box.y + box.h / 2 + (y - v.cy) * v.sc; };
     ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
@@ -1221,6 +1292,15 @@
     ctx.strokeStyle = th.edge; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(xEnd), Y(pos.t)); ctx.lineTo(X(0), Y(pos.t)); ctx.lineTo(X(0), Y(b0[0][1])); ctx.stroke();
     ctx.beginPath(); fl.forEach(function (p, i) { if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); }); ctx.lineTo(X(xEnd), Y(last[1]));
     ctx.strokeStyle = th.line; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    // шов клея под рейкой обклада
+    m.runs.forEach(function (r) { if (r.up > 0.01) { ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = th.edge; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(r.a), Y(0)); ctx.lineTo(X(r.b), Y(0)); ctx.stroke(); ctx.restore(); } });
+    // четверть под стекло со спины
+    if (C.shapeOf(prof.kind) === 'fr_glass') {
+      var gp = prof.prm, gx = X(gp.f - gp.b), gy = Y(pos.t - gp.q);
+      ctx.fillStyle = th.bg; ctx.fillRect(gx, gy, X(gp.f) - gx + 1, Y(pos.t) - gy + 2);
+      ctx.strokeStyle = th.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx, Y(pos.t)); ctx.lineTo(gx, gy); ctx.lineTo(X(gp.f), gy); ctx.stroke();
+      if (opt.dims) label(ctx, X(gp.f) + 6, Y(pos.t) + (opt.fs || 12) * 0.9, 'четверть ' + C.nf(gp.b) + '×' + C.nf(gp.q), th, (opt.fs || 12) - 2, 'left');
+    }
     if (opt.handles) {
       b0.forEach(function (p, i) {
         if (i < b0.length - 1) {
@@ -1233,13 +1313,17 @@
     }
     ctx.restore();
     if (!opt.dims) return;
-    var fs = opt.fs || 12, top = Y(0), D = C.frameDims(prof), tx = box.x + 8 + fs * 1.4;
+    var minY = Math.min.apply(null, fl.map(function (p) { return p[1]; }).concat([0]));
+    var fs = opt.fs || 12, top = Y(minY), D = C.frameDims(prof), tx = box.x + 8 + fs * 1.4;
     dim(ctx, tx, Y(0), tx, Y(pos.t), 'толщина ' + C.nf(pos.t), th, 'v', tx + 10, fs);
-    D.chain.forEach(function (c) { dim(ctx, X(c.a), top - 22, X(c.b), top - 22, c.label, th, 'h', top - 3, fs); });
-    if (D.total) dim(ctx, X(D.total.a), top - 48, X(D.total.b), top - 48, D.total.label, th, 'h', top - 26, fs);
+    // Узкие размеры с длинной подписью разводим в два ряда, чтобы подписи не наезжали.
+    var tight = D.chain.some(function (c) { return X(c.b) - X(c.a) < c.label.length * fs * 0.6; }), lift = tight ? 18 : 0;
+    D.chain.forEach(function (c, i) { var yy = top - 22 - (tight ? (i % 3) * lift : 0); dim(ctx, X(c.a), yy, X(c.b), yy, c.label, th, 'h', top - 3, fs); });
+    if (D.total) dim(ctx, X(D.total.a), top - 48 - 2 * lift, X(D.total.b), top - 48 - 2 * lift, D.total.label, th, 'h', top - 26, fs);
     D.depths.forEach(function (d) {
       var xx = d.field ? X(d.x) + 30 : X(d.x);
-      if (d.field) { dim(ctx, xx, Y(0), xx, Y(d.y), d.label, th, 'v', X(d.x) + 4, fs); label(ctx, xx + 12, Y(d.y) - fs * 0.9, 'глубина филёнки ' + d.label, th, fs - 1, 'left'); }
+      if (d.up) label(ctx, xx, top - 36 + fs, 'выступ ' + d.label, th, fs - 1);
+      else if (d.field) { dim(ctx, xx, Y(0), xx, Y(d.y), d.label, th, 'v', X(d.x) + 4, fs); label(ctx, xx + 12, Y(d.y) - fs * 0.9, (C.shapeOf(prof.kind) === 'fr_glass' ? 'вырез ' : C.shapeOf(prof.kind) === 'fr_pocket' ? 'глубина выборки ' : 'глубина филёнки ') + d.label, th, fs - 1, 'left'); }
       else label(ctx, xx, Y(d.y) + fs + 4, 'глубина ' + d.label, th, fs - 1);
     });
     for (var i = 0; i < b0.length - 1; i++) if (b0[i][2]) { var A2 = C.arc(b0[i], b0[i + 1], b0[i][2]); if (A2 && A2.r < 40) label(ctx, X(A2.bx) + (b0[i][2] > 0 ? 10 : -10), Y(A2.by) + (b0[i][2] > 0 ? 14 : -12), 'R' + C.nf(A2.r), th, fs - 2); }
@@ -1450,21 +1534,27 @@
   // ---------- размеры профиля и фреза
   Object.keys(C.TOOLS).forEach(function (k) { ['tType', 't2Type'].forEach(function (id) { var o = document.createElement('option'); o.value = k; o.textContent = C.TOOLS[k]; $(id).appendChild(o); }); });
   var FR = { f: 'Рамка (от края до профиля)', w: 'Ширина профиля', h: 'Глубина филёнки', e: 'Скругление кромки' };
+  var ML = { f: 'От края до рейки', w: 'Ширина рейки', h: 'Высота рейки над лицом' };
   var PRM_LABELS = { v: { angle: 'Угол V' }, dove: { angle: 'Наклон стенок', w: 'Ширина по верху' }, chamfer: { angle: 'Угол к лицу', a: 'Размер фаски по торцу' }, slope: { w: 'Ширина скоса' }, wave: { w: 'Ширина волны' }, ball: { d: 'Ширина (диаметр фрезы)' }, flute: { d: 'Ширина (диаметр фрезы)' },
     handle: { b: 'Ширина ручки по лицу', a: 'Глубина ручки' },
     fr_ogee: FR, fr_slope: Object.assign({}, FR, { w: 'Ширина скоса' }), fr_vslope: { f: 'Рамка (от края до фаски)', h: 'Глубина филёнки', angle: 'Угол V-фрезы', e: 'Скругление кромки' },
     fr_double: Object.assign({}, FR, { g: 'От края до паза на рамке', d: 'Ширина паза на рамке' }),
     fr_groove: { f: 'От края до паза', d: 'Ширина паза', h: 'Глубина паза', e: 'Скругление кромки' },
-    fr_groove2: { f: 'От края до первого паза', d: 'Ширина паза', h: 'Глубина паза', g: 'Между пазами' } };
+    fr_groove2: { f: 'От края до первого паза', d: 'Ширина паза', h: 'Глубина паза', g: 'Между пазами' },
+    ml_rect: ML, ml_round: ML, ml_chamf: ML, ml_double: Object.assign({}, ML, { f: 'От края до первой рейки', g: 'Между рейками' }), ml_panel: Object.assign({}, ML, { g: 'От рейки до филёнки', d: 'Глубина филёнки' }),
+    fr_pocket: { f: 'От края до выборки', h: 'Глубина выборки', e: 'Скругление кромки' }, fr_glass: { f: 'Рамка (от края до выреза)', b: 'Ширина четверти', q: 'Глубина четверти' },
+    pk_rect: {} };
+  var PRM_HIDE = { fr_glass: { h: 1 } };
   var PRM_HINT = { v: { angle: 'Обычно 90°' }, ball: { h: 'Не больше половины ширины' }, flute: { h: 'Не больше половины ширины' }, dove: { angle: 'Насколько стенки расходятся книзу' },
     fr_ogee: { e: '0 = острая кромка', f: 'Плоская часть рамки' }, fr_slope: { e: '0 = острая кромка' }, fr_double: { e: '0 = острая кромка' }, fr_vslope: { angle: 'Ширина фаски = глубина × тангенс половины угла' } };
   function renderPrm() {
     var p = cur(), pr = p.prof, box = $('prm');
+    if (pr.kind === 'pk_handle') PRM_LABELS.rect = { w: 'Ширина углубления', h: 'Глубина углубления' }; else delete PRM_LABELS.rect;
     if (pr.kind === 'custom') {
       var m = C.metrics(pr);
       box.innerHTML = '<p class="hint f wide">Свой профиль правится на разрезе: двигайте точки, задайте точные числа в полях под разрезом. Сейчас ширина ' + C.nf(m.width) + ' мм, глубина ' + C.nf(m.depth) + ' мм.</p>';
     } else {
-      box.innerHTML = Object.keys(pr.prm).map(function (k) {
+      box.innerHTML = Object.keys(pr.prm).filter(function (k) { return !(PRM_HIDE[C.shapeOf(pr.kind)] || {})[k]; }).map(function (k) {
         var sk = C.shapeOf(pr.kind), D = C.PRM[k], l = (PRM_LABELS[sk] || {})[k] || D.l, h = (PRM_HINT[sk] || {})[k];
         return '<label class="f"><span>' + l + '</span><span class="unit" data-u="' + (D.u || 'мм') + '"><input class="inp" type="number" inputmode="decimal" data-p="' + k + '" value="' + pr.prm[k] + '" min="' + D.min + '" max="' + D.max + '" step="' + (D.int ? 1 : 0.5) + '"></span>' + (h ? '<small>' + h + '</small>' : '') + '</label>';
       }).join('');
@@ -1511,7 +1601,8 @@
   var LAYF = {
     step: { l: 'Шаг', h: 'Между центрами канавок (или групп)' }, count: { l: 'Сколько канавок', u: 'шт', h: '0 = сколько войдёт по шагу' },
     edge: { l: 'Отступ от края', h: 'От края детали до центра канавки' }, endGap: { l: 'Отступ от торцов', h: 'Где канавки заканчиваются' },
-    zoneH: { l: 'Высота полосы', h: 'Где идёт рифление' }
+    zoneH: { l: 'Высота полосы', h: 'Где идёт рифление' },
+    slotL: { l: 'Длина углубления', h: 'Углубление ставится по центру стороны' }, slotOff: { l: 'От края до центра', h: 'От края детали до середины углубления' }
   };
   function layField(k, v, min, max, l, hint) { var D = LAYF[k]; return '<label class="f"><span>' + (l || D.l) + '</span><span class="unit" data-u="' + (D.u || 'мм') + '"><input class="inp" type="number" inputmode="decimal" data-l="' + k + '" value="' + v + '" min="' + min + '" max="' + max + '" step="1"></span><small>' + (hint || D.h) + '</small></label>'; }
   function opts(map, v) { return Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + map[k] + '</option>'; }).join(''); }
@@ -1539,8 +1630,12 @@
       b.setAttribute('aria-pressed', String(b.dataset.lay === type));
     });
     if (frame) h = renderPanel();
+    else if (type === 'slot') {
+      h += '<label class="f"><span>Где</span><select class="inp" data-l="side">' + opts({ t: 'Сверху', b: 'Снизу', l: 'Слева', r: 'Справа' }, L.side || 't') + '</select></label>';
+      h += layField('slotL', L.slotL || 120, 10, 3000, 'Длина углубления') + layField('slotOff', L.slotOff || 35, 0, 1000, 'От края до центра');
+    }
     else if (type === 'v' || type === 'h') {
-      h += layField('step', L.step, 1, 2000) + layField('count', L.count, 0, 300) + layField('edge', L.edge, 0, 1000);
+      h += (p.prof.cont ? '' : layField('step', L.step, 1, 2000) + layField('count', L.count, 0, 300)) + layField('edge', L.edge, 0, 1000);
       if (type === 'v') {
         h += '<label class="f"><span>Где рифление</span><select class="inp" data-l="zone">' + opts({ all: 'По всей высоте', top: 'Полоса сверху', mid: 'Полоса посередине', bottom: 'Полоса снизу' }, L.zone || 'all') + '</select></label>';
         if (L.zone && L.zone !== 'all') h += layField('zoneH', L.zoneH, 10, 3000);
@@ -1905,7 +2000,8 @@
     var P = [], I = [], i, j;
     function v(x, y, z) { P.push(x - W2, y - H2, z); return P.length / 3 - 1; }
     for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v(i * hf.sx, j * hf.sy, T - hf.z[j * nx + i]);
-    for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) { var a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; I.push(a, b, c, b, d, c); }
+    function hol(k) { return hf.hole && hf.z[k] >= T - 0.01; }
+    for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) { var a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (hol(a) && hol(b) && hol(c) && hol(d)) continue; I.push(a, b, c, b, d, c); }
     function wall(idx) {
       var top = [], bot = [];
       idx.forEach(function (k) { var x = P[k * 3] + W2, y = P[k * 3 + 1] + H2; top.push(v(x, y, P[k * 3 + 2])); bot.push(v(x, y, 0)); });
@@ -1915,7 +2011,11 @@
     for (i = 0; i < nx; i++) { e1.push(i); e3.push((ny - 1) * nx + (nx - 1 - i)); }
     for (j = 0; j < ny; j++) { e2.push(j * nx + nx - 1); e4.push((ny - 1 - j) * nx); }
     [e1, e2, e3, e4].forEach(wall);
-    var q = [v(0, 0, 0), v(pos.w, 0, 0), v(pos.w, pos.h, 0), v(0, pos.h, 0)]; I.push(q[0], q[2], q[1], q[0], q[3], q[2]);
+    if (hf.hole) {
+      var b0 = P.length / 3;
+      for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v(i * hf.sx, j * hf.sy, 0);
+      for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) { var a2 = j * nx + i; if (hol(a2) && hol(a2 + 1) && hol(a2 + nx) && hol(a2 + nx + 1)) continue; I.push(b0 + a2, b0 + a2 + nx, b0 + a2 + 1, b0 + a2 + 1, b0 + a2 + nx, b0 + a2 + nx + 1); }
+    } else { var q = [v(0, 0, 0), v(pos.w, 0, 0), v(pos.w, pos.h, 0), v(0, pos.h, 0)]; I.push(q[0], q[2], q[1], q[0], q[3], q[2]); }
     var g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setIndex(I); g.computeVertexNormals();
