@@ -59,7 +59,7 @@
       {"@type": "Question", "name": "Нужно ли что-то устанавливать?", "acceptedAnswer": {"@type": "Answer", "text": "Не обязательно. Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android."}},
       {"@type": "Question", "name": "Работает ли сканирование с проектами из SketchUp?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса."}},
       {"@type": "Question", "name": "Как отправить модель клиенту?", "acceptedAnswer": {"@type": "Answer", "text": "Откройте проект и нажмите «Клиенту» в меню. Получится ссылка. Клиент откроет её без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Открыть ссылку могут двое, работает она 30 минут после первого открытия."}},
-      {"@type": "Question", "name": "Можно ли сделать файл для ЧПУ?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Выберите профиль фрезеровки для фасада, настройте его и сохраните DXF-файл для станка."}},
+      {"@type": "Question", "name": "Как передать фрезеровку чпушнику?", "acceptedAnswer": {"@type": "Answer", "text": "Откройте «Задание для ЧПУ»: выберите рисунок, размеры и количество. Получится картинка с эскизом и размерами, отправьте её чпушнику в WhatsApp или распечатайте."}},
       {"@type": "Question", "name": "Пойдёт ли на старом телефоне?", "acceptedAnswer": {"@type": "Answer", "text": "Android 7 и новее. Приложение само снижает качество 3D на слабом телефоне, чтобы модель крутилась без рывков."}},
       {"@type": "Question", "name": "Сколько стоит и как оплатить?", "acceptedAnswer": {"@type": "Answer", "text": "Цех — 2 500 сом в месяц, до 5 устройств. Сборщик — 800 сом в месяц, до 2 устройств. Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть."}}
     ]
@@ -595,7 +595,7 @@ h1 span{display:block;white-space:nowrap}
       </div>
       <p class="h3-note h3-in h3-i3">Android 7 и новее. После скачивания откройте файл и разрешите установку.</p>
       <ul class="h3-formats h3-in h3-i4" aria-label="Что открывает Aivo Scan">
-        <li>Базис .b3d</li><li>SketchUp .skp</li><li>3D-модель</li><li>Поиск по QR</li><li>DXF для ЧПУ</li>
+        <li>Базис .b3d</li><li>SketchUp .skp</li><li>3D-модель</li><li>Поиск по QR</li><li>Задание для ЧПУ</li>
       </ul>
     </div>
 
@@ -654,7 +654,7 @@ h1 span{display:block;white-space:nowrap}
     </div>
 
     <ul class="h3-formats h3-formats-m" aria-label="Что открывает Aivo Scan">
-      <li>Базис .b3d</li><li>SketchUp .skp</li><li>3D-модель</li><li>Поиск по QR</li><li>DXF для ЧПУ</li>
+      <li>Базис .b3d</li><li>SketchUp .skp</li><li>3D-модель</li><li>Поиск по QR</li><li>Задание для ЧПУ</li>
     </ul>
 
     <a class="h3-next" href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m0 0-5-5m5 5 5-5"/></svg>Три шага до сборки</a>
@@ -753,7 +753,7 @@ h1 span{display:block;white-space:nowrap}
       <div class="cell w4"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div><h3>Базис и SketchUp</h3><p>Файлы .b3d и .skp открываются как есть, без пересохранения</p></div>
       <div class="cell"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div><h3>Ссылка клиенту</h3><p>Клиент смотрит 3D без входа и сразу отвечает</p></div>
       <div class="cell w3"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Рентген</h3><p>Модель становится прозрачной, видно, что внутри корпуса</p></div>
-      <div class="cell w3"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></div><h3>DXF для ЧПУ</h3><p>Профиль фрезеровки для фасада и файл для станка</p></div>
+      <div class="cell w3"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></div><h3>Задание для ЧПУ</h3><p>Рисунок фрезеровки, размеры и количество одной картинкой для чпушника</p></div>
     </div>
   </div>
 </section>
@@ -805,10 +805,10 @@ h1 span{display:block;white-space:nowrap}
   <div class="wrap duo">
     <div class="panel rv">
       <span class="label">ЧПУ</span>
-      <h3 class="h-card">Фрезеровка фасада <span class="accent">для станка</span></h3>
-      <p>Выберите профиль фрезеровки, задайте размеры и получите DXF-файл для ЧПУ.</p>
-      <ul class="chips"><li>3 профиля</li><li>Просмотр перед экспортом</li><li>Файл DXF</li></ul>
-      <a href="milling.html" class="btn btn-ghost">Открыть фрезеровку
+      <h3 class="h-card">Задание для ЧПУ <span class="accent">одной картинкой</span></h3>
+      <p>Выберите рисунок, размеры и количество, отправьте чпушнику картинкой.</p>
+      <ul class="chips"><li>Рифлёнка, рамка, арка и другие</li><li>Эскиз с размерами</li><li>WhatsApp и печать</li></ul>
+      <a href="milling.html" class="btn btn-ghost">Сделать задание
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
@@ -867,7 +867,7 @@ h1 span{display:block;white-space:nowrap}
       <details name="faq"><summary>Нужно ли что-то устанавливать?</summary><p>Не обязательно. Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android.</p></details>
       <details name="faq"><summary>Работает ли сканирование с проектами из SketchUp?</summary><p>Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса.</p></details>
       <details name="faq"><summary>Как отправить модель клиенту?</summary><p>Откройте проект и нажмите «Клиенту» в меню. Получится ссылка. Клиент откроет её без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Открыть ссылку могут двое, работает она 30 минут после первого открытия.</p></details>
-      <details name="faq"><summary>Можно ли сделать файл для ЧПУ?</summary><p>Да. Выберите профиль фрезеровки для фасада, настройте его и сохраните DXF-файл для станка.</p></details>
+      <details name="faq"><summary>Как передать фрезеровку чпушнику?</summary><p>Откройте «Задание для ЧПУ»: выберите рисунок, размеры и количество. Получится картинка с эскизом и размерами, отправьте её чпушнику в WhatsApp или распечатайте.</p></details>
       <details name="faq"><summary>Пойдёт ли на старом телефоне?</summary><p>Android 7 и новее. Приложение само снижает качество 3D на слабом телефоне, чтобы модель крутилась без рывков.</p></details>
       <details name="faq"><summary>Сколько стоит и как оплатить?</summary><p>Цех — 2 500 сом в месяц, до 5 устройств. Сборщик — 800 сом в месяц, до 2 устройств. Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть.</p></details>
     </div>
@@ -909,7 +909,7 @@ h1 span{display:block;white-space:nowrap}
       <a href="https://apps.apple.com/kg/app/aivo-scan/id6831321228" target="_blank" rel="noopener">App Store</a>
       <a href="download/AivoScan.apk" download>Android (APK)</a>
       <a href="buy.html">Тарифы</a>
-      <a href="milling.html">Фрезеровка</a>
+      <a href="milling.html">Задание для ЧПУ</a>
       <a href="privacy.html">Конфиденциальность</a>
       <a href="https://www.instagram.com/aivo.design" target="_blank" rel="noopener">Instagram</a>
       <a href="tel:+996990551884">+996 990 551 884</a>

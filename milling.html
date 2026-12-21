@@ -2,562 +2,1316 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aivo Scan — Подготовка фрезировки</title>
-  <meta name="description" content="Подготовка деталей фасадов для ЧПУ — выберите фрезировку, настройте параметры и экспортируйте DXF">
-  <meta name="theme-color" content="#00d4aa">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Aivo Scan · Задание для ЧПУ</title>
+  <meta name="description" content="Задание на фрезеровку для чпушника: разрез профиля с размерами, схема на детали и список. Отправьте картинкой в WhatsApp или распечатайте.">
+  <meta name="theme-color" content="#040914">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <style>
     :root {
-      --bg: #0a0a0a; --bg2: #111; --bg3: #1a1a1e;
-      --glass: rgba(255,255,255,0.06); --glass-border: rgba(255,255,255,0.1);
-      --text: #f0f0f4; --text2: rgba(255,255,255,0.6); --text3: rgba(255,255,255,0.35);
-      --accent: #00D4AA; --accent2: #00FFB0;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg: #040914; --bg-2: #070f1e; --bg-3: #0b1530; --bg-4: #12224c;
+      --line: rgba(190,210,255,0.10); --line-2: rgba(190,210,255,0.18); --line-3: rgba(190,210,255,0.36);
+      --text: #eef3fb; --text-2: #b6c2d8; --text-3: #8c9ab4;
+      --accent: #00D4AA; --accent-2: #3ee6c4; --accent-ink: #02251d; --warn: #e3a84f;
+      --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg); color: var(--text);
-      min-height: 100vh; -webkit-font-smoothing: antialiased;
-    }
-    .bg-layer {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background:
-        radial-gradient(ellipse 80% 60% at 10% 15%, rgba(0,212,170,0.25) 0%, transparent 50%),
-        radial-gradient(ellipse 70% 80% at 90% 25%, rgba(0,140,220,0.15) 0%, transparent 50%),
-        var(--bg);
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--body); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* NAV */
-    .nav {
-      position: sticky; top: 0; z-index: 100;
-      height: 56px;
-      background: rgba(10,10,10,0.7);
-      backdrop-filter: blur(24px) saturate(1.3);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 20px;
-    }
-    .nav-left { display: flex; align-items: center; gap: 12px; }
-    .nav-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); }
-    .nav-logo img { width: 28px; height: 28px; border-radius: 7px; }
-    .nav-logo span { font-size: 14px; font-weight: 600; }
-    .nav-title { font-size: 12px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
-    .nav-back {
-      color: var(--text2); text-decoration: none; font-size: 13px;
-      padding: 6px 12px; border-radius: 8px;
-      background: var(--glass); border: 1px solid var(--glass-border);
-      transition: all 0.2s;
-    }
-    .nav-back:hover { color: var(--text); background: rgba(255,255,255,0.1); }
+    .nav { position: sticky; top: 0; z-index: 20; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; background: rgba(4,9,20,0.94); border-bottom: 1px solid var(--line); }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 600; white-space: nowrap; }
+    .logo img { width: 26px; height: 26px; border-radius: 7px; }
+    .logo small { font-weight: 400; color: var(--text-3); font-size: 14px; padding-left: 10px; margin-left: 2px; border-left: 1px solid var(--line-2); }
+    .nav a.back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--text-2); text-decoration: none; border: 1px solid var(--line-2); font-size: 14px; white-space: nowrap; }
 
-    /* LAYOUT */
-    .app-layout {
-      position: relative; z-index: 1;
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      height: calc(100vh - 56px);
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 16px 16px 112px; display: grid; gap: 12px; grid-template-columns: minmax(0,1fr);
+      grid-template-areas: "intro" "list" "size" "prof" "sec" "dims" "lay" "order"; }
+    .intro { grid-area: intro; padding: 4px 2px; }
+    .intro h1 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+    .intro p { color: var(--text-2); margin-top: 6px; font-size: 14px; max-width: 48em; }
+    #cList { grid-area: list; } #cSize { grid-area: size; } #cProf { grid-area: prof; } #cSec { grid-area: sec; } #cDims { grid-area: dims; } #cLay { grid-area: lay; } #cOrder { grid-area: order; }
+    @media (min-width: 1000px) {
+      .wrap { grid-template-columns: 440px minmax(0,1fr); column-gap: 24px; padding: 24px 24px 112px;
+        grid-template-areas: "intro intro" "list sec" "size sec" "prof sec" "dims sec" "lay sec" "order sec"; align-items: start; }
+      #cSec { position: sticky; top: 72px; grid-row: 2 / span 6; }
+      .intro h1 { font-size: 26px; }
     }
-    @media (max-width: 768px) {
-      .app-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    }
+    .card { background: var(--bg-3); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; scroll-margin-top: 68px; }
+    .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: baseline; gap: 8px; }
+    .card h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .card h2 .aside { margin-left: auto; color: var(--text-3); font-weight: 400; font-size: 13px; text-align: right; }
+    .card h3 { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 16px 0 8px; }
+    .hint { color: var(--text-3); font-size: 13px; }
 
-    /* SIDEBAR */
-    .sidebar {
-      background: rgba(16,16,20,0.6);
-      backdrop-filter: blur(20px);
-      border-right: 1px solid rgba(255,255,255,0.06);
-      overflow-y: auto; padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .sidebar-section {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px; padding: 14px;
-    }
-    .section-title {
-      font-size: 10px; font-weight: 700; color: var(--accent);
-      letter-spacing: 1.2px; text-transform: uppercase;
-      margin-bottom: 10px;
-    }
+    .pos-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .pos { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px 6px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); cursor: pointer; width: 100%; text-align: left; }
+    .pos[aria-current="true"] { border-color: var(--accent); background: rgba(0,212,170,0.07); }
+    .pos canvas { width: 52px; height: 36px; flex-shrink: 0; }
+    .pos-t { flex: 1; min-width: 0; }
+    .pos-t b { display: block; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pos-t span { display: block; color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .row .btn { flex: 1; }
 
-    /* UPLOAD */
-    .upload-zone {
-      border: 2px dashed rgba(255,255,255,0.12);
-      border-radius: 12px; padding: 20px;
-      text-align: center; cursor: pointer;
-      transition: all 0.3s var(--ease);
-    }
-    .upload-zone:hover { border-color: var(--accent); background: rgba(0,212,170,0.05); }
-    .upload-zone.has-file { border-color: var(--accent); border-style: solid; }
-    .upload-icon { font-size: 28px; margin-bottom: 6px; }
-    .upload-text { font-size: 12px; color: var(--text2); }
-    .upload-name { font-size: 13px; font-weight: 600; color: var(--accent); margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .f.wide { grid-column: 1 / -1; }
+    .f > span:first-child { font-size: 13px; color: var(--text-2); }
+    .f small { font-size: 12px; color: var(--text-3); line-height: 1.35; }
+    .inp { width: 100%; height: 46px; padding: 0 12px; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 10px; font-variant-numeric: tabular-nums; font-size: 16px; }
+    textarea.inp { height: auto; min-height: 72px; padding: 10px 12px; resize: vertical; line-height: 1.4; }
+    .inp:focus { border-color: var(--accent); outline: none; }
+    .inp::-webkit-outer-spin-button, .inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number].inp { -moz-appearance: textfield; }
+    select.inp { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238c9ab4' stroke-width='1.5'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+    .unit { position: relative; display: block; }
+    .unit .inp { padding-right: 40px; }
+    .unit::after { content: attr(data-u); position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 13px; pointer-events: none; }
+    .qty { display: flex; }
+    .qty button { width: 46px; height: 46px; border: 1px solid var(--line-2); background: var(--bg-2); cursor: pointer; font-size: 20px; flex-shrink: 0; }
+    .qty button:first-child { border-radius: 10px 0 0 10px; }
+    .qty button:last-child { border-radius: 0 10px 10px 0; }
+    .qty .inp { border-radius: 0; text-align: center; border-left: 0; border-right: 0; padding: 0 4px; }
+    .check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; color: var(--text-2); font-size: 14px; }
+    .check input { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sw { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18); cursor: pointer; }
+    .sw[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--bg-3); }
 
-    /* PARTS LIST */
-    .parts-list { max-height: 200px; overflow-y: auto; }
-    .part-row {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 10px; border-radius: 8px;
-      cursor: pointer; transition: all 0.15s;
-      border: 1px solid transparent; margin-bottom: 2px;
-    }
-    .part-row:hover { background: rgba(255,255,255,0.04); }
-    .part-row.selected { background: rgba(0,212,170,0.08); border-color: rgba(0,212,170,0.2); }
-    .part-swatch { width: 24px; height: 24px; border-radius: 4px; flex-shrink: 0; }
-    .part-label { flex: 1; min-width: 0; }
-    .part-code { font-size: 11px; font-weight: 600; color: var(--text); font-family: Monaco, Menlo, monospace; }
-    .part-dims { font-size: 10px; color: var(--text3); }
-    .part-check { font-size: 12px; color: var(--accent); }
+    .gal { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    @media (min-width: 520px) and (max-width: 999px) { .gal { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+    .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); cursor: pointer; font-size: 12.5px; line-height: 1.25; color: var(--text-2); text-align: center; min-height: 104px; }
+    .tile canvas { width: 92px; height: 52px; }
+    .tile:hover { border-color: var(--line-3); }
+    .tile[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: rgba(0,212,170,0.07); }
+    .lib { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .lib li { display: flex; align-items: center; gap: 6px; }
+    .lib .take { flex: 1; min-width: 0; justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; }
+    .ico { width: 40px; min-height: 38px; padding: 0; }
 
-    /* PROFILE SELECTOR */
-    .profiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .profile-btn {
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 10px; padding: 10px 6px; text-align: center;
-      cursor: pointer; transition: all 0.2s;
-    }
-    .profile-btn:hover { background: rgba(255,255,255,0.06); }
-    .profile-btn.active { background: rgba(0,212,170,0.1); border-color: rgba(0,212,170,0.3); }
-    .profile-icon { font-size: 22px; margin-bottom: 2px; }
-    .profile-name { font-size: 9px; color: var(--text2); font-weight: 600; letter-spacing: 0.3px; }
+    .seg { display: flex; gap: 3px; padding: 3px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; }
+    .seg button { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 6px; border: 0; background: none; border-radius: 7px; color: var(--text-2); cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+    @media (max-width: 420px) { #layType { flex-wrap: wrap; } #layType button { flex: 1 1 30%; } }
+    .seg button svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .seg button[aria-pressed="true"] { background: var(--bg-4); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+    @media (max-width: 440px) { .seg.tools button svg { display: none; } }
 
-    /* PARAMS */
-    .param-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .param-label { font-size: 11px; color: var(--text2); width: 80px; flex-shrink: 0; }
-    .param-slider { flex: 1; accent-color: var(--accent); }
-    .param-value {
-      font-size: 12px; font-weight: 700; color: var(--accent);
-      min-width: 40px; text-align: right; font-family: Monaco, Menlo, monospace;
-    }
+    .sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .sec-head b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sec-head span { color: var(--text-3); font-size: 13px; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .stage { position: relative; height: 340px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+    @media (min-width: 1000px) { .stage { height: calc(100vh - 470px); min-height: 360px; } }
+    #ed { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .zoom button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(7,15,30,0.9); cursor: pointer; display: grid; place-items: center; font-size: 18px; }
+    .zoom button svg { width: 16px; height: 16px; }
+    .bar2 { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .bar2 .btn { flex: 1; }
+    .pt { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; align-items: end; }
+    .pt .f > span:first-child { font-size: 12px; }
+    .pt .inp { height: 42px; }
+    .warns { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .warn { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-2); padding: 8px 10px; border-radius: 8px; background: rgba(227,168,79,0.08); border: 1px solid rgba(227,168,79,0.3); }
+    .warn svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--warn); margin-top: 2px; }
+    .facts { margin-top: 10px; color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .front { position: relative; height: 260px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); margin-top: 12px; }
+    #fr { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-    /* ACTIONS */
-    .action-bar { display: flex; gap: 6px; }
-    .btn {
-      flex: 1; padding: 10px; border-radius: 10px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-      border: none; transition: all 0.2s var(--ease);
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn-primary { background: var(--accent); color: #000; }
-    .btn-primary:hover { box-shadow: 0 4px 16px rgba(0,212,170,0.3); }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-glass { background: var(--glass); border: 1px solid var(--glass-border); color: var(--text); }
-    .btn-glass:hover { background: rgba(255,255,255,0.08); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); white-space: nowrap; text-decoration: none; }
+    .btn:hover { border-color: var(--line-3); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+    .btn-sm { min-height: 38px; font-size: 13px; font-weight: 500; padding: 0 10px; }
 
-    /* CANVAS AREA */
-    .canvas-area {
-      position: relative; display: flex; align-items: center; justify-content: center;
-      background: var(--bg2); overflow: hidden;
-    }
-    #millingCanvas { display: block; }
-    .canvas-empty {
-      text-align: center; color: var(--text3);
-    }
-    .canvas-empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
-    .canvas-empty-text { font-size: 14px; }
-    .canvas-info {
-      position: absolute; bottom: 12px; left: 12px;
-      background: rgba(10,10,12,0.8); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px; padding: 8px 12px;
-      font-size: 11px; color: var(--text2);
-    }
-    .canvas-info strong { color: var(--text); }
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(4,9,20,0.94); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
+    .bar .sum { flex: 1; min-width: 0; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .bar .sum b { color: var(--text); font-weight: 600; display: block; font-size: 15px; }
+    .bar .sum span { white-space: nowrap; }
+    .bar .btn { min-height: 50px; padding: 0 20px; font-size: 15px; }
 
-    /* SCROLLBAR */
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+    dialog { border: 0; padding: 0; background: var(--bg-2); color: var(--text); width: min(760px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 auto; }
+    dialog::backdrop { background: rgba(0,0,0,0.6); }
+    @media (min-width: 800px) { dialog { height: calc(100dvh - 48px); margin: 24px auto; border-radius: 16px; border: 1px solid var(--line-2); } }
+    .dlg { display: flex; flex-direction: column; height: 100%; }
+    .dlg-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .dlg-h b { font-size: 16px; }
+    .dlg-b { flex: 1; overflow-y: auto; padding: 16px; background: #1a2238; }
+    .dlg-b img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+    .dlg-f { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .dlg-f .btn-primary { grid-column: 1 / -1; min-height: 50px; }
+    .dlg-f .hint { grid-column: 1 / -1; font-size: 12px; }
+    @media (max-width: 420px) { .dlg-f { grid-template-columns: 1fr 1fr; } .dlg-f #copy { grid-column: 1 / -1; } }
+    .x { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-2); background: none; cursor: pointer; display: grid; place-items: center; }
+
+    .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--bg-4); border: 1px solid var(--line-2); padding: 10px 14px; border-radius: 10px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
+    #printArea { display: none; }
+    @media print {
+      @page { size: A4; margin: 10mm; }
+      body { background: #fff; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block; }
+      #printArea img { width: 100%; display: block; break-inside: avoid; page-break-inside: avoid; margin-bottom: 4mm; }
+    }
+    @media (max-width: 460px) { .logo small { display: none; } }
   </style>
 </head>
 <body>
-<div class="bg-layer"></div>
 
-<nav class="nav">
-  <div class="nav-left">
-    <a href="/" class="nav-logo"><img src="logo.svg" alt="Aivo"><span>Aivo Scan</span></a>
-    <span class="nav-title">Фрезировка</span>
-  </div>
-  <a href="/" class="nav-back">← Назад</a>
+<nav class="nav" aria-label="Навигация">
+  <a href="/" class="logo"><img src="logo.svg" alt="" width="26" height="26">Aivo Scan<small>Задание для ЧПУ</small></a>
+  <a href="/" class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>На главную</a>
 </nav>
 
-<div class="app-layout">
-  <!-- SIDEBAR -->
-  <div class="sidebar">
-    <!-- Upload -->
-    <div class="sidebar-section">
-      <div class="section-title">Проект</div>
-      <div class="upload-zone" id="uploadZone">
-        <div class="upload-icon">📂</div>
-        <div class="upload-text">Загрузите JSON из БАЗИС</div>
-        <div class="upload-name" id="uploadName" style="display:none"></div>
-      </div>
-      <input type="file" id="fileInput" accept=".json" hidden>
-    </div>
+<main class="wrap">
+  <header class="intro">
+    <h1>Задание на фрезеровку для чпушника</h1>
+    <p>Выберите вид фрезеровки или нарисуйте свой в разрезе (вид с торца). Укажите размер детали и количество. Получится лист с разрезом, схемой и списком: чпушнику не придётся переспрашивать.</p>
+  </header>
 
-    <!-- Parts -->
-    <div class="sidebar-section" id="partsSection" style="display:none">
-      <div class="section-title">Детали фасадов</div>
-      <div class="parts-list" id="partsList"></div>
+  <section class="card" id="cList" aria-labelledby="hList">
+    <h2 id="hList"><span class="n">1</span>Детали в задании<span class="aside" id="listSum"></span></h2>
+    <ul class="pos-list" id="posList"></ul>
+    <div class="row">
+      <button type="button" class="btn btn-sm" id="addPos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить</button>
+      <button type="button" class="btn btn-sm" id="dupPos">Копия этой</button>
+      <button type="button" class="btn btn-sm" id="delPos">Удалить</button>
     </div>
+  </section>
 
-    <!-- Profile -->
-    <div class="sidebar-section" id="profileSection" style="display:none">
-      <div class="section-title">Профиль фрезировки</div>
-      <div class="profiles">
-        <div class="profile-btn active" data-profile="straight">
-          <div class="profile-icon">▮</div>
-          <div class="profile-name">Прямой</div>
-        </div>
-        <div class="profile-btn" data-profile="round">
-          <div class="profile-icon">◗</div>
-          <div class="profile-name">Скруглённый</div>
-        </div>
-        <div class="profile-btn" data-profile="ogee">
-          <div class="profile-icon">𝒮</div>
-          <div class="profile-name">Фасонный</div>
+  <section class="card" id="cSize" aria-labelledby="hSize">
+    <h2 id="hSize"><span class="n">2</span>Деталь</h2>
+    <div class="grid">
+      <label class="f"><span>Ширина</span><span class="unit" data-u="мм"><input class="inp" id="pW" type="number" inputmode="numeric" min="20" max="3000"></span></label>
+      <label class="f"><span>Высота</span><span class="unit" data-u="мм"><input class="inp" id="pH" type="number" inputmode="numeric" min="20" max="3000"></span></label>
+      <label class="f"><span>Толщина</span><span class="unit" data-u="мм"><input class="inp" id="pT" type="number" inputmode="decimal" min="3" max="80" list="thk"></span></label>
+      <datalist id="thk"><option value="16"><option value="18"><option value="19"><option value="22"><option value="25"></datalist>
+      <div class="f"><span id="qL">Количество, шт</span>
+        <div class="qty" role="group" aria-labelledby="qL">
+          <button type="button" id="qMinus" aria-label="Меньше">&minus;</button>
+          <input class="inp" id="pQ" type="number" inputmode="numeric" min="1" max="999" aria-labelledby="qL">
+          <button type="button" id="qPlus" aria-label="Больше">+</button>
         </div>
       </div>
+      <label class="f wide"><span>Название (необязательно)</span><input class="inp" id="pName" maxlength="40" placeholder="Например: фасад верхний"></label>
+      <div class="f wide"><span id="cL">Цвет на рисунке (только для вида)</span><div class="swatches" id="swatches" role="group" aria-labelledby="cL"></div></div>
     </div>
+  </section>
 
-    <!-- Parameters -->
-    <div class="sidebar-section" id="paramsSection" style="display:none">
-      <div class="section-title">Параметры</div>
-      <div class="param-row">
-        <span class="param-label">Глубина</span>
-        <input type="range" class="param-slider" id="paramDepth" min="1" max="12" value="4" step="0.5">
-        <span class="param-value" id="valDepth">4 мм</span>
-      </div>
-      <div class="param-row">
-        <span class="param-label">Радиус</span>
-        <input type="range" class="param-slider" id="paramRadius" min="1" max="20" value="6" step="0.5">
-        <span class="param-value" id="valRadius">6 мм</span>
-      </div>
-      <div class="param-row">
-        <span class="param-label">Отступ</span>
-        <input type="range" class="param-slider" id="paramOffset" min="0" max="30" value="10" step="1">
-        <span class="param-value" id="valOffset">10 мм</span>
-      </div>
+  <section class="card" id="cProf" aria-labelledby="hProf">
+    <h2 id="hProf"><span class="n">3</span>Вид фрезеровки<span class="aside">разрез с торца</span></h2>
+    <div class="gal" id="gal"></div>
+    <div id="libBox">
+      <h3>Мои профили</h3>
+      <ul class="lib" id="lib"></ul>
+      <p class="hint" id="libEmpty">Нарисуйте или настройте профиль и нажмите «В мои профили» под разрезом. Он сохранится в этом браузере.</p>
     </div>
+  </section>
 
-    <!-- Actions -->
-    <div class="sidebar-section" id="actionsSection" style="display:none">
-      <div class="action-bar">
-        <button class="btn btn-primary" id="exportDxf" disabled>⬇ DXF</button>
-        <button class="btn btn-glass" id="exportAll">📦 Все фасады</button>
+  <section class="card" id="cSec" aria-labelledby="hSec">
+    <h2 id="hSec" hidden>Разрез</h2>
+    <div class="sec-head"><b id="secTitle"></b><span id="secSub"></span></div>
+    <div class="seg tools" role="group" aria-label="Что делать на разрезе" style="margin-bottom:8px">
+      <button type="button" data-mode="move" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M5.5 4 8 1.5 10.5 4M5.5 12 8 14.5 10.5 12M4 5.5 1.5 8 4 10.5M12 5.5 14.5 8 12 10.5"/></svg>Двигать</button>
+      <button type="button" data-mode="add" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>Точка</button>
+      <button type="button" data-mode="arc" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5c2 7 10 7 12 0"/></svg>Дуга</button>
+      <button type="button" data-mode="del" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Убрать</button>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="ed" role="img" aria-label="Разрез фрезеровки"></canvas>
+      <div class="zoom">
+        <button type="button" id="zIn" aria-label="Крупнее">+</button>
+        <button type="button" id="zOut" aria-label="Мельче">&minus;</button>
+        <button type="button" id="zFit" aria-label="Показать целиком"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
       </div>
     </div>
-  </div>
+    <div class="bar2">
+      <button type="button" class="btn btn-sm" id="undo">Отменить</button>
+      <button type="button" class="btn btn-sm" id="redo">Вернуть</button>
+      <label class="f" style="flex:1;min-width:120px"><select class="inp" id="snap" aria-label="Привязка к сетке" style="height:38px;font-size:13px"><option value="0.5">Сетка 0,5 мм</option><option value="1">Сетка 1 мм</option><option value="5">Сетка 5 мм</option></select></label>
+    </div>
+    <div class="bar2">
+      <button type="button" class="btn btn-sm" id="sym">Симметрично</button>
+      <button type="button" class="btn btn-sm" id="flip">Отразить</button>
+      <button type="button" class="btn btn-sm" id="saveLib">В мои профили</button>
+    </div>
+    <div class="pt" id="ptBox" hidden>
+      <label class="f"><span id="ptLab">Точка</span><span class="unit" data-u="мм"><input class="inp" id="ptX" type="number" inputmode="decimal" step="0.5" aria-label="От центра, мм"></span></label>
+      <label class="f"><span>Глубина</span><span class="unit" data-u="мм"><input class="inp" id="ptY" type="number" inputmode="decimal" step="0.5" min="0"></span></label>
+      <label class="f"><span>Радиус дуги</span><span class="unit" data-u="мм"><input class="inp" id="ptR" type="number" inputmode="decimal" step="0.5" min="0" placeholder="прямо"></span></label>
+    </div>
+    <p class="hint" id="edHint" style="margin-top:8px"></p>
+    <div class="warns" id="warns" aria-live="polite"></div>
+  </section>
 
-  <!-- CANVAS -->
-  <div class="canvas-area" id="canvasArea">
-    <canvas id="millingCanvas"></canvas>
-    <div class="canvas-empty" id="canvasEmpty">
-      <div class="canvas-empty-icon">⚙️</div>
-      <div class="canvas-empty-text">Загрузите JSON и выберите деталь</div>
+  <section class="card" id="cDims" aria-labelledby="hDims">
+    <h2 id="hDims"><span class="n">4</span>Размеры профиля и фреза</h2>
+    <div class="grid" id="prm"></div>
+    <h3>Фреза</h3>
+    <div class="grid">
+      <label class="f wide"><span>Какая фреза</span><select class="inp" id="tType"></select><small>Уточните у чпушника, какие фрезы у него есть</small></label>
+      <label class="f"><span>Диаметр фрезы</span><span class="unit" data-u="мм"><input class="inp" id="tD" type="number" inputmode="decimal" min="1" max="60" step="0.5"></span></label>
+      <label class="f" id="tAngleF"><span>Угол фрезы</span><span class="unit" data-u="°"><input class="inp" id="tA" type="number" inputmode="decimal" min="5" max="150" step="1"></span></label>
     </div>
-    <div class="canvas-info" id="canvasInfo" style="display:none">
-      <strong id="infoCode">—</strong> · <span id="infoDims">—</span> · <span id="infoProfile">Прямой</span>
+    <div id="repBox">
+      <h3>Несколько канавок рядом</h3>
+      <label class="check"><input type="checkbox" id="rOn">Повторить канавку по шагу</label>
+      <div class="grid" id="rFields">
+        <label class="f"><span>Сколько канавок</span><span class="unit" data-u="шт"><input class="inp" id="rN" type="number" inputmode="numeric" min="2" max="60"></span></label>
+        <label class="f"><span>Шаг</span><span class="unit" data-u="мм"><input class="inp" id="rS" type="number" inputmode="decimal" min="1" max="500" step="0.5"></span><small>Между центрами канавок</small></label>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <section class="card" id="cLay" aria-labelledby="hLay">
+    <h2 id="hLay"><span class="n">5</span>Где на детали<span class="aside">вид спереди</span></h2>
+    <div class="seg" role="group" aria-label="Как идут канавки" id="layType">
+      <button type="button" data-lay="v">Вдоль</button>
+      <button type="button" data-lay="h">Поперёк</button>
+      <button type="button" data-lay="frame">Рамкой</button>
+      <button type="button" data-lay="grid">Решёткой</button>
+      <button type="button" data-lay="edges">По кромке</button>
+    </div>
+    <div class="grid" id="layF" style="margin-top:12px"></div>
+    <div class="front"><canvas id="fr" role="img" aria-label="Схема детали спереди"></canvas></div>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section class="card" id="cOrder" aria-labelledby="hOrd">
+    <h2 id="hOrd"><span class="n">6</span>Заказ</h2>
+    <div class="grid">
+      <label class="f wide"><span>Заказ или заказчик</span><input class="inp" id="oName" maxlength="60" placeholder="Например: Кухня, Асанова"></label>
+      <label class="f"><span>Дата</span><input class="inp" id="oDate" type="date"></label>
+      <label class="f"><span>Телефон для связи</span><input class="inp" id="oPhone" type="tel" maxlength="30" placeholder="Необязательно"></label>
+      <label class="f wide"><span>Примечание чпушнику</span><textarea class="inp" id="oNote" maxlength="400" placeholder="Например: МДФ мой, привезу во вторник"></textarea></label>
+    </div>
+  </section>
+</main>
+
+<div class="bar">
+  <div class="sum"><b id="barSum"></b><span id="barSub"></span></div>
+  <button type="button" class="btn btn-primary" id="done">Готово: задание<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 
-<script>
-// State
-var parts = [];
-var selectedPart = null;
-var profile = 'straight';
-var params = { depth: 4, radius: 6, offset: 10 };
-var canvas = document.getElementById('millingCanvas');
-var ctx = canvas.getContext('2d');
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dlg">
+    <div class="dlg-h"><b id="dlgT">Задание для чпушника</b>
+      <button type="button" class="x" id="dlgClose" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dlg-b"><img id="cardImg" alt="Задание на фрезеровку: разрезы, схемы и список деталей"></div>
+    <div class="dlg-f">
+      <button type="button" class="btn btn-primary" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7 8l5-5 5 5"/></svg>Отправить в WhatsApp</button>
+      <button type="button" class="btn" id="png">Скачать PNG</button>
+      <button type="button" class="btn" id="print">Печать / PDF</button>
+      <button type="button" class="btn" id="copy">Копировать текст</button>
+      <p class="hint" id="shareHint">На телефоне картинка и текст уйдут сразу. На компьютере картинка скачается, а WhatsApp откроется с текстом: прикрепите картинку вручную.</p>
+    </div>
+  </div>
+</dialog>
 
-// Upload
-var uploadZone = document.getElementById('uploadZone');
-var fileInput = document.getElementById('fileInput');
-uploadZone.addEventListener('click', function() { fileInput.click(); });
-fileInput.addEventListener('change', function(e) {
-  var file = e.target.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(ev) {
-    try {
-      var data = JSON.parse(ev.target.result);
-      parts = (data.parts || data).map(function(p, i) { if (p.id === undefined) p.id = i; return p; });
-      document.getElementById('uploadName').textContent = file.name;
-      document.getElementById('uploadName').style.display = 'block';
-      uploadZone.classList.add('has-file');
-      renderPartsList();
-      showSection('partsSection');
-    } catch(err) { alert('Ошибка файла: ' + err.message); }
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="chpu-core">
+/* Чистая логика без DOM: профили в разрезе, проверки, схема на детали, текст задания. Её прогоняет тест на node.
+   Разрез: x поперёк канавки (0 = центр канавки, у кромки 0 = край детали), y = глубина вниз от лицевой стороны.
+   Точка профиля [x, y, s]: s = прогиб дуги до следующей точки (0 = прямая, плюс = дуга в материал). */
+(function (root) {
+  'use strict';
+  var TOOLS = { flat: 'Прямая (пальчиковая)', ball: 'Сферическая (шаровая)', v: 'V-образная', dove: 'Ласточкин хвост', shape: 'Фасонная (по профилю)' };
+  var COLORS = [
+    { id: 'paint', name: 'Под покраску', c: '#e2dfd8' }, { id: 'white', name: 'Белый', c: '#f4f4f1' }, { id: 'beige', name: 'Бежевый', c: '#d7c6a6' },
+    { id: 'olive', name: 'Олива', c: '#878c6c' }, { id: 'blue', name: 'Синий', c: '#3f5976' }, { id: 'graphite', name: 'Графит', c: '#4a4f57' },
+    { id: 'black', name: 'Чёрный', c: '#26282c' }, { id: 'oak', name: 'Дуб', c: '#c49b6b' }
+  ];
+  var PRM = {
+    w: { l: 'Ширина паза', min: 1, max: 400 }, h: { l: 'Глубина', min: 0.5, max: 60 }, d: { l: 'Ширина канавки', min: 1, max: 100 },
+    angle: { l: 'Угол', u: '°', min: 5, max: 170 }, a: { l: 'Высота по кромке', min: 0.5, max: 60 }, b: { l: 'Ширина по лицу', min: 0.5, max: 200 },
+    r: { l: 'Радиус', min: 0.5, max: 60 }, n: { l: 'Волн по ширине', u: 'шт', min: 1, max: 20, int: true }
   };
-  reader.readAsText(file, 'UTF-8');
-});
+  var PRESETS = [
+    { id: 'rect', name: 'Прямоугольный паз', place: 'groove', prm: { w: 8, h: 5 }, tool: { type: 'flat', d: 8, angle: 90 }, lay: 'frame' },
+    { id: 'v', name: 'V-паз (уголком)', place: 'groove', prm: { angle: 90, h: 5 }, tool: { type: 'v', d: 16, angle: 90 }, lay: 'frame' },
+    { id: 'ball', name: 'Полукруглая канавка', place: 'groove', prm: { d: 8, h: 3 }, tool: { type: 'ball', d: 8, angle: 90 }, lay: 'v' },
+    { id: 'u', name: 'U-паз (круглое дно)', place: 'groove', prm: { w: 8, h: 8 }, tool: { type: 'ball', d: 8, angle: 90 }, lay: 'frame' },
+    { id: 'flute', name: 'Рифление', place: 'groove', prm: { d: 8, h: 3 }, tool: { type: 'ball', d: 8, angle: 90 }, rep: { on: true, n: 5, step: 10 }, lay: 'v' },
+    { id: 'dove', name: 'Ласточкин хвост', place: 'groove', prm: { w: 10, angle: 14, h: 8 }, tool: { type: 'dove', d: 14, angle: 14 }, lay: 'h' },
+    { id: 'slope', name: 'Скос (филёнка)', place: 'groove', prm: { w: 30, h: 6 }, tool: { type: 'shape', d: 32, angle: 90 }, lay: 'frame' },
+    { id: 'wave', name: 'Волна', place: 'groove', prm: { w: 60, h: 3, n: 2 }, tool: { type: 'ball', d: 10, angle: 90 }, lay: 'v' },
+    { id: 'chamfer', name: 'Фаска по краю', place: 'edge', prm: { a: 5, angle: 45 }, tool: { type: 'v', d: 20, angle: 90 }, lay: 'edges' },
+    { id: 'rebate', name: 'Четверть (ступенька)', place: 'edge', prm: { b: 10, a: 8 }, tool: { type: 'flat', d: 12, angle: 90 }, lay: 'edges' },
+    { id: 'cove', name: 'Галтель (вогнутая)', place: 'edge', prm: { r: 8 }, tool: { type: 'shape', d: 16, angle: 90 }, lay: 'edges' },
+    { id: 'round', name: 'Скругление кромки', place: 'edge', prm: { r: 5 }, tool: { type: 'shape', d: 16, angle: 90 }, lay: 'edges' }
+  ];
+  var LAY_DEF = { type: 'v', step: 30, count: 0, edge: 30, ends: 'through', endGap: 50, sides: { t: true, b: true, l: true, r: true } };
+  var Q = 1 - Math.SQRT1_2;
 
-// Render parts list
-function renderPartsList() {
-  var container = document.getElementById('partsList');
-  container.innerHTML = '';
-  parts.forEach(function(part) {
-    var row = document.createElement('div');
-    row.className = 'part-row';
-    row.innerHTML =
-      '<div class="part-swatch" style="background:' + getColor(part.material) + '"></div>' +
-      '<div class="part-label">' +
-        '<div class="part-code">' + escapeHtml(part.code || part.position || '—') + '</div>' +
-        '<div class="part-dims">' + (part.L||'?') + '×' + (part.W||'?') + '×' + (part.T||'?') + ' мм</div>' +
-      '</div>';
-    row.addEventListener('click', function() { selectPart(part); });
-    container.appendChild(row);
-  });
-  showSection('partsSection');
-  showSection('profileSection');
-  showSection('paramsSection');
-  showSection('actionsSection');
-}
+  function preset(id) { for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i]; return null; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function rad(d) { return d * Math.PI / 180; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function nf(v) { return String(Math.round(v * 10) / 10).replace('.', ','); }
 
-function selectPart(part) {
-  selectedPart = part;
-  document.querySelectorAll('.part-row').forEach(function(r, i) {
-    r.classList.toggle('selected', parts[i].id === part.id);
-  });
-  document.getElementById('exportDxf').disabled = false;
-  document.getElementById('infoCode').textContent = part.code || part.position || '—';
-  document.getElementById('infoDims').textContent = (part.L||'?') + '×' + (part.W||'?') + ' мм';
-  drawPreview();
-}
-
-function showSection(id) { document.getElementById(id).style.display = 'block'; }
-
-// Profile selection
-document.querySelectorAll('.profile-btn').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    document.querySelectorAll('.profile-btn').forEach(function(b) { b.classList.remove('active'); });
-    btn.classList.add('active');
-    profile = btn.dataset.profile;
-    document.getElementById('infoProfile').textContent =
-      profile === 'straight' ? 'Прямой' : profile === 'round' ? 'Скруглённый' : 'Фасонный';
-    if (selectedPart) drawPreview();
-  });
-});
-
-// Params
-['Depth','Radius','Offset'].forEach(function(key) {
-  var slider = document.getElementById('param' + key);
-  var val = document.getElementById('val' + key);
-  slider.addEventListener('input', function() {
-    params[key.toLowerCase()] = parseFloat(slider.value);
-    val.textContent = slider.value + ' мм';
-    if (selectedPart) drawPreview();
-  });
-});
-
-// Canvas draw
-function drawPreview() {
-  if (!selectedPart) return;
-  var L = selectedPart.L || 100;
-  var W = selectedPart.W || 100;
-  canvas.width = canvas.parentElement.clientWidth;
-  canvas.height = canvas.parentElement.clientHeight;
-  document.getElementById('canvasEmpty').style.display = 'none';
-  document.getElementById('canvasInfo').style.display = 'block';
-
-  var scale = Math.min((canvas.width - 80) / L, (canvas.height - 80) / W) * 0.85;
-  var ox = (canvas.width - L * scale) / 2;
-  var oy = (canvas.height - W * scale) / 2;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // Panel outline
-  ctx.fillStyle = 'rgba(255,255,255,0.03)';
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-  ctx.lineWidth = 1.5;
-  ctx.fillRect(ox, oy, L * scale, W * scale);
-  ctx.strokeRect(ox, oy, L * scale, W * scale);
-
-  // Dimensions
-  ctx.fillStyle = 'rgba(255,255,255,0.3)';
-  ctx.font = '11px system-ui';
-  ctx.textAlign = 'center';
-  ctx.fillText(L + ' мм', ox + L * scale / 2, oy + W * scale + 18);
-  ctx.save();
-  ctx.translate(ox - 14, oy + W * scale / 2);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillText(W + ' мм', 0, 0);
-  ctx.restore();
-
-  // Milling path
-  var off = params.offset;
-  var d = params.depth;
-  var r = params.radius;
-  var s = scale;
-
-  // Inner rectangle (milling boundary)
-  var ix = ox + off * s;
-  var iy = oy + off * s;
-  var iw = (L - 2 * off) * s;
-  var ih = (W - 2 * off) * s;
-
-  if (iw <= 0 || ih <= 0) {
-    ctx.fillStyle = 'rgba(255,100,100,0.3)';
-    ctx.font = '14px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText('Отступ больше размера детали!', canvas.width / 2, canvas.height / 2);
-    return;
+  function makeProfile(id) {
+    var P = preset(id) || PRESETS[0];
+    return { kind: P.id, name: P.name, place: P.place, prm: clone(P.prm), tool: clone(P.tool), rep: clone(P.rep || { on: false, n: 3, step: 12 }), pts: null };
+  }
+  function newPos(id) {
+    var pr = makeProfile(id || 'ball'), lay = clone(LAY_DEF); lay.type = (preset(pr.kind) || {}).lay || 'v';
+    return { id: 'p' + Math.random().toString(36).slice(2, 9), name: '', w: 400, h: 700, t: 18, qty: 1, color: 'paint', prof: pr, lay: lay };
   }
 
-  ctx.save();
-  if (profile === 'straight') {
-    // Straight: sharp inner rectangle
-    ctx.strokeStyle = '#00D4AA';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 3]);
-    ctx.strokeRect(ix, iy, iw, ih);
-    ctx.setLineDash([]);
-    // Fill depth indication
-    ctx.fillStyle = 'rgba(0,212,170,0.08)';
-    ctx.fillRect(ix, iy, iw, ih);
-  } else if (profile === 'round') {
-    // Rounded corners
-    var cr = Math.min(r * s, iw / 2, ih / 2);
-    ctx.strokeStyle = '#00D4AA';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 3]);
-    ctx.beginPath();
-    ctx.moveTo(ix + cr, iy);
-    ctx.lineTo(ix + iw - cr, iy);
-    ctx.arcTo(ix + iw, iy, ix + iw, iy + cr, cr);
-    ctx.lineTo(ix + iw, iy + ih - cr);
-    ctx.arcTo(ix + iw, iy + ih, ix + iw - cr, iy + ih, cr);
-    ctx.lineTo(ix + cr, iy + ih);
-    ctx.arcTo(ix, iy + ih, ix, iy + ih - cr, cr);
-    ctx.lineTo(ix, iy + cr);
-    ctx.arcTo(ix, iy, ix + cr, iy, cr);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(0,212,170,0.08)';
-    ctx.fill();
-  } else {
-    // Ogee: decorative S-curve profile
-    ctx.strokeStyle = '#00D4AA';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 3]);
-    var inset = Math.min(r * s * 0.4, 8);
-    // Outer path
-    ctx.beginPath();
-    ctx.rect(ix, iy, iw, ih);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // Inner decorative curve
-    ctx.strokeStyle = 'rgba(0,212,170,0.5)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.rect(ix + inset, iy + inset, iw - 2 * inset, ih - 2 * inset);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(0,212,170,0.06)';
-    ctx.fillRect(ix, iy, iw, ih);
-    // S-curve indicators at midpoints
-    ctx.strokeStyle = '#00D4AA';
-    ctx.lineWidth = 1;
-    var mx = ix + iw / 2;
-    var my = iy + ih / 2;
-    ctx.beginPath();
-    ctx.moveTo(mx - 15, iy); ctx.quadraticCurveTo(mx, iy + inset * 2, mx + 15, iy);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(mx - 15, iy + ih); ctx.quadraticCurveTo(mx, iy + ih - inset * 2, mx + 15, iy + ih);
-    ctx.stroke();
+  function presetPts(kind, p) {
+    var hw, c, r;
+    switch (kind) {
+      case 'rect': hw = p.w / 2; return [[-hw, 0, 0], [-hw, p.h, 0], [hw, p.h, 0], [hw, 0, 0]];
+      case 'v': hw = p.h * Math.tan(rad(p.angle / 2)); return [[-hw, 0, 0], [0, p.h, 0], [hw, 0, 0]];
+      case 'ball': case 'flute': r = p.d / 2; var hh = Math.min(p.h, r); c = Math.sqrt(Math.max(0, r * r - (r - hh) * (r - hh))); return [[-c, 0, hh], [c, 0, 0]];
+      case 'u': r = p.w / 2;
+        if (p.h <= r) { c = Math.sqrt(Math.max(0, r * r - (r - p.h) * (r - p.h))); return [[-c, 0, p.h], [c, 0, 0]]; }
+        return [[-r, 0, 0], [-r, p.h - r, r], [r, p.h - r, 0], [r, 0, 0]];
+      case 'dove': var wb = p.w / 2 + p.h * Math.tan(rad(p.angle)); return [[-p.w / 2, 0, 0], [-wb, p.h, 0], [wb, p.h, 0], [p.w / 2, 0, 0]];
+      case 'slope': return [[-p.w, 0, 0], [0, p.h, 0], [0, 0, 0]];
+      case 'wave': var out = [], N = Math.max(8, 16 * p.n);
+        for (var i = 0; i <= N; i++) { var x = -p.w / 2 + p.w * i / N; out.push([r2(x), r2(p.h / 2 * (1 - Math.cos(2 * Math.PI * p.n * i / N))), 0]); }
+        return out;
+      case 'chamfer': return [[-p.a / Math.tan(rad(p.angle)), 0, 0], [0, p.a, 0]];
+      case 'rebate': return [[-p.b, 0, 0], [-p.b, p.a, 0], [0, p.a, 0]];
+      case 'cove': return [[-p.r, 0, p.r * Q], [0, p.r, 0]];
+      case 'round': return [[-p.r, 0, -p.r * Q], [0, p.r, 0]];
+    }
+    return [[-4, 0, 0], [-4, 4, 0], [4, 4, 0], [4, 0, 0]];
   }
-  ctx.restore();
+  function basePts(prof) { return prof.kind === 'custom' && prof.pts ? prof.pts : presetPts(prof.kind, prof.prm); }
 
-  // Tool path visualization
-  ctx.strokeStyle = 'rgba(0,255,176,0.4)';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([2, 4]);
-  var toolR = r * s * 0.3;
-  ctx.beginPath();
-  ctx.arc(ix + toolR + 5, iy + toolR + 5, toolR, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  // Дуга по двум точкам и прогибу s (плюс = влево от направления p1->p2, у нас это в материал).
+  function arc(p1, p2, s) {
+    var dx = p2[0] - p1[0], dy = p2[1] - p1[1], c = Math.hypot(dx, dy);
+    if (c < 1e-9 || !s) return null;
+    var nx = -dy / c, ny = dx / c, mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+    var r = (c * c / 4 + s * s) / (2 * Math.abs(s)), k = Math.sign(s) * (Math.abs(s) - r);
+    var cx = mx + nx * k, cy = my + ny * k, bx = mx + nx * s, by = my + ny * s;
+    var T = 2 * Math.PI, a1 = Math.atan2(p1[1] - cy, p1[0] - cx), a2 = Math.atan2(p2[1] - cy, p2[0] - cx), am = Math.atan2(by - cy, bx - cx);
+    var ccw = ((a2 - a1) % T + T) % T, tm = ((am - a1) % T + T) % T;
+    return { cx: cx, cy: cy, r: r, a1: a1, sw: tm < ccw ? ccw : ccw - T, bx: bx, by: by };
+  }
+  function flatten(pts, step) {
+    var out = [];
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i]; out.push([p[0], p[1]]);
+      if (i === pts.length - 1 || !p[2]) continue;
+      var A = arc(p, pts[i + 1], p[2]); if (!A) continue;
+      var n = Math.max(8, Math.ceil(Math.abs(A.sw) * A.r / (step || 0.25)));
+      for (var j = 1; j < n; j++) { var t = A.a1 + A.sw * j / n; out.push([A.cx + A.r * Math.cos(t), A.cy + A.r * Math.sin(t)]); }
+    }
+    return out;
+  }
+  function polyLen(pts) { var L = 0; for (var i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
 
-  // Depth label
-  ctx.fillStyle = 'rgba(0,212,170,0.6)';
-  ctx.font = 'bold 10px system-ui';
-  ctx.textAlign = 'center';
-  ctx.fillText('гл. ' + d + ' мм', ix + iw / 2, iy + ih / 2 + 4);
-}
+  // Все копии канавки (повтор по шагу) в разрезе.
+  function copies(prof) {
+    var b = basePts(prof);
+    if (prof.place === 'edge' || !prof.rep || !prof.rep.on || prof.rep.n < 2) return [b];
+    var out = [], n = prof.rep.n, st = prof.rep.step;
+    for (var i = 0; i < n; i++) { var dx = (i - (n - 1) / 2) * st; out.push(b.map(function (p) { return [p[0] + dx, p[1], p[2]]; })); }
+    return out;
+  }
 
-// Resize
-window.addEventListener('resize', function() { if (selectedPart) drawPreview(); });
+  function metrics(prof) {
+    var b = basePts(prof), fl = flatten(b), depth = 0, arcs = [];
+    fl.forEach(function (p) { if (p[1] > depth) depth = p[1]; });
+    for (var i = 0; i < b.length - 1; i++) if (b[i][2]) { var A = arc(b[i], b[i + 1], b[i][2]); if (A) arcs.push({ r: A.r, concave: b[i][2] > 0, i: i }); }
+    var first = b[0], last = b[b.length - 1], m = { depth: depth, arcs: arcs, n: 1, step: 0 };
+    if (prof.place === 'edge') { m.width = -first[0]; m.edgeH = last[1]; m.group = m.width; }
+    else {
+      m.width = last[0] - first[0];
+      var rep = prof.rep && prof.rep.on && prof.rep.n > 1;
+      m.n = rep ? prof.rep.n : 1; m.step = rep ? prof.rep.step : 0;
+      m.group = m.width + (m.n - 1) * m.step;
+    }
+    return m;
+  }
 
-// DXF Export
-document.getElementById('exportDxf').addEventListener('click', function() {
-  if (!selectedPart) return;
-  exportDxf([selectedPart]);
-});
+  function checks(prof, t) {
+    var m = metrics(prof), w = [], tr = prof.tool.d / 2, k = prof.kind, p = prof.prm;
+    if (m.depth >= t) w.push('Глубина ' + nf(m.depth) + ' мм не меньше толщины детали ' + nf(t) + ' мм: фреза пройдёт насквозь.');
+    else if (t - m.depth < 3) w.push('Под фрезеровкой останется всего ' + nf(t - m.depth) + ' мм материала.');
+    if (prof.tool.type === 'flat' || prof.tool.type === 'ball') m.arcs.forEach(function (a) {
+      if (a.concave && a.r < tr - 0.01) w.push('Радиус дуги ' + nf(a.r) + ' мм меньше радиуса фрезы (' + nf(tr) + ' мм): так фреза не сделает. Нужна фреза меньше.');
+    });
+    if (k === 'rect' && prof.tool.type === 'flat' && p.w < prof.tool.d) w.push('Паз ' + nf(p.w) + ' мм уже фрезы ' + nf(prof.tool.d) + ' мм.');
+    if (k === 'v' && prof.tool.type !== 'v') w.push('Для V-паза нужна V-образная фреза.');
+    if (k === 'v' && prof.tool.type === 'v' && Math.abs(prof.tool.angle - p.angle) > 0.5) w.push('Угол фрезы ' + nf(prof.tool.angle) + '° не совпадает с углом паза ' + nf(p.angle) + '°.');
+    if (k === 'wave') { var kk = 2 * Math.PI * p.n / p.w, R = 2 / (p.h * kk * kk); if (R < tr) w.push('Волна слишком частая для фрезы ' + nf(prof.tool.d) + ' мм: уменьшите число волн или возьмите фрезу меньше.'); }
+    if (prof.place === 'groove' && m.n > 1 && m.step < m.width) w.push('Канавки накладываются: шаг ' + nf(m.step) + ' мм меньше ширины канавки ' + nf(m.width) + ' мм.');
+    if (m.width <= 0) w.push('Профиль без ширины: проверьте точки.');
+    return w;
+  }
 
-document.getElementById('exportAll').addEventListener('click', function() {
-  if (!parts.length) return;
-  exportDxf(parts);
-});
+  // ---- схема спереди: где проходят канавки
+  function evenRow(len, step, edge) {
+    if (step <= 0 || len - 2 * edge < -1e-9) return [];
+    var n = Math.floor((len - 2 * edge) / step + 1e-9) + 1, s = (len - (n - 1) * step) / 2, o = [];
+    for (var i = 0; i < n; i++) o.push(s + i * step);
+    return o;
+  }
+  function countRow(len, count, edge) {
+    if (count === 1) return [len / 2];
+    var o = []; if (len - 2 * edge <= 0) return o;
+    for (var i = 0; i < count; i++) o.push(edge + (len - 2 * edge) * i / (count - 1));
+    return o;
+  }
+  function front(pos) {
+    var W = pos.w, H = pos.h, L = pos.lay, m = metrics(pos.prof), lines = [], facts = [], dims = [], ok = true;
+    var offs = []; for (var i = 0; i < m.n; i++) offs.push((i - (m.n - 1) / 2) * m.step);
+    function rowFacts(cs, word) {
+      facts.push(word + ': ' + cs.length + (m.n > 1 ? ' (по ' + m.n + ' канавки в каждой)' : ''));
+      if (cs.length > 1) facts.push('Шаг: ' + nf(cs[1] - cs[0]) + ' мм между центрами');
+      facts.push('От края до центра первой: ' + nf(cs[0]) + ' мм');
+    }
+    if (pos.prof.place === 'edge' || L.type === 'edges') {
+      var s = L.sides || LAY_DEF.sides, ins = m.width / 2, names = [];
+      if (s.b) { lines.push({ pts: [[0, ins], [W, ins]] }); names.push('низ'); }
+      if (s.t) { lines.push({ pts: [[0, H - ins], [W, H - ins]] }); names.push('верх'); }
+      if (s.l) { lines.push({ pts: [[ins, 0], [ins, H]] }); names.push('левый край'); }
+      if (s.r) { lines.push({ pts: [[W - ins, 0], [W - ins, H]] }); names.push('правый край'); }
+      facts.push(names.length ? 'По кромке: ' + names.join(', ') : 'Кромка не выбрана');
+      if (!names.length) ok = false;
+      return { lines: lines, facts: facts, dims: dims, ok: ok, band: m.width };
+    }
+    if (L.type === 'v' || L.type === 'h') {
+      var vert = L.type === 'v', across = vert ? W : H, along = vert ? H : W, a = L.ends === 'margin' ? L.endGap : 0;
+      var edge = Math.max(L.edge, m.group / 2);
+      var cs = L.count > 0 ? countRow(across, L.count, edge) : evenRow(across, L.step, edge);
+      if (!cs.length || along - 2 * a <= 0) ok = false;
+      else {
+        cs.forEach(function (c) { offs.forEach(function (o) { lines.push({ pts: vert ? [[c + o, a], [c + o, H - a]] : [[a, c + o], [W - a, c + o]] }); }); });
+        rowFacts(cs, vert ? 'Канавок вдоль высоты' : 'Канавок поперёк');
+        facts.push(a ? 'Не доходят до торцов на ' + nf(a) + ' мм' : 'Идут насквозь, до самого края');
+        if (vert) { dims.push({ k: 'h', a: 0, b: cs[0] }); if (cs.length > 1) dims.push({ k: 'h', a: cs[0], b: cs[1] }); if (a) dims.push({ k: 'v', a: H - a, b: H }); }
+        else { dims.push({ k: 'v', a: cs[cs.length - 1], b: H }); if (cs.length > 1) dims.push({ k: 'v', a: cs[cs.length - 2], b: cs[cs.length - 1] }); if (a) dims.push({ k: 'h', a: 0, b: a }); }
+      }
+    } else if (L.type === 'frame' || L.type === 'grid') {
+      var e = L.edge, x0 = e, y0 = e, x1 = W - e, y1 = H - e;
+      if (x1 - x0 <= m.group || y1 - y0 <= m.group) ok = false;
+      else {
+        offs.forEach(function (o) { lines.push({ pts: [[x0 - o, y0 - o], [x1 + o, y0 - o], [x1 + o, y1 + o], [x0 - o, y1 + o]], closed: true }); });
+        facts.push('Рамка: ' + nf(e) + ' мм от края детали до центра канавки');
+        dims.push({ k: 'h', a: 0, b: x0 }); dims.push({ k: 'v', a: y1, b: H });
+        if (L.type === 'grid') {
+          var nx = Math.max(1, Math.round((x1 - x0) / L.step)), ny = Math.max(1, Math.round((y1 - y0) / L.step)), cw = (x1 - x0) / nx, ch = (y1 - y0) / ny;
+          for (var k = 1; k < nx; k++) offs.forEach(function (o) { lines.push({ pts: [[x0 + k * cw + o, y0], [x0 + k * cw + o, y1]] }); });
+          for (k = 1; k < ny; k++) offs.forEach(function (o) { lines.push({ pts: [[x0, y0 + k * ch + o], [x1, y0 + k * ch + o]] }); });
+          facts.push('Клеток: ' + nx + ' × ' + ny + ', клетка ' + nf(cw) + ' × ' + nf(ch) + ' мм');
+          if (nx > 1) dims.push({ k: 'h', a: x0, b: x0 + cw });
+        }
+      }
+    }
+    return { lines: lines, facts: facts, dims: dims, ok: ok, band: m.width };
+  }
+  function millLength(pos) {
+    var f = front(pos); return f.lines.reduce(function (s, l) { return s + polyLen(l.closed ? l.pts.concat([l.pts[0]]) : l.pts); }, 0);
+  }
+  function warnings(pos) {
+    var w = checks(pos.prof, pos.t);
+    if (!(pos.w >= 20 && pos.h >= 20)) w.push('Проверьте размер детали.');
+    if (!front(pos).ok) w.push('Канавки не помещаются на деталь так, как задано. Уменьшите отступ или шаг.');
+    return w;
+  }
 
-function exportDxf(partsToExport) {
-  var dxf = '0\nSECTION\n2\nENTITIES\n';
-  partsToExport.forEach(function(part) {
-    var L = part.L || 100;
-    var W = part.W || 100;
-    var off = params.offset;
-    // Outer rectangle
-    dxf += dxfRect(0, 0, L, W, 'OUTER');
-    // Inner milling boundary
-    dxf += dxfRect(off, off, L - 2 * off, W - 2 * off, 'MILLING');
-    // Add part code as text
-    dxf += '0\nTEXT\n8\nLABEL\n10\n' + (L / 2) + '\n20\n' + (W + 5) + '\n40\n3\n1\n' + (part.code || '') + '\n';
+  function plural(n, a, b, c) { var m = n % 10, h = n % 100; return (m === 1 && h !== 11) ? a : (m >= 2 && m <= 4 && (h < 12 || h > 14)) ? b : c; }
+  function profName(prof) { return prof.name || (preset(prof.kind) || {}).name || 'Свой профиль'; }
+  function toolText(t) { return TOOLS[t.type] + ', диаметр ' + nf(t.d) + ' мм' + ((t.type === 'v' || t.type === 'dove') ? ', угол ' + nf(t.angle) + '°' : ''); }
+  function profLines(prof) {
+    var m = metrics(prof), p = prof.prm, k = prof.kind, out = [];
+    if (prof.place === 'edge') out.push('По кромке: ' + nf(m.width) + ' мм по лицу, ' + nf(m.edgeH) + ' мм по торцу');
+    else out.push('Ширина канавки: ' + nf(m.width) + ' мм, глубина ' + nf(m.depth) + ' мм');
+    if (k === 'v') out.push('Угол V: ' + nf(p.angle) + '°');
+    if (k === 'dove') out.push('Наклон стенок: ' + nf(p.angle) + '°, ширина по дну ' + nf(p.w + 2 * p.h * Math.tan(rad(p.angle))) + ' мм');
+    if (k === 'ball' || k === 'flute') out.push('Дно круглое, радиус ' + nf(p.d / 2) + ' мм');
+    if (k === 'u') out.push('Дно круглое, радиус ' + nf(p.w / 2) + ' мм');
+    if (k === 'wave') out.push('Волн по ширине: ' + p.n);
+    if (k === 'chamfer') out.push('Угол фаски: ' + nf(p.angle) + '° к лицу');
+    if (k === 'cove' || k === 'round') out.push('Радиус: ' + nf(p.r) + ' мм');
+    if (k === 'custom') {
+      var b = basePts(prof), s = [];
+      b.forEach(function (q, i) {
+        s.push((i + 1) + ') ' + nf(q[0]) + ' / ' + nf(q[1]));
+        if (i < b.length - 1 && q[2]) { var A = arc(q, b[i + 1], q[2]); if (A) s.push('дуга R ' + nf(A.r)); }
+      });
+      out.push('Точки профиля, мм (' + (prof.place === 'edge' ? 'от края детали' : 'от центра канавки') + ' / глубина): ' + s.join('; '));
+    }
+    out.push('Фреза: ' + toolText(prof.tool));
+    if (m.n > 1) out.push('Канавок рядом: ' + m.n + ', шаг ' + nf(m.step) + ' мм, общая ширина ' + nf(m.group) + ' мм');
+    return out;
+  }
+  var LAY_NAMES = { v: 'вдоль высоты', h: 'поперёк', frame: 'рамкой', grid: 'решёткой', edges: 'по кромке' };
+  function describe(pos, idx) {
+    var f = front(pos), L = millLength(pos), lines = [];
+    lines.push('Деталь: ' + nf(pos.w) + ' × ' + nf(pos.h) + ' мм (ширина × высота), толщина ' + nf(pos.t) + ' мм, ' + pos.qty + ' шт');
+    lines.push('Профиль (разрез): ' + profName(pos.prof));
+    profLines(pos.prof).forEach(function (l) { lines.push(l); });
+    lines.push('На детали: ' + LAY_NAMES[pos.prof.place === 'edge' ? 'edges' : pos.lay.type]);
+    f.facts.forEach(function (l) { lines.push(l); });
+    if (L > 0) lines.push('Длина фрезеровки: около ' + nf(L / 1000) + ' м на деталь, ' + nf(L * pos.qty / 1000) + ' м всего');
+    return { title: (idx + 1) + '. ' + (pos.name ? pos.name + ': ' : '') + profName(pos.prof) + ', ' + pos.qty + ' шт', lines: lines };
+  }
+  function row(pos, idx) {
+    var m = metrics(pos.prof);
+    return [String(idx + 1), nf(pos.w) + '×' + nf(pos.h), nf(pos.t), String(pos.qty), profName(pos.prof),
+      (TOOLS[pos.prof.tool.type].split(' ')[0]) + ' Ø' + nf(pos.prof.tool.d), nf(m.width) + ' / ' + nf(m.depth), m.n > 1 ? nf(m.step) : (pos.prof.place === 'edge' ? 'кромка' : (pos.lay.type === 'v' || pos.lay.type === 'h') && front(pos).lines.length > 1 ? nf(pos.lay.count > 0 ? 0 : pos.lay.step) : '')];
+  }
+  function totals(list) { var n = 0, L = 0; list.forEach(function (p) { n += p.qty; L += millLength(p) * p.qty; }); return { positions: list.length, pieces: n, meters: L / 1000 }; }
+  function fmtDate(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
+  function orderText(order, list) {
+    var t = totals(list), out = ['Задание на фрезеровку (ЧПУ)'];
+    if (order.name) out.push('Заказ: ' + order.name);
+    if (order.date) out.push('Дата: ' + fmtDate(order.date));
+    if (order.phone) out.push('Телефон: ' + order.phone);
+    out.push('Всего: ' + t.pieces + ' ' + plural(t.pieces, 'деталь', 'детали', 'деталей') + (t.meters > 0 ? ', фрезеровка около ' + nf(t.meters) + ' м' : ''));
+    list.forEach(function (p, i) { var d = describe(p, i); out.push(''); out.push(d.title); d.lines.forEach(function (l) { out.push('  ' + l); }); });
+    if (order.note) { out.push(''); out.push('Примечание: ' + order.note); }
+    out.push(''); out.push('Размеры в миллиметрах. Разрез и схема на картинке.');
+    return out.join('\n');
+  }
+
+  // ---- правка своего профиля
+  function toCustom(prof) {
+    if (prof.kind === 'custom') return prof;
+    prof.pts = basePts(prof).map(function (p) { return [r2(p[0]), r2(p[1]), r2(p[2])]; });
+    if (prof.kind === 'wave') prof.pts = prof.pts.filter(function (p, i) { return i % 2 === 0 || i === prof.pts.length - 1; });
+    prof.kind = 'custom'; prof.name = 'Свой профиль'; return prof;
+  }
+  // Ограничения: края профиля на лицевой стороне (у кромки последняя точка на торце), всё не выше лица.
+  function constrain(prof) {
+    var p = prof.pts, n = p.length;
+    p.forEach(function (q) { if (q[1] < 0) q[1] = 0; if (prof.place === 'edge' && q[0] > 0) q[0] = 0; });
+    p[0][1] = 0;
+    if (prof.place === 'edge') p[n - 1][0] = 0; else p[n - 1][1] = 0;
+    return prof;
+  }
+  function symmetric(prof) {
+    toCustom(prof);
+    var p = prof.pts, left = [];
+    for (var i = 0; i < p.length; i++) {
+      if (p[i][0] < -1e-6) { left.push(p[i].slice()); continue; }
+      var a = p[i - 1]; if (a && Math.abs(p[i][0]) > 1e-6) {
+        // Отрезок пересекает центр. Если это дуга, режем её по центру, сохраняя радиус.
+        var t = -a[0] / (p[i][0] - a[0]), y = a[1] + t * (p[i][1] - a[1]), A = a[2] ? arc(a, p[i], a[2]) : null, s2 = 0;
+        if (A && A.r > Math.abs(A.cx)) {
+          var fl = flatten([a, [p[i][0], p[i][1], 0]]);
+          for (var j = 1; j < fl.length; j++) if (fl[j][0] >= 0) { var u = -fl[j - 1][0] / (fl[j][0] - fl[j - 1][0]); y = fl[j - 1][1] + u * (fl[j][1] - fl[j - 1][1]); break; }
+          var dy = Math.sqrt(A.r * A.r - A.cx * A.cx); y = Math.abs(A.cy + dy - y) < Math.abs(A.cy - dy - y) ? A.cy + dy : A.cy - dy;
+          s2 = sagFromR(a, [0, y], A.r, Math.sign(a[2])) || 0;
+        }
+        left[left.length - 1][2] = r2(s2); left.push([0, r2(y), 0]);
+      }
+      else left.push([0, p[i][1], 0]);
+      break;
+    }
+    if (left.length < 2) return prof;
+    var mid = left[left.length - 1], right = [];
+    for (var j = left.length - 2; j >= 0; j--) right.push([-left[j][0], left[j][1], j > 0 ? left[j - 1][2] : 0]);
+    mid[2] = left[left.length - 2][2];
+    prof.pts = left.concat(right);
+    prof.pts[prof.pts.length - 1][2] = 0;
+    return constrain(prof);
+  }
+  function flipProf(prof) {
+    toCustom(prof);
+    var p = prof.pts, out = [];
+    for (var i = p.length - 1; i >= 0; i--) out.push([-p[i][0] + 0, p[i][1], i > 0 ? p[i - 1][2] : 0]);
+    prof.pts = out; return constrain(prof);
+  }
+  function sagFromR(p1, p2, R, sign) {
+    var c = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]); if (!(R > 0) || R < c / 2) return null;
+    return (sign || 1) * (R - Math.sqrt(R * R - c * c / 4));
+  }
+
+  root.ChpuCore = { TOOLS: TOOLS, COLORS: COLORS, PRESETS: PRESETS, PRM: PRM, LAY_DEF: LAY_DEF, preset: preset, makeProfile: makeProfile, newPos: newPos,
+    presetPts: presetPts, basePts: basePts, arc: arc, flatten: flatten, copies: copies, metrics: metrics, checks: checks, front: front, evenRow: evenRow,
+    millLength: millLength, warnings: warnings, describe: describe, row: row, totals: totals, orderText: orderText, plural: plural, nf: nf, fmtDate: fmtDate,
+    profName: profName, toolText: toolText, toCustom: toCustom, constrain: constrain, symmetric: symmetric, flipProf: flipProf, sagFromR: sagFromR, clone: clone };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var C = window.ChpuCore, KEY = 'aivoChpuTask.v2', LIBKEY = 'aivoChpuProfiles.v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var FONT = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  var d0 = new Date(), iso = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+  var st = { order: { name: '', date: iso, phone: '', note: '' }, list: [C.newPos('ball')], sel: null };
+  st.sel = st.list[0].id;
+  var lib = [];
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function saveLib() { try { localStorage.setItem(LIBKEY, JSON.stringify(lib)); } catch (e) {} }
+  (function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d && Array.isArray(d.list) && d.list.length) {
+        var ok = d.list.filter(function (p) { return p && p.w > 0 && p.h > 0 && p.prof && p.prof.tool && p.lay; });
+        if (ok.length) { st.list = ok; st.order = Object.assign(st.order, d.order || {}); st.sel = d.sel; }
+      }
+      lib = JSON.parse(localStorage.getItem(LIBKEY) || '[]').filter(function (x) { return x && x.prof; });
+    } catch (e) {}
+    if (!st.list.some(function (p) { return p.id === st.sel; })) st.sel = st.list[0].id;
+  })();
+  function cur() { return st.list.find(function (p) { return p.id === st.sel; }); }
+  function colorOf(id) { var c = C.COLORS.find(function (x) { return x.id === id; }); return c ? c.c : '#e2dfd8'; }
+  function lum(hex) { var n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; }
+  var toastT;
+  function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 3600); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ---------- общие для рисования
+  function arrow(ctx, x, y, ang, s) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - s * Math.cos(ang - 0.38), y - s * Math.sin(ang - 0.38)); ctx.lineTo(x - s * Math.cos(ang + 0.38), y - s * Math.sin(ang + 0.38)); ctx.closePath(); ctx.fill(); }
+  // Размерная линия x1,y1 -> x2,y2 (горизонтальная или вертикальная), выносные до ext, подпись.
+  function dim(ctx, x1, y1, x2, y2, label, th, k, ext, fs) {
+    var len = Math.hypot(x2 - x1, y2 - y1);
+    ctx.save(); ctx.strokeStyle = th.ink; ctx.fillStyle = th.ink; ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (k === 'h') { ctx.moveTo(x1, ext); ctx.lineTo(x1, y1 + (y1 > ext ? 5 : -5)); ctx.moveTo(x2, ext); ctx.lineTo(x2, y2 + (y2 > ext ? 5 : -5)); }
+    else { ctx.moveTo(ext, y1); ctx.lineTo(x1 + (x1 > ext ? 5 : -5), y1); ctx.moveTo(ext, y2); ctx.lineTo(x2 + (x2 > ext ? 5 : -5), y2); }
+    ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1), s = Math.min(7, len / 3);
+    if (len > 4) { arrow(ctx, x2, y2, a, s); arrow(ctx, x1, y1, a + Math.PI, s); }
+    ctx.font = '600 ' + (fs || 12) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var tw = ctx.measureText(label).width;
+    ctx.translate((x1 + x2) / 2, (y1 + y2) / 2); if (k === 'v') ctx.rotate(-Math.PI / 2);
+    var dx = len < tw + 10 ? len / 2 + tw / 2 + 6 : 0;
+    ctx.fillStyle = th.text; ctx.fillText(label, dx, -(fs || 12) * 0.75);
+    ctx.restore();
+  }
+  function label(ctx, x, y, text, th, fs, align) {
+    ctx.save(); ctx.font = '600 ' + (fs || 12) + 'px ' + FONT; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+    var w = ctx.measureText(text).width + 8, h = (fs || 12) + 6, x0 = align === 'left' ? x - 4 : x - w / 2;
+    ctx.fillStyle = th.chip; ctx.fillRect(x0, y - h / 2, w, h); ctx.fillStyle = th.text; ctx.fillText(text, align === 'left' ? x : x, y + 0.5); ctx.restore();
+  }
+  var DARK = { bg: '#070f1e', ink: '#9aa7bf', text: '#dbe3f0', chip: 'rgba(7,15,30,0.85)', grid: 'rgba(190,210,255,0.06)', grid2: 'rgba(190,210,255,0.13)', line: '#00D4AA', cut: '#070f1e', edge: 'rgba(190,210,255,0.5)' };
+  var PAPER = { bg: '#ffffff', ink: '#3b4352', text: '#141821', chip: 'rgba(255,255,255,0.9)', grid: 'rgba(0,0,0,0.04)', grid2: 'rgba(0,0,0,0.08)', line: '#008f73', cut: '#ffffff', edge: 'rgba(0,0,0,0.6)' };
+
+  // ---------- разрез
+  // view: {cx, cy, sc} (мм в центре, px на мм). Если нет, вписываем.
+  function fitView(pos, w, h, dimsOn) {
+    var cp = C.copies(pos.prof), xs = [], m = C.metrics(pos.prof);
+    cp.forEach(function (c) { C.flatten(c).forEach(function (p) { xs.push(p[0]); }); });
+    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), edge = pos.prof.place === 'edge';
+    var span = Math.max(maxX - minX, 4), pad = Math.max(span * 0.45, pos.t * 0.5, 4);
+    var x0 = minX - pad, x1 = edge ? Math.max(maxX, 0) + Math.max(pad * 0.35, 3) : maxX + pad;
+    var y0 = -pos.t * 0.12 - 1, y1 = pos.t * 1.12 + 1;
+    var padL = dimsOn ? 56 : 4, padR = dimsOn ? 64 : 4, padT = dimsOn ? (m.n > 1 ? 64 : 42) : 4, padB = dimsOn ? 18 : 4;
+    var sc = Math.min((w - padL - padR) / (x1 - x0), (h - padT - padB) / (y1 - y0));
+    return { sc: sc, cx: (x0 + x1) / 2 - (padR - padL) / 2 / sc, cy: (y0 + y1) / 2 - (padB - padT) / 2 / sc };
+  }
+  function drawSection(ctx, pos, box, opt) {
+    opt = opt || {};
+    var th = opt.paper ? PAPER : DARK, v = opt.view || fitView(pos, box.w, box.h, opt.dims), prof = pos.prof, edge = prof.place === 'edge';
+    var X = function (x) { return box.x + box.w / 2 + (x - v.cx) * v.sc; }, Y = function (y) { return box.y + box.h / 2 + (y - v.cy) * v.sc; };
+    ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
+    if (opt.bg !== false) { ctx.fillStyle = th.bg; ctx.fillRect(box.x, box.y, box.w, box.h); }
+    // сетка
+    if (opt.grid) {
+      var stp = [0.5, 1, 5, 10, 50, 100].find(function (s) { return s * v.sc >= 9; }) || 100, big = stp * 5;
+      var mmL = v.cx - box.w / 2 / v.sc, mmR = v.cx + box.w / 2 / v.sc, mmT = v.cy - box.h / 2 / v.sc, mmB = v.cy + box.h / 2 / v.sc;
+      ctx.lineWidth = 1;
+      for (var gx = Math.floor(mmL / stp) * stp; gx <= mmR; gx += stp) { ctx.strokeStyle = Math.abs(gx / big - Math.round(gx / big)) < 1e-6 ? th.grid2 : th.grid; ctx.beginPath(); ctx.moveTo(Math.round(X(gx)) + 0.5, box.y); ctx.lineTo(Math.round(X(gx)) + 0.5, box.y + box.h); ctx.stroke(); }
+      for (var gy = Math.floor(mmT / stp) * stp; gy <= mmB; gy += stp) { ctx.strokeStyle = Math.abs(gy / big - Math.round(gy / big)) < 1e-6 ? th.grid2 : th.grid; ctx.beginPath(); ctx.moveTo(box.x, Math.round(Y(gy)) + 0.5); ctx.lineTo(box.x + box.w, Math.round(Y(gy)) + 0.5); ctx.stroke(); }
+    }
+    // брус детали
+    var base = colorOf(pos.color), barL = v.cx - box.w / 2 / v.sc - 10, barR = edge ? 0 : v.cx + box.w / 2 / v.sc + 10;
+    ctx.fillStyle = base; ctx.fillRect(X(barL), Y(0), X(barR) - X(barL), pos.t * v.sc);
+    ctx.save(); ctx.globalAlpha = 0.12; ctx.strokeStyle = lum(base) < 0.45 ? '#fff' : '#000'; ctx.lineWidth = 1;
+    for (var hx = barL - pos.t; hx < barR; hx += Math.max(3, 10 / v.sc)) { ctx.beginPath(); ctx.moveTo(X(hx), Y(pos.t)); ctx.lineTo(X(hx + pos.t), Y(0)); ctx.stroke(); }
+    ctx.restore();
+    ctx.strokeStyle = th.edge; ctx.lineWidth = 1; ctx.strokeRect(X(barL), Y(0), X(barR) - X(barL), pos.t * v.sc);
+    // вырез
+    var cps = C.copies(prof);
+    cps.forEach(function (c) {
+      var fl = C.flatten(c);
+      ctx.beginPath(); fl.forEach(function (p, i) { if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+      if (edge) { ctx.lineTo(X(0), Y(0)); }
+      ctx.closePath(); ctx.fillStyle = th.cut; ctx.fill();
+      ctx.beginPath(); fl.forEach(function (p, i) { if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+      ctx.strokeStyle = th.line; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    });
+    // фреза пунктиром
+    var m = C.metrics(prof), tl = prof.tool;
+    if (opt.tool !== false && !edge && m.depth > 0) {
+      var cx0 = cps[0] ? (cps[0][0][0] + cps[0][cps[0].length - 1][0]) / 2 : 0, r = tl.d / 2;
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = opt.paper ? 'rgba(0,0,0,0.45)' : 'rgba(238,243,251,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath();
+      if (tl.type === 'ball') { ctx.arc(X(cx0), Y(m.depth - r), r * v.sc, 0, Math.PI); ctx.moveTo(X(cx0 - r), Y(m.depth - r)); ctx.lineTo(X(cx0 - r), Y(-pos.t * 0.1)); ctx.moveTo(X(cx0 + r), Y(m.depth - r)); ctx.lineTo(X(cx0 + r), Y(-pos.t * 0.1)); }
+      else if (tl.type === 'v') { var hh = r / Math.tan(C.PRESETS && (tl.angle * Math.PI / 360)); ctx.moveTo(X(cx0 - r), Y(m.depth - hh)); ctx.lineTo(X(cx0), Y(m.depth)); ctx.lineTo(X(cx0 + r), Y(m.depth - hh)); ctx.lineTo(X(cx0 + r), Y(-pos.t * 0.1)); ctx.moveTo(X(cx0 - r), Y(m.depth - hh)); ctx.lineTo(X(cx0 - r), Y(-pos.t * 0.1)); }
+      else if (tl.type === 'flat' || tl.type === 'dove') { ctx.moveTo(X(cx0 - r), Y(-pos.t * 0.1)); ctx.lineTo(X(cx0 - r), Y(m.depth)); ctx.lineTo(X(cx0 + r), Y(m.depth)); ctx.lineTo(X(cx0 + r), Y(-pos.t * 0.1)); }
+      ctx.stroke(); ctx.restore();
+    }
+    // точки и ручки редактора
+    if (opt.handles) {
+      var b = C.basePts(prof);
+      b.forEach(function (p, i) {
+        if (i < b.length - 1) {
+          var q = b[i + 1], A = C.arc(p, q, p[2]), hx = A ? A.bx : (p[0] + q[0]) / 2, hy = A ? A.by : (p[1] + q[1]) / 2;
+          ctx.fillStyle = 'rgba(7,15,30,0.9)'; ctx.strokeStyle = 'rgba(0,212,170,0.8)'; ctx.lineWidth = 1.5;
+          ctx.save(); ctx.translate(X(hx), Y(hy)); ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.rect(-4.5, -4.5, 9, 9); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+      });
+      b.forEach(function (p, i) {
+        ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), i === opt.sel ? 8 : 6, 0, 7);
+        ctx.fillStyle = i === opt.sel ? '#00D4AA' : '#eef3fb'; ctx.fill(); ctx.strokeStyle = '#04120e'; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+    }
+    ctx.restore();
+    // размеры
+    if (opt.dims) {
+      var fs = opt.fs || 12, c0 = cps[0], first = c0[0], last = c0[c0.length - 1], top = Y(0), b0 = C.basePts(prof);
+      var tx = box.x + 8 + fs * 1.4; // место под повёрнутую подпись слева, чтобы не обрезалась
+      dim(ctx, tx, Y(0), tx, Y(pos.t), 'толщина ' + C.nf(pos.t), th, 'v', tx + 10, fs);
+      if (edge) {
+        dim(ctx, X(first[0]), top - 22, X(0), top - 22, C.nf(-first[0]), th, 'h', top - 3, fs);
+        dim(ctx, X(0) + 22, Y(0), X(0) + 22, Y(last[1]), C.nf(last[1]), th, 'v', X(0) + 3, fs);
+      } else {
+        dim(ctx, X(first[0]), top - 22, X(last[0]), top - 22, C.nf(m.width), th, 'h', top - 3, fs);
+        if (m.n > 1) { var a0 = (first[0] + last[0]) / 2; dim(ctx, X(a0), top - 46, X(a0 + m.step), top - 46, 'шаг ' + C.nf(m.step), th, 'h', top - 26, fs); }
+        var lx = cps[cps.length - 1], rx = Math.max.apply(null, C.flatten(lx).map(function (p) { return p[0]; }));
+        dim(ctx, X(rx) + 24, Y(0), X(rx) + 24, Y(m.depth), C.nf(m.depth), th, 'v', X(rx) + 4, fs);
+      }
+      // радиусы и угол
+      for (var i = 0; i < b0.length - 1; i++) if (b0[i][2]) { var A = C.arc(b0[i], b0[i + 1], b0[i][2]); if (A) label(ctx, X(A.bx) + (b0[i][2] > 0 ? 0 : -14), Y(A.by) + (b0[i][2] > 0 ? 16 : -14), 'R' + C.nf(A.r), th, fs - 1); }
+      if (prof.kind === 'v') label(ctx, X(0), Y(m.depth) + 16, C.nf(prof.prm.angle) + '°', th, fs - 1);
+      if (prof.kind === 'dove' || prof.kind === 'chamfer') label(ctx, X(first[0]), top + 16, C.nf(prof.prm.angle) + '°', th, fs - 1, 'left');
+      if (prof.kind === 'custom' && opt.numbers) b0.forEach(function (p, i) { label(ctx, X(p[0]) + 10, Y(p[1]) - 12, String(i + 1), th, fs - 2, 'left'); });
+    }
+    return v;
+  }
+
+  // ---------- схема спереди
+  function drawFront(ctx, pos, box, opt) {
+    opt = opt || {};
+    var th = opt.paper ? PAPER : DARK, f = C.front(pos), hd = f.dims.filter(function (d) { return d.k === 'h'; }).length, vd = f.dims.length - hd;
+    var padL = 44, padB = 40, padT = 14 + hd * 24, padR = 14 + vd * 30;
+    var sc = Math.min((box.w - padL - padR) / pos.w, (box.h - padT - padB) / pos.h);
+    if (!(sc > 0)) return;
+    var ox = box.x + padL + (box.w - padL - padR - pos.w * sc) / 2, oy = box.y + padT + (box.h - padT - padB - pos.h * sc) / 2;
+    var X = function (x) { return ox + x * sc; }, Y = function (y) { return oy + (pos.h - y) * sc; };
+    var base = colorOf(pos.color), dark = lum(base) < 0.45;
+    ctx.save();
+    ctx.fillStyle = base; ctx.fillRect(ox, oy, pos.w * sc, pos.h * sc);
+    ctx.strokeStyle = th.edge; ctx.lineWidth = 1; ctx.strokeRect(ox + 0.5, oy + 0.5, pos.w * sc - 1, pos.h * sc - 1);
+    ctx.beginPath(); ctx.rect(ox, oy, pos.w * sc, pos.h * sc); ctx.clip();
+    var gw = Math.max(1.4, (pos.prof.place === 'edge' ? f.band : C.metrics(pos.prof).width) * sc);
+    ctx.lineJoin = 'round'; ctx.lineCap = pos.prof.place === 'edge' ? 'butt' : 'round';
+    f.lines.forEach(function (l) {
+      ctx.beginPath(); l.pts.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); if (l.closed) ctx.closePath();
+      ctx.strokeStyle = dark ? 'rgba(0,0,0,0.55)' : 'rgba(40,30,20,0.3)'; ctx.lineWidth = gw; ctx.stroke();
+      if (gw > 3) { ctx.strokeStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(40,30,20,0.2)'; ctx.lineWidth = gw * 0.4; ctx.stroke(); }
+    });
+    ctx.restore();
+    var fs = opt.fs || 12, right = ox + pos.w * sc, bottom = oy + pos.h * sc;
+    dim(ctx, ox, bottom + 22, right, bottom + 22, C.nf(pos.w), th, 'h', bottom + 4, fs + 1);
+    dim(ctx, ox - 24, oy, ox - 24, bottom, C.nf(pos.h), th, 'v', ox - 4, fs + 1);
+    var hi = 0, vi = 0;
+    f.dims.forEach(function (d) {
+      if (d.k === 'h') { var yy = oy - 14 - hi * 24; hi++; dim(ctx, X(d.a), yy, X(d.b), yy, C.nf(Math.abs(d.b - d.a)), th, 'h', oy - 3, fs); }
+      else { var xx = right + 16 + vi * 30; vi++; dim(ctx, xx, Y(d.b), xx, Y(d.a), C.nf(Math.abs(d.b - d.a)), th, 'v', right + 3, fs); }
+    });
+  }
+
+  function fitCanvas(cv) {
+    var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c: c, w: r.width, h: r.height };
+  }
+  function thumbSection(cv, pos, w, h) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawSection(c, pos, { x: 0, y: 0, w: w, h: h }, { tool: false, bg: false });
+  }
+
+  // ---------- список деталей
+  function renderList() {
+    var ul = $('posList'); ul.innerHTML = '';
+    st.list.forEach(function (p, i) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'pos'; if (p.id === st.sel) b.setAttribute('aria-current', 'true');
+      b.innerHTML = '<canvas aria-hidden="true"></canvas><span class="pos-t"><b>' + (i + 1) + '. ' + esc(p.name || C.profName(p.prof)) + '</b><span>' + C.nf(p.w) + ' × ' + C.nf(p.h) + ' × ' + C.nf(p.t) + ' мм · ' + p.qty + ' шт</span></span>';
+      b.addEventListener('click', function () { st.sel = p.id; hist = { u: [], r: [] }; sel = -1; view = null; renderAll(); });
+      li.appendChild(b); ul.appendChild(li);
+      thumbSection(b.querySelector('canvas'), p, 52, 36);
+    });
+    $('delPos').disabled = st.list.length < 2;
+    var t = C.totals(st.list);
+    $('listSum').textContent = t.pieces + ' шт';
+    $('barSum').textContent = st.list.length + ' ' + C.plural(st.list.length, 'позиция', 'позиции', 'позиций') + ', ' + t.pieces + ' шт';
+    $('barSub').textContent = t.meters > 0 ? 'фрезеровка ' + C.nf(t.meters) + ' м' : '';
+  }
+  $('addPos').addEventListener('click', function () {
+    var c = cur(), p = C.newPos('ball'); if (c) { p.t = c.t; p.color = c.color; p.prof = C.clone(c.prof); p.lay = C.clone(c.lay); }
+    st.list.push(p); st.sel = p.id; hist = { u: [], r: [] }; sel = -1; view = null; renderAll(); toast('Добавлена деталь ' + st.list.length + ' с тем же профилем');
   });
-  dxf += '0\nENDSEC\n0\nEOF\n';
-  downloadFile('milling.dxf', dxf, 'application/dxf');
-}
+  $('dupPos').addEventListener('click', function () {
+    var p = C.clone(cur()); p.id = 'p' + Math.random().toString(36).slice(2, 9);
+    st.list.splice(st.list.indexOf(cur()) + 1, 0, p); st.sel = p.id; hist = { u: [], r: [] }; renderAll(); toast('Сделана копия: поменяйте размер');
+  });
+  $('delPos').addEventListener('click', function () {
+    if (st.list.length < 2) return;
+    var i = st.list.indexOf(cur());
+    if (!confirm('Удалить деталь ' + (i + 1) + '?')) return;
+    st.list.splice(i, 1); st.sel = st.list[Math.max(0, i - 1)].id; hist = { u: [], r: [] }; sel = -1; view = null; renderAll();
+  });
 
-function dxfRect(x1, y1, x2, y2, layer) {
-  var s = '';
-  var pts = [[x1,y1],[x2,y1],[x2,y2],[x1,y2],[x1,y1]];
-  for (var i = 0; i < pts.length - 1; i++) {
-    s += '0\nLINE\n8\n' + layer + '\n';
-    s += '10\n' + pts[i][0] + '\n20\n' + pts[i][1] + '\n';
-    s += '11\n' + pts[i+1][0] + '\n21\n' + pts[i+1][1] + '\n';
+  // ---------- размер
+  function bindNum(id, key, min, max) {
+    $(id).addEventListener('input', function () { var v = parseFloat(this.value); if (isFinite(v) && v >= min && v <= max) { cur()[key] = v; if (key === 't') view = null; renderLive(); } });
+    $(id).addEventListener('blur', function () { this.value = cur()[key]; });
   }
-  return s;
-}
+  bindNum('pW', 'w', 20, 3000); bindNum('pH', 'h', 20, 3000); bindNum('pT', 't', 3, 80); bindNum('pQ', 'qty', 1, 999);
+  $('qMinus').addEventListener('click', function () { var p = cur(); if (p.qty > 1) { p.qty--; $('pQ').value = p.qty; renderLive(); } });
+  $('qPlus').addEventListener('click', function () { var p = cur(); if (p.qty < 999) { p.qty++; $('pQ').value = p.qty; renderLive(); } });
+  $('pName').addEventListener('input', function () { cur().name = this.value.trim(); renderLive(); });
+  C.COLORS.forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c.c; b.dataset.c = c.id; b.setAttribute('aria-label', c.name); b.title = c.name;
+    b.addEventListener('click', function () { cur().color = c.id; renderAll(); });
+    $('swatches').appendChild(b);
+  });
 
-function downloadFile(name, content, mime) {
-  var blob = new Blob([content], { type: mime });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
+  // ---------- галерея профилей и мои профили
+  var tiles = C.PRESETS.map(function (P) { return { id: P.id, name: P.name }; }).concat([{ id: 'custom', name: 'Свой профиль' }]);
+  tiles.forEach(function (T) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.k = T.id;
+    b.innerHTML = '<canvas aria-hidden="true"></canvas><span>' + T.name + '</span>';
+    b.addEventListener('click', function () {
+      var p = cur(); pushHist();
+      if (T.id === 'custom') { if (p.prof.kind !== 'custom') { C.toCustom(p.prof); } setMode('move'); toast('Двигайте точки на разрезе. «Точка» добавляет, «Дуга» скругляет'); }
+      else { var t = p.prof.tool; p.prof = C.makeProfile(T.id); var lt = C.preset(T.id).lay; if (lt === 'edges' || p.lay.type === 'edges') p.lay.type = lt; }
+      sel = -1; view = null; renderAll();
+      if (window.innerWidth < 1000) $('cSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('gal').appendChild(b);
+  });
+  function renderGallery() {
+    var p = cur();
+    document.querySelectorAll('.tile').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.k === p.prof.kind && !p.prof.libId));
+      var pr = b.dataset.k === 'custom' ? (function () { var x = C.makeProfile('rect'); x.kind = 'custom'; x.pts = [[-8, 0, 0], [-8, 2, 0], [-3, 2, 2], [3, 2, 0], [8, 2, 0], [8, 0, 0]]; return x; })() : C.makeProfile(b.dataset.k);
+      thumbSection(b.querySelector('canvas'), { t: 14, color: p.color, prof: pr }, 92, 52);
+    });
+    var ul = $('lib'); ul.innerHTML = '';
+    $('libEmpty').hidden = lib.length > 0;
+    lib.forEach(function (L) {
+      var li = document.createElement('li');
+      li.innerHTML = '<button type="button" class="btn btn-sm take"' + (p.prof.libId === L.id ? ' style="border-color:var(--accent)"' : '') + '>' + esc(L.name) + '</button>' +
+        '<button type="button" class="btn btn-sm ico" aria-label="Переименовать ' + esc(L.name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>' +
+        '<button type="button" class="btn btn-sm ico" aria-label="Удалить ' + esc(L.name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>';
+      var bs = li.querySelectorAll('button');
+      bs[0].addEventListener('click', function () { pushHist(); cur().prof = C.clone(L.prof); cur().prof.libId = L.id; cur().prof.name = L.name; sel = -1; view = null; renderAll(); toast('Взят профиль «' + L.name + '»'); });
+      bs[1].addEventListener('click', function () { var n = prompt('Новое название профиля', L.name); if (n && n.trim()) { L.name = n.trim().slice(0, 40); L.prof.name = L.name; saveLib(); renderGallery(); } });
+      bs[2].addEventListener('click', function () { if (confirm('Удалить профиль «' + L.name + '» из моих?')) { lib = lib.filter(function (x) { return x !== L; }); saveLib(); renderGallery(); } });
+      ul.appendChild(li);
+    });
+  }
+  $('saveLib').addEventListener('click', function () {
+    var p = cur(), n = prompt('Название профиля', p.prof.libId ? C.profName(p.prof) : (p.prof.kind === 'custom' ? 'Мой профиль ' + (lib.length + 1) : C.profName(p.prof) + ' ' + C.nf(C.metrics(p.prof).width) + ' мм'));
+    if (!n || !n.trim()) return;
+    var id = 'l' + Date.now().toString(36), pr = C.clone(p.prof); pr.name = n.trim().slice(0, 40); pr.libId = id;
+    lib.unshift({ id: id, name: pr.name, prof: pr }); saveLib();
+    p.prof.libId = id; p.prof.name = pr.name; renderAll(); toast('Сохранено в «Мои профили»');
+  });
 
-function getColor(mat) {
-  if (!mat) return '#8a7f76';
-  var n = mat.toLowerCase();
-  if (n.match(/белый|white/)) return '#ece7e0';
-  if (n.match(/чёрный|черный|black/)) return '#2a2a30';
-  if (n.match(/серый|grey|gray/)) return '#8a8a96';
-  if (n.match(/венге|wenge/)) return '#3b2a1c';
-  if (n.match(/коричн|brown/)) return '#7a5830';
-  if (n.match(/орех|walnut/)) return '#6a5040';
-  if (n.match(/дуб|oak/)) return '#b09070';
-  if (n.match(/красн|red/)) return '#a83030';
-  if (n.match(/синий|blue/)) return '#304880';
-  if (n.match(/зелён|green/)) return '#306838';
-  if (n.match(/бежев|beige/)) return '#c8b898';
-  return '#8a7f76';
-}
+  // ---------- размеры профиля и фреза
+  Object.keys(C.TOOLS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = C.TOOLS[k]; $('tType').appendChild(o); });
+  var PRM_LABELS = { v: { angle: 'Угол V' }, dove: { angle: 'Наклон стенок', w: 'Ширина по верху' }, chamfer: { angle: 'Угол к лицу', a: 'Размер фаски по торцу' }, slope: { w: 'Ширина скоса' }, wave: { w: 'Ширина волны' }, ball: { d: 'Ширина (диаметр фрезы)' }, flute: { d: 'Ширина (диаметр фрезы)' } };
+  var PRM_HINT = { v: { angle: 'Обычно 90°' }, ball: { h: 'Не больше половины ширины' }, flute: { h: 'Не больше половины ширины' }, dove: { angle: 'Насколько стенки расходятся книзу' } };
+  function renderPrm() {
+    var p = cur(), pr = p.prof, box = $('prm');
+    if (pr.kind === 'custom') {
+      var m = C.metrics(pr);
+      box.innerHTML = '<p class="hint f wide">Свой профиль правится на разрезе: двигайте точки, задайте точные числа в полях под разрезом. Сейчас ширина ' + C.nf(m.width) + ' мм, глубина ' + C.nf(m.depth) + ' мм.</p>';
+    } else {
+      box.innerHTML = Object.keys(pr.prm).map(function (k) {
+        var D = C.PRM[k], l = (PRM_LABELS[pr.kind] || {})[k] || D.l, h = (PRM_HINT[pr.kind] || {})[k];
+        return '<label class="f"><span>' + l + '</span><span class="unit" data-u="' + (D.u || 'мм') + '"><input class="inp" type="number" inputmode="decimal" data-p="' + k + '" value="' + pr.prm[k] + '" min="' + D.min + '" max="' + D.max + '" step="' + (D.int ? 1 : 0.5) + '"></span>' + (h ? '<small>' + h + '</small>' : '') + '</label>';
+      }).join('');
+      box.querySelectorAll('[data-p]').forEach(function (el) {
+        el.addEventListener('focus', function () { pushHist(); });
+        el.addEventListener('input', function () { var v = parseFloat(el.value); if (isFinite(v) && v >= +el.min && v <= +el.max) { cur().prof.prm[el.dataset.p] = v; syncToolFromPrm(); renderLive(); } });
+        el.addEventListener('blur', function () { el.value = cur().prof.prm[el.dataset.p]; });
+      });
+    }
+    $('tType').value = pr.tool.type; $('tD').value = pr.tool.d; $('tA').value = pr.tool.angle || 90;
+    $('tAngleF').hidden = !(pr.tool.type === 'v' || pr.tool.type === 'dove');
+    $('repBox').hidden = pr.place === 'edge';
+    $('rOn').checked = !!pr.rep.on; $('rN').value = pr.rep.n; $('rS').value = pr.rep.step; $('rFields').hidden = !pr.rep.on;
+  }
+  // Ширина круглой канавки = диаметр фрезы: держим вместе, чтобы не было противоречий.
+  function syncToolFromPrm() {
+    var pr = cur().prof;
+    if ((pr.kind === 'ball' || pr.kind === 'flute') && pr.tool.type === 'ball') { pr.tool.d = pr.prm.d; if (document.activeElement !== $('tD')) $('tD').value = pr.tool.d; }
+    if (pr.kind === 'v' && pr.tool.type === 'v') { pr.tool.angle = pr.prm.angle; if (document.activeElement !== $('tA')) $('tA').value = pr.tool.angle; }
+  }
+  $('tType').addEventListener('change', function () { pushHist(); cur().prof.tool.type = this.value; renderPrm(); renderLive(); });
+  [['tD', 'd'], ['tA', 'angle']].forEach(function (a) {
+    $(a[0]).addEventListener('focus', function () { pushHist(); });
+    $(a[0]).addEventListener('input', function () { var v = parseFloat(this.value); if (isFinite(v) && v >= +this.min && v <= +this.max) { cur().prof.tool[a[1]] = v; renderLive(); } });
+    $(a[0]).addEventListener('blur', function () { this.value = cur().prof.tool[a[1]]; });
+  });
+  $('rOn').addEventListener('change', function () { pushHist(); cur().prof.rep.on = this.checked; $('rFields').hidden = !this.checked; view = null; renderLive(); });
+  [['rN', 'n', true], ['rS', 'step']].forEach(function (a) {
+    $(a[0]).addEventListener('focus', function () { pushHist(); });
+    $(a[0]).addEventListener('input', function () { var v = a[2] ? parseInt(this.value, 10) : parseFloat(this.value); if (isFinite(v) && v >= +this.min && v <= +this.max) { cur().prof.rep[a[1]] = v; view = null; renderLive(); } });
+    $(a[0]).addEventListener('blur', function () { this.value = cur().prof.rep[a[1]]; });
+  });
 
-function escapeHtml(s) { return (s||'').replace(/[&<>]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+  // ---------- где на детали
+  var LAYF = {
+    step: { l: 'Шаг', h: 'Между центрами канавок (или групп)' }, count: { l: 'Сколько канавок', u: 'шт', h: '0 = сколько войдёт по шагу' },
+    edge: { l: 'Отступ от края', h: 'От края детали до центра канавки' }, endGap: { l: 'Отступ от торцов', h: 'Где канавки заканчиваются' }
+  };
+  function layField(k, v, min, max, l) { var D = LAYF[k]; return '<label class="f"><span>' + (l || D.l) + '</span><span class="unit" data-u="' + (D.u || 'мм') + '"><input class="inp" type="number" inputmode="decimal" data-l="' + k + '" value="' + v + '" min="' + min + '" max="' + max + '" step="1"></span><small>' + D.h + '</small></label>'; }
+  function renderLay() {
+    var p = cur(), L = p.lay, edge = p.prof.place === 'edge', type = edge ? 'edges' : L.type, h = '';
+    document.querySelectorAll('[data-lay]').forEach(function (b) {
+      var isE = b.dataset.lay === 'edges'; b.disabled = edge ? !isE : isE;
+      b.setAttribute('aria-pressed', String(b.dataset.lay === type));
+    });
+    if (type === 'v' || type === 'h') {
+      h += layField('step', L.step, 1, 2000) + layField('count', L.count, 0, 300) + layField('edge', L.edge, 0, 1000);
+      h += '<label class="f"><span>По длине</span><select class="inp" data-l="ends"><option value="through"' + (L.ends !== 'margin' ? ' selected' : '') + '>Насквозь</option><option value="margin"' + (L.ends === 'margin' ? ' selected' : '') + '>Не до торцов</option></select></label>';
+      if (L.ends === 'margin') h += layField('endGap', L.endGap, 0, 2000);
+    } else if (type === 'frame') h += layField('edge', L.edge, 0, 1000);
+    else if (type === 'grid') h += layField('edge', L.edge, 0, 1000) + layField('step', L.step, 10, 2000, 'Размер клетки');
+    else {
+      var s = L.sides || (L.sides = C.clone(C.LAY_DEF.sides));
+      h += [['t', 'Верх'], ['b', 'Низ'], ['l', 'Левый край'], ['r', 'Правый край']].map(function (a) { return '<label class="check"><input type="checkbox" data-side="' + a[0] + '"' + (s[a[0]] ? ' checked' : '') + '>' + a[1] + '</label>'; }).join('');
+    }
+    $('layF').innerHTML = h;
+    $('layF').querySelectorAll('[data-l]').forEach(function (el) {
+      var isSel = el.tagName === 'SELECT';
+      el.addEventListener(isSel ? 'change' : 'input', function () {
+        if (isSel) { cur().lay[el.dataset.l] = el.value; renderLay(); renderLive(); return; }
+        var v = parseFloat(el.value); if (isFinite(v) && v >= +el.min && v <= +el.max) { cur().lay[el.dataset.l] = el.dataset.l === 'count' ? Math.round(v) : v; renderLive(); }
+      });
+      if (!isSel) el.addEventListener('blur', function () { el.value = cur().lay[el.dataset.l]; });
+    });
+    $('layF').querySelectorAll('[data-side]').forEach(function (el) { el.addEventListener('change', function () { cur().lay.sides[el.dataset.side] = el.checked; renderLive(); }); });
+  }
+  document.querySelectorAll('[data-lay]').forEach(function (b) { b.addEventListener('click', function () { cur().lay.type = b.dataset.lay; renderLay(); renderLive(); }); });
+
+  // ---------- редактор разреза
+  var ed = $('ed'), view = null, sel = -1, mode = 'move', hist = { u: [], r: [] }, ptrs = new Map(), act = null;
+  var HINTS = {
+    move: 'Тяните точки и ромбики (ромбик выгибает дугу). Пустое место: сдвиг. Двумя пальцами или колесом: масштаб.',
+    add: 'Нажмите на линию профиля: появится новая точка, её можно сразу тянуть.',
+    arc: 'Нажмите на прямой участок: он станет дугой. Нажмите на дугу: снова прямая.',
+    del: 'Нажмите на точку, чтобы убрать её. Крайние точки не убираются.'
+  };
+  function setMode(m) {
+    mode = m; document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
+    $('edHint').textContent = HINTS[m]; ed.style.cursor = m === 'move' ? 'grab' : 'crosshair';
+  }
+  document.querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+  function pushHist() { hist.u.push(JSON.stringify(cur().prof)); if (hist.u.length > 80) hist.u.shift(); hist.r = []; updHistBtns(); }
+  function updHistBtns() { $('undo').disabled = !hist.u.length; $('redo').disabled = !hist.r.length; }
+  $('undo').addEventListener('click', function () { if (!hist.u.length) return; hist.r.push(JSON.stringify(cur().prof)); cur().prof = JSON.parse(hist.u.pop()); sel = -1; renderAll(); });
+  $('redo').addEventListener('click', function () { if (!hist.r.length) return; hist.u.push(JSON.stringify(cur().prof)); cur().prof = JSON.parse(hist.r.pop()); sel = -1; renderAll(); });
+  $('sym').addEventListener('click', function () { var p = cur(); if (p.prof.place === 'edge') { toast('У кромки симметрии нет'); return; } pushHist(); C.symmetric(p.prof); sel = -1; renderAll(); toast('Правая половина повторяет левую'); });
+  $('flip').addEventListener('click', function () { var p = cur(); if (p.prof.place === 'edge') { toast('Кромку отразить нельзя'); return; } pushHist(); C.flipProf(p.prof); sel = -1; renderAll(); });
+
+  var edBox = null;
+  function drawEditor() {
+    var F = fitCanvas(ed), p = cur(); edBox = F;
+    if (!view) view = fitView(p, F.w, F.h, true);
+    drawSection(F.c, p, { x: 0, y: 0, w: F.w, h: F.h }, { view: view, grid: true, dims: true, handles: true, sel: sel, numbers: true });
+    var m = C.metrics(p.prof);
+    $('secTitle').textContent = (st.list.indexOf(p) + 1) + '. ' + C.profName(p.prof);
+    $('secSub').textContent = (p.prof.place === 'edge' ? 'кромка ' : 'ширина ') + C.nf(m.width) + ' · глубина ' + C.nf(m.depth) + ' мм';
+    ed.setAttribute('aria-label', 'Разрез: ' + C.profName(p.prof) + ', ширина ' + C.nf(m.width) + ' мм, глубина ' + C.nf(m.depth) + ' мм');
+    renderPt();
+  }
+  function toMm(px, py) { return { x: view.cx + (px - edBox.w / 2) / view.sc, y: view.cy + (py - edBox.h / 2) / view.sc }; }
+  function toPx(x, y) { return { x: edBox.w / 2 + (x - view.cx) * view.sc, y: edBox.h / 2 + (y - view.cy) * view.sc }; }
+  function snapV(v) { var s = parseFloat($('snap').value) || 1; return Math.round(v / s) * s; }
+  function hit(px, py) {
+    var b = C.basePts(cur().prof), best = null;
+    b.forEach(function (p, i) { var q = toPx(p[0], p[1]), d = Math.hypot(q.x - px, q.y - py); if (d < 22 && (!best || d < best.d)) best = { t: 'pt', i: i, d: d }; });
+    if (best) return best;
+    for (var i = 0; i < b.length - 1; i++) {
+      var A = C.arc(b[i], b[i + 1], b[i][2]), hx = A ? A.bx : (b[i][0] + b[i + 1][0]) / 2, hy = A ? A.by : (b[i][1] + b[i + 1][1]) / 2, q = toPx(hx, hy), d = Math.hypot(q.x - px, q.y - py);
+      if (d < 20 && (!best || d < best.d)) best = { t: 'h', i: i, d: d };
+    }
+    return best;
+  }
+  function nearestSeg(px, py) {
+    var b = C.basePts(cur().prof), best = null;
+    for (var i = 0; i < b.length - 1; i++) {
+      var fl = C.flatten([b[i], b[i + 1]]).concat(b[i][2] ? [] : []);
+      if (!b[i][2]) fl = [b[i], b[i + 1]];
+      else { fl = C.flatten([b[i], [b[i + 1][0], b[i + 1][1], 0]]); }
+      for (var j = 0; j < fl.length - 1; j++) {
+        var a = toPx(fl[j][0], fl[j][1]), c = toPx(fl[j + 1][0], fl[j + 1][1]), dx = c.x - a.x, dy = c.y - a.y, L2 = dx * dx + dy * dy;
+        var t = L2 ? Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / L2)) : 0, d = Math.hypot(a.x + t * dx - px, a.y + t * dy - py);
+        if (!best || d < best.d) best = { i: i, d: d };
+      }
+    }
+    return best;
+  }
+  function ensureCustom() {
+    var p = cur().prof;
+    if (p.kind !== 'custom') { C.toCustom(p); p.libId = null; renderGallery(); renderPrm(); toast('Профиль стал своим: правьте точки'); }
+    return p;
+  }
+  ed.addEventListener('pointerdown', function (e) {
+    try { ed.setPointerCapture(e.pointerId); } catch (err) {}
+    var r = ed.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    ptrs.set(e.pointerId, { x: px, y: py });
+    if (ptrs.size === 2) { var a = Array.from(ptrs.values()); act = { t: 'pinch', d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), sc: view.sc, mid: toMm((a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2) }; return; }
+    if (ptrs.size > 2) return;
+    var h = hit(px, py), b;
+    if (mode === 'move' && h) { pushHist(); ensureCustom(); act = { t: h.t, i: h.i, moved: false }; if (h.t === 'pt') sel = h.i; drawEditor(); return; }
+    if (mode === 'add') {
+      var s = nearestSeg(px, py);
+      if (s && s.d < 28) { pushHist(); var pr = ensureCustom(), m = toMm(px, py); pr.pts[s.i][2] = 0; pr.pts.splice(s.i + 1, 0, [snapV(m.x), snapV(m.y), 0]); C.constrain(pr); sel = s.i + 1; act = { t: 'pt', i: s.i + 1 }; renderLive(); return; }
+    }
+    if (mode === 'arc') {
+      var s2 = h && h.t === 'h' ? { i: h.i, d: 0 } : nearestSeg(px, py);
+      if (s2 && s2.d < 28) {
+        pushHist(); var pr2 = ensureCustom(), q = pr2.pts[s2.i], q2 = pr2.pts[s2.i + 1];
+        q[2] = q[2] ? 0 : Math.round(Math.hypot(q2[0] - q[0], q2[1] - q[1]) / 4 * 2) / 2 || 0.5;
+        renderLive(); return;
+      }
+    }
+    if (mode === 'del' && h && h.t === 'pt') {
+      b = cur().prof.kind === 'custom' ? cur().prof.pts : C.basePts(cur().prof);
+      if (h.i === 0 || h.i === b.length - 1) { toast('Крайние точки лежат на лице детали, их не убрать'); return; }
+      if (b.length <= 3) { toast('Нужно хотя бы 3 точки'); return; }
+      pushHist(); var pr3 = ensureCustom(); pr3.pts.splice(h.i, 1); sel = -1; renderLive(); return;
+    }
+    act = { t: 'pan', x: px, y: py, cx: view.cx, cy: view.cy }; ed.style.cursor = 'grabbing';
+  });
+  ed.addEventListener('pointermove', function (e) {
+    if (!ptrs.has(e.pointerId)) return;
+    var r = ed.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    ptrs.set(e.pointerId, { x: px, y: py });
+    if (!act) return;
+    if (act.t === 'pinch' && ptrs.size === 2) {
+      var a = Array.from(ptrs.values()), d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+      view.sc = Math.max(1, Math.min(400, act.sc * d / Math.max(10, act.d)));
+      view.cx = act.mid.x - (mx - edBox.w / 2) / view.sc; view.cy = act.mid.y - (my - edBox.h / 2) / view.sc; drawEditor(); return;
+    }
+    if (act.t === 'pan') { view.cx = act.cx - (px - act.x) / view.sc; view.cy = act.cy - (py - act.y) / view.sc; drawEditor(); return; }
+    var pr = cur().prof, m = toMm(px, py);
+    if (act.t === 'pt') { var q = pr.pts[act.i]; q[0] = snapV(m.x); q[1] = snapV(m.y); C.constrain(pr); act.moved = true; renderLiveFast(); }
+    if (act.t === 'h') {
+      var p1 = pr.pts[act.i], p2 = pr.pts[act.i + 1], dx = p2[0] - p1[0], dy = p2[1] - p1[1], c = Math.hypot(dx, dy);
+      if (c > 0) { var s = ((m.x - (p1[0] + p2[0]) / 2) * (-dy / c) + (m.y - (p1[1] + p2[1]) / 2) * (dx / c)); s = snapV(s); if (Math.abs(s) > c * 2) s = Math.sign(s) * c * 2; p1[2] = s; act.moved = true; renderLiveFast(); }
+    }
+  });
+  function endPtr(e) {
+    ptrs.delete(e.pointerId);
+    if (act && (act.t === 'pt' || act.t === 'h')) { if (!act.moved) { hist.u.pop(); updHistBtns(); } renderLive(); }
+    if (ptrs.size === 0) { act = null; ed.style.cursor = mode === 'move' ? 'grab' : 'crosshair'; }
+    else if (act && act.t === 'pinch') act = null;
+  }
+  ed.addEventListener('pointerup', endPtr); ed.addEventListener('pointercancel', endPtr);
+  ed.addEventListener('wheel', function (e) {
+    e.preventDefault(); var r = ed.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, m = toMm(px, py);
+    view.sc = Math.max(1, Math.min(400, view.sc * Math.exp(-e.deltaY * 0.0015)));
+    view.cx = m.x - (px - edBox.w / 2) / view.sc; view.cy = m.y - (py - edBox.h / 2) / view.sc; drawEditor();
+  }, { passive: false });
+  function zoomBy(k) { view.sc = Math.max(1, Math.min(400, view.sc * k)); drawEditor(); }
+  $('zIn').addEventListener('click', function () { zoomBy(1.3); });
+  $('zOut').addEventListener('click', function () { zoomBy(1 / 1.3); });
+  $('zFit').addEventListener('click', function () { view = null; drawEditor(); });
+  $('snap').addEventListener('change', function () { try { localStorage.setItem('aivoChpuSnap', this.value); } catch (e) {} });
+  try { var sv = localStorage.getItem('aivoChpuSnap'); if (sv) $('snap').value = sv; } catch (e) {}
+
+  // поля выбранной точки
+  function renderPt() {
+    var pr = cur().prof, show = pr.kind === 'custom' && sel >= 0 && sel < (pr.pts || []).length;
+    $('ptBox').hidden = !show; if (!show) return;
+    var q = pr.pts[sel], nxt = pr.pts[sel + 1];
+    $('ptLab').textContent = 'Точка ' + (sel + 1) + (pr.place === 'edge' ? ': от края' : ': от центра');
+    if (document.activeElement !== $('ptX')) $('ptX').value = Math.round(q[0] * 100) / 100;
+    if (document.activeElement !== $('ptY')) $('ptY').value = Math.round(q[1] * 100) / 100;
+    $('ptR').disabled = !nxt;
+    if (document.activeElement !== $('ptR')) { var A = nxt && q[2] ? C.arc(q, nxt, q[2]) : null; $('ptR').value = A ? Math.round(A.r * 100) / 100 : ''; }
+  }
+  ['ptX', 'ptY', 'ptR'].forEach(function (id) { $(id).addEventListener('focus', function () { pushHist(); }); });
+  $('ptX').addEventListener('input', function () { var v = parseFloat(this.value), pr = cur().prof; if (isFinite(v) && sel >= 0) { pr.pts[sel][0] = v; C.constrain(pr); renderLiveFast(); } });
+  $('ptY').addEventListener('input', function () { var v = parseFloat(this.value), pr = cur().prof; if (isFinite(v) && v >= 0 && sel >= 0) { pr.pts[sel][1] = v; C.constrain(pr); renderLiveFast(); } });
+  $('ptR').addEventListener('input', function () {
+    var pr = cur().prof, q = pr.pts[sel], n = pr.pts[sel + 1]; if (!n) return;
+    if (this.value === '' || parseFloat(this.value) === 0) { q[2] = 0; renderLiveFast(); return; }
+    var s = C.sagFromR(q, n, parseFloat(this.value), q[2] < 0 ? -1 : 1);
+    if (s !== null) { q[2] = s; renderLiveFast(); }
+  });
+  ['ptX', 'ptY', 'ptR'].forEach(function (id) { $(id).addEventListener('blur', function () { renderLive(); }); });
+
+  // ---------- вывод
+  var warnIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1.8 15 14H1z" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 12v.01" stroke-linecap="round"/></svg>';
+  function renderInfo() {
+    var p = cur();
+    $('warns').innerHTML = C.warnings(p).map(function (w) { return '<div class="warn">' + warnIcon + '<span>' + esc(w) + '</span></div>'; }).join('');
+    var f = C.front(p), L = C.millLength(p);
+    $('facts').textContent = f.facts.join('. ') + (L > 0 ? '. Фрезеровка около ' + C.nf(L / 1000) + ' м на деталь.' : '');
+    var F = fitCanvas($('fr')); drawFront(F.c, p, { x: 6, y: 6, w: F.w - 12, h: F.h - 12 });
+    updHistBtns();
+  }
+  function fillForm() {
+    var p = cur();
+    [['pW', 'w'], ['pH', 'h'], ['pT', 't'], ['pQ', 'qty']].forEach(function (a) { $(a[0]).value = p[a[1]]; });
+    $('pName').value = p.name || '';
+    document.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === p.color)); });
+  }
+  var fastT = 0;
+  function renderLiveFast() { drawEditor(); clearTimeout(fastT); fastT = setTimeout(function () { renderList(); renderInfo(); save(); }, 120); }
+  function renderLive() { drawEditor(); renderList(); renderInfo(); save(); }
+  function renderAll() { fillForm(); renderGallery(); renderPrm(); renderLay(); renderLive(); }
+
+  [['oName', 'name'], ['oDate', 'date'], ['oPhone', 'phone'], ['oNote', 'note']].forEach(function (a) {
+    $(a[0]).value = st.order[a[1]] || '';
+    $(a[0]).addEventListener('input', function () { st.order[a[1]] = this.value; save(); });
+  });
+
+  // ---------- лист задания (белый, как бумага)
+  var CW = 1080, PAD = 48;
+  function wrap(ctx, text, maxW) {
+    var words = String(text).split(' '), lines = [], line = '';
+    words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line); return lines;
+  }
+  function headerBlock(ctx, y, draw) {
+    var t = C.totals(st.list), o = st.order, y0 = y;
+    ctx.font = '600 22px ' + FONT; if (draw) { ctx.fillStyle = '#009b7d'; ctx.fillText('ЗАДАНИЕ НА ФРЕЗЕРОВКУ (ЧПУ)', PAD, y + 22); } y += 40;
+    ctx.font = '700 44px ' + FONT;
+    wrap(ctx, o.name || 'Без названия', CW - 2 * PAD).forEach(function (l) { if (draw) { ctx.fillStyle = '#10141c'; ctx.fillText(l, PAD, y + 44); } y += 54; });
+    var meta = [C.fmtDate(o.date), o.phone ? 'тел. ' + o.phone : ''].filter(Boolean).join('   ·   ');
+    ctx.font = '400 26px ' + FONT;
+    if (meta) { if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText(meta, PAD, y + 28); } y += 40; }
+    if (draw) { ctx.fillStyle = '#10141c'; ctx.font = '500 26px ' + FONT; ctx.fillText('Позиций: ' + t.positions + '   ·   деталей: ' + t.pieces + ' шт' + (t.meters > 0 ? '   ·   фрезеровка около ' + C.nf(t.meters) + ' м' : ''), PAD, y + 30); }
+    return y + 52 - y0;
+  }
+  function posBlock(ctx, pos, i, y, draw) {
+    var y0 = y, d = C.describe(pos, i), w = CW - 2 * PAD;
+    if (draw) { ctx.fillStyle = '#d5d9e0'; ctx.fillRect(PAD, y, w, 2); }
+    y += 26; ctx.font = '700 34px ' + FONT;
+    wrap(ctx, d.title, w).forEach(function (l) { if (draw) { ctx.fillStyle = '#10141c'; ctx.fillText(l, PAD, y + 34); } y += 44; });
+    // разрез крупно
+    ctx.font = '600 22px ' + FONT; if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText('Разрез (вид с торца), мм', PAD, y + 24); } y += 36;
+    var sh = 460;
+    if (draw) { ctx.save(); ctx.scale(2, 2); drawSection(ctx, pos, { x: PAD / 2, y: y / 2, w: w / 2, h: sh / 2 }, { dims: true, paper: true, grid: true, numbers: true, fs: 12 }); ctx.restore(); ctx.strokeStyle = '#d5d9e0'; ctx.lineWidth = 2; ctx.strokeRect(PAD, y, w, sh); }
+    y += sh + 22;
+    // схема спереди
+    ctx.font = '600 22px ' + FONT; if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText('Где на детали (вид спереди), мм', PAD, y + 24); } y += 36;
+    var fh = Math.min(560, Math.max(300, w * 0.6 * pos.h / pos.w + 100));
+    if (draw) { ctx.save(); ctx.scale(2, 2); drawFront(ctx, pos, { x: PAD / 2, y: y / 2, w: w / 2, h: fh / 2 }, { paper: true, fs: 12 }); ctx.restore(); }
+    y += fh + 16;
+    ctx.font = '400 26px ' + FONT;
+    d.lines.forEach(function (l) {
+      wrap(ctx, l, w - 24).forEach(function (s, k) {
+        if (draw) { if (!k) { ctx.fillStyle = '#00b894'; ctx.fillRect(PAD, y + 15, 8, 8); } ctx.fillStyle = '#2a303b'; ctx.fillText(s, PAD + 24, y + 26); }
+        y += 36;
+      });
+    });
+    return y + 24 - y0;
+  }
+  function tableBlock(ctx, y, draw) {
+    var y0 = y, head = ['№', 'Деталь, мм', 'Толщ.', 'Шт', 'Профиль', 'Фреза', 'Шир. / глуб.', 'Шаг'], cols = [44, 150, 70, 50, 250, 170, 140, 60];
+    var sum = cols.reduce(function (a, b) { return a + b; }, 0), k = (CW - 2 * PAD) / sum; cols = cols.map(function (c) { return c * k; });
+    if (draw) { ctx.fillStyle = '#d5d9e0'; ctx.fillRect(PAD, y, CW - 2 * PAD, 2); }
+    y += 26; ctx.font = '700 30px ' + FONT; if (draw) { ctx.fillStyle = '#10141c'; ctx.fillText('Список для чпушника', PAD, y + 30); } y += 52;
+    function rowDraw(cells, bold, shade) {
+      ctx.font = (bold ? '600 ' : '400 ') + '21px ' + FONT;
+      var wrapped = cells.map(function (c, i) { return wrap(ctx, c, cols[i] - 14); }), lines = Math.max.apply(null, wrapped.map(function (w) { return w.length; })), h = 18 + lines * 28;
+      if (draw) {
+        if (shade) { ctx.fillStyle = '#f2f4f7'; ctx.fillRect(PAD, y, CW - 2 * PAD, h); }
+        var x = PAD; wrapped.forEach(function (ls, i) { ls.forEach(function (l, j) { ctx.fillStyle = bold ? '#4a5363' : '#141821'; ctx.fillText(l, x + 7, y + 31 + j * 28); }); x += cols[i]; });
+        ctx.fillStyle = '#e3e6eb'; ctx.fillRect(PAD, y + h - 1, CW - 2 * PAD, 1);
+      }
+      y += h;
+    }
+    rowDraw(head, true, true);
+    st.list.forEach(function (p, i) { rowDraw(C.row(p, i), false, false); });
+    return y + 20 - y0;
+  }
+  function footBlock(ctx, y, draw) {
+    var y0 = y, w = CW - 2 * PAD;
+    if (st.order.note) {
+      ctx.font = '600 26px ' + FONT; if (draw) { ctx.fillStyle = '#10141c'; ctx.fillText('Примечание', PAD, y + 28); } y += 40;
+      ctx.font = '400 26px ' + FONT;
+      st.order.note.split(/\n/).forEach(function (para) { wrap(ctx, para, w).forEach(function (l) { if (draw) { ctx.fillStyle = '#2a303b'; ctx.fillText(l, PAD, y + 26); } y += 36; }); });
+      y += 16;
+    }
+    if (draw) { ctx.fillStyle = '#d5d9e0'; ctx.fillRect(PAD, y, w, 2); ctx.fillStyle = '#7a8394'; ctx.font = '400 22px ' + FONT; ctx.fillText('Размеры в миллиметрах. Сделано в Aivo Scan, aivoscan.work', PAD, y + 40); }
+    return y + 72 - y0;
+  }
+  function makeCanvas(blocks) {
+    var m = document.createElement('canvas').getContext('2d'), H = PAD;
+    blocks.forEach(function (b) { H += b(m, 0, false); });
+    var cv = document.createElement('canvas'); cv.width = CW; cv.height = Math.ceil(H + PAD / 2);
+    var c = cv.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
+    var y = PAD; blocks.forEach(function (b) { y += b(c, y, true); });
+    return cv;
+  }
+  function B(fn) { var a = Array.prototype.slice.call(arguments, 1); return function (c, y, d) { return fn.apply(null, [c].concat(a).concat([y, d])); }; }
+  function fullCard() {
+    var blocks = [B(headerBlock)];
+    st.list.forEach(function (p, i) { blocks.push(B(posBlock, p, i)); });
+    blocks.push(B(tableBlock)); blocks.push(B(footBlock));
+    return makeCanvas(blocks);
+  }
+  function fileName() { return 'zadanie-chpu' + (st.order.date ? '-' + st.order.date : '') + '.png'; }
+  var cardBlob = null;
+  function buildCard() {
+    var cv = fullCard(); cardBlob = null;
+    $('cardImg').src = cv.toDataURL('image/png');
+    return new Promise(function (res) { cv.toBlob(function (b) { cardBlob = b; res(b); }, 'image/png'); });
+  }
+  function download(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  var dlg = $('dlg'), building = null;
+  $('done').addEventListener('click', function () { building = buildCard(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('dlgClose').addEventListener('click', function () { dlg.close(); });
+  function blob() { return cardBlob ? Promise.resolve(cardBlob) : (building || buildCard()); }
+  $('png').addEventListener('click', function () { blob().then(function (b) { download(b, fileName()); toast('Картинка сохранена: ' + fileName()); }); });
+  $('share').addEventListener('click', function () {
+    var text = C.orderText(st.order, st.list);
+    blob().then(function (b) {
+      var file = null; try { file = new File([b], fileName(), { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text, title: 'Задание на ЧПУ' }).catch(function () {});
+      download(b, fileName());
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      toast('Картинка скачана. Прикрепите её в WhatsApp к сообщению');
+    });
+  });
+  $('copy').addEventListener('click', function () {
+    var text = C.orderText(st.order, st.list);
+    function fallback() { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Описание скопировано'); } catch (e) { toast('Не удалось скопировать'); } ta.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Описание скопировано'); }, fallback); else fallback();
+  });
+  $('print').addEventListener('click', function () {
+    var imgs = [makeCanvas([B(headerBlock)])];
+    st.list.forEach(function (p, i) { imgs.push(makeCanvas([B(posBlock, p, i)])); });
+    imgs.push(makeCanvas([B(tableBlock), B(footBlock)]));
+    $('printArea').innerHTML = imgs.map(function (cv) { return '<img alt="" src="' + cv.toDataURL('image/png') + '">'; }).join('');
+    setTimeout(function () { window.print(); }, 100);
+  });
+  if (!navigator.canShare) $('shareHint').textContent = 'Картинка скачается, а WhatsApp откроется с текстом задания: прикрепите скачанную картинку к сообщению.';
+
+  var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { view = null; drawEditor(); renderInfo(); }, 80); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawEditor(); });
+  setMode('move');
+  renderAll();
+})();
 </script>
 </body>
 </html>
