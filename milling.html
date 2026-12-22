@@ -396,7 +396,7 @@
   };
   var CATS = [
     { id: 'flute', name: 'Рифлёные', hint: 'Канавки по детали. Разрез показан от центра канавки.' },
-    { id: 'classic', name: 'Классика', hint: 'Рамка и опущенная филёнка. Разрез от края фасада к центру, размеры от края.' },
+    { id: 'classic', name: 'Классика', hint: 'Рамка и филёнка, опущенная или приподнятая. Разрез от края фасада к центру, размеры от края.' },
     { id: 'neo', name: 'Неоклассика', hint: 'Тонкие пазы-рамки на ровном фасаде. Размеры от края фасада.' },
     { id: 'hitech', name: 'Хайтек', hint: 'Полосы, косая решётка, ручка-паз, фаска, гладкий.' },
     { id: 'mold', name: 'С обкладом', hint: 'На фасад клеятся фрезерованные рейки, они выступают над лицом. Разрез от края, размеры от края.' },
@@ -422,6 +422,10 @@
     { id: 'fl_slate', cat: 'flute', name: 'Шифер (сплошная волна)', shape: 'wave', cont: true, place: 'groove', prm: { w: 30, h: 5, n: 1 }, tool: { type: 'ball', d: 12, angle: 90 }, lay: 'v', layo: { edge: 20 } },
     // Классика: рамка + опущенная филёнка
     { id: 'cl_panel', cat: 'classic', name: 'Филёнка с рамкой', shape: 'fr_ogee', place: 'frame', prm: { f: 60, w: 20, h: 6, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, panel: { top: 'rect' } },
+    { id: 'cl_raise', cat: 'classic', name: 'Приподнятая филёнка', shape: 'fr_raise', place: 'frame', prm: { f: 45, w: 12, h: 6, g: 10, d: 20, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, tool2: { type: 'flat', d: 10, angle: 90 }, panel: { cr: 5 } },
+    { id: 'cl_raise_arch', cat: 'classic', name: 'Приподнятая с аркой', shape: 'fr_raise', place: 'frame', prm: { f: 45, w: 12, h: 6, g: 10, d: 20, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, tool2: { type: 'flat', d: 10, angle: 90 }, panel: { cr: 5, top: 'arch', a: 60 } },
+    { id: 'cl_optima', cat: 'classic', name: 'Оптима', shape: 'fr_raise', place: 'frame', prm: { f: 45, w: 12, h: 6, g: 10, d: 20, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, tool2: { type: 'flat', d: 10, angle: 90 }, panel: { corner: 'notch', cr: 40 } },
+    { id: 'cl_rhomb', cat: 'classic', name: 'Ромб', shape: 'fr_raise', place: 'frame', prm: { f: 45, w: 12, h: 6, g: 10, d: 20, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, tool2: { type: 'flat', d: 10, angle: 90 }, panel: { corner: 'cut', cr: 45 } },
     { id: 'cl_slope', cat: 'classic', name: 'Филёнка со скосом', shape: 'fr_slope', place: 'frame', prm: { f: 50, w: 30, h: 6, e: 2 }, tool: { type: 'shape', d: 32, angle: 90 }, panel: { top: 'rect' } },
     { id: 'cl_double', cat: 'classic', name: 'Двойная рамка', shape: 'fr_double', place: 'frame', prm: { f: 70, w: 20, h: 6, e: 2, g: 25, d: 6 }, tool: { type: 'shape', d: 25, angle: 90 }, panel: { top: 'rect' } },
     { id: 'cl_arch', cat: 'classic', name: 'Арка', shape: 'fr_ogee', place: 'frame', prm: { f: 60, w: 20, h: 6, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, panel: { top: 'arch', a: 80 } },
@@ -532,6 +536,8 @@
       case 'round': return [[-p.r, 0, -p.r * Q], [0, p.r, 0]];
       case 'handle': return [[-p.b, 0, r2(Math.hypot(0.7 * p.b, p.a) * 0.2)], [-0.3 * p.b, p.a, 0], [0, p.a, 0]];
       case 'fr_ogee': return eStart(p.e || 0).concat(ogee(p.f, p.w, p.h));
+      // приподнятая филёнка: профиль вниз, ровное дно, подъём обратно до лица
+      case 'fr_raise': return eStart(p.e || 0).concat(ogee(p.f, p.w, p.h), [[p.f + p.w + p.g, p.h, 0], [p.f + p.w + p.g + p.d, 0, 0]]);
       case 'fr_slope': return eStart(p.e || 0).concat([[p.f, 0, 0], [p.f + p.w, p.h, 0]]);
       case 'fr_vslope': return eStart(p.e || 0).concat([[p.f, 0, 0], [p.f + p.h * Math.tan(rad(p.angle / 2)), p.h, 0]]);
       case 'fr_double': return eStart(p.e || 0).concat(grooveAt(p.g, p.d, p.d / 2), ogee(p.f, p.w, p.h));
@@ -659,18 +665,52 @@
     var n = Math.max(8, Math.ceil(Math.abs(t2 - t1) * Math.max(r, 1) / 4));
     for (var i = 0; i <= n; i++) { var t = t1 + (t2 - t1) * i / n; out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
   }
+  function isShaped(P) { return P.corner === 'notch' || P.corner === 'cut'; }
+  // Угол «Оптима» (дуга внутрь) или «Ромб» (срез 45°). s: отступ от наружного края фрезеровки, c: размер угла на нём,
+  // ro: радиус от фрезы в изломах. Точки от левой стороны к нижней, начало в углу контура.
+  function legAt(kind, c, s) { return kind === 'cut' ? c - s * (2 - Math.SQRT2) : Math.sqrt(c * c + 2 * c * s) - s; }
+  function shapedCorner(kind, c, s, ro) {
+    var o = [], half, leg = legAt(kind, c, s);
+    if (leg < 0.5) { if (ro > 0) arcTo(o, ro, ro, ro, Math.PI, 1.5 * Math.PI); else o.push([0, 0]); return o; }
+    if (kind === 'cut') {
+      ro = Math.min(ro, leg * Math.SQRT1_2 / Math.tan(Math.PI / 8) * 0.98);
+      var t = ro * Math.tan(Math.PI / 8);
+      if (ro > 0.01) arcTo(o, ro, leg + t, ro, Math.PI, 1.25 * Math.PI); else o.push([0, leg]);
+      half = o; return half.concat(half.map(function (q) { return [q[1], q[0]]; }).reverse());
+    }
+    var R = c + s; ro = Math.min(ro, R * 1.5);
+    var cy = -s + Math.sqrt((R + ro) * (R + ro) - (ro + s) * (ro + s)), th = Math.atan2(cy + s, ro + s);
+    if (ro > 0.01) arcTo(o, ro, cy, ro, Math.PI, Math.PI + th); else o.push([0, leg]);
+    half = o.slice(); arcTo(o, -s, -s, R, th, Math.PI / 2 - th);
+    return o.concat(half.map(function (q) { return [q[1], q[0]]; }).reverse());
+  }
+  // размер угла, который помещается и на наружном крае, и на филёнке
+  function shapedSize(W, H, P, base, wf) {
+    var c = Math.max(0, +P.cr || 0), s = Math.max(0, wf - base), lim = Math.min(W, H);
+    while (c > 1 && (c > (lim / 2 - base) * 0.8 || legAt(P.corner, c, s) > (lim / 2 - wf) * 0.8)) c *= 0.96;
+    return c;
+  }
   // rx: готовый радиус угла на этом отступе (его считает bandR по ходу фрезы)
-  function panelContour(W, H, x, P, wf, rx) {
+  function panelContour(W, H, x, P, wf, rx, base) {
     P = P || PANEL_DEF; if (wf == null) wf = x;
     var d = Math.max(0, wf - x), x0 = x, x1 = W - x, y0 = x, y1 = H - x, out = [];
     var fw = W - 2 * wf, fh = H - 2 * wf;
     if (x1 - x0 < 1 || y1 - y0 < 1 || fw < 1 || fh < 1) return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-    var crF = P.corner === 'round' ? Math.max(0, +P.cr || 0) : 0;
+    var crF = P.corner !== 'sharp' ? Math.max(0, +P.cr || 0) : 0;
     crF = Math.min(crF, fw / 2, fh / 2);
-    var cr = Math.min(rx == null ? (crF ? crF + d : 0) : rx, (x1 - x0) / 2, (y1 - y0) / 2);
+    var cr = Math.min(rx == null ? (crF && !isShaped(P) ? crF + d : 0) : rx, (x1 - x0) / 2, (y1 - y0) / 2);
     var top = P.top || 'rect', a = effA(P, fw, fh, crF), mid = W / 2, hw = fw / 2, fy1 = H - wf;
     if (a < 0.5) top = 'rect';
-    if (cr) { arcTo(out, x0 + cr, y0 + cr, cr, Math.PI, 1.5 * Math.PI); arcTo(out, x1 - cr, y0 + cr, cr, 1.5 * Math.PI, 2 * Math.PI); }
+    var K = null;
+    if (isShaped(P) && base !== null) {
+      if (base == null) base = wf;
+      K = shapedCorner(P.corner, shapedSize(W, H, P, base, wf), Math.max(0, x - base), Math.min(rx || 0, (x1 - x0) / 4, (y1 - y0) / 4));
+      var KR = K.slice().reverse();
+      K.forEach(function (q) { out.push([x0 + q[0], y0 + q[1]]); }); KR.forEach(function (q) { out.push([x1 - q[0], y0 + q[1]]); });
+      if (top === 'rect') { K.forEach(function (q) { out.push([x1 - q[0], y1 - q[1]]); }); KR.forEach(function (q) { out.push([x0 + q[0], y1 - q[1]]); }); return out; }
+    }
+    if (K) { /* нижние углы уже есть */ }
+    else if (cr) { arcTo(out, x0 + cr, y0 + cr, cr, Math.PI, 1.5 * Math.PI); arcTo(out, x1 - cr, y0 + cr, cr, 1.5 * Math.PI, 2 * Math.PI); }
     else out.push([x0, y0], [x1, y0]);
     if (top === 'rect') {
       if (cr) { arcTo(out, x1 - cr, y1 - cr, cr, 0, Math.PI / 2); arcTo(out, x0 + cr, y1 - cr, cr, Math.PI / 2, Math.PI); }
@@ -699,7 +739,7 @@
   function medalContour(W, H, wf, P) {
     if (!P.medal || P.medal === 'none') return null;
     var mg = Math.max(0, +P.mg || 0), x0 = wf + mg, x1 = W - wf - mg, y0 = wf + mg, y1 = H - wf - mg, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2, cx = W / 2, cy = (y0 + y1) / 2;
-    var fh = H - 2 * wf, a = effA(P, W - 2 * wf, fh, P.corner === 'round' ? +P.cr || 0 : 0);
+    var fh = H - 2 * wf, a = effA(P, W - 2 * wf, fh, P.corner !== 'sharp' ? +P.cr || 0 : 0);
     if (a > 0) { y1 -= a; ry = (y1 - y0) / 2; cy = (y0 + y1) / 2; }
     if (rx < 10 || ry < 10) return null;
     if (P.medal === 'rhomb') return [[cx, y0], [x1, cy], [cx, y1], [x0, cy]];
@@ -726,25 +766,37 @@
   //  path:  прямой угол обычной фрезой: снаружи остаётся радиус фрезы, внутри угол острый;
   //  round: поворот по радиусу ri (внутренний край), наружный край параллелен.
   function frameBands(prof) {
-    var m = metrics(prof), P = panelOf(prof), mold = isMold(prof), v = prof.tool.type === 'v', round = P.corner === 'round', cr = Math.max(0, +P.cr || 0), t2 = (prof.tool2 || TOOL2_DEF).d / 2;
+    var m = metrics(prof), P = panelOf(prof), mold = isMold(prof), v = prof.tool.type === 'v', round = P.corner === 'round', cr = Math.max(0, +P.cr || 0), t2 = (prof.tool2 || TOOL2_DEF).d / 2, raise = shapeOf(prof.kind) === 'fr_raise', shaped = isShaped(P), base = null;
     return m.runs.map(function (r, i) {
       var b = Math.min(r.b, m.width), last = i === m.runs.length - 1, B;
       if (last && (r.field || m.width - b < 0.4)) b = m.width;
       B = { a: Math.min(r.a, b), b: b, depth: r.depth, field: !!r.field, ri: 0 };
       if (r.up > 0.01) B.mode = round ? 'round' : 'miter';
+      else if (raise) { B.mode = v && !round ? 'miter' : 'round'; B.field = true; }
       else if (r.field) B.mode = round || !v || mold ? 'round' : 'miter';
       else B.mode = round && !(m.field > 0.01) ? 'round' : v ? 'miter' : 'path';
       if (B.mode === 'round') B.ri = round ? cr : t2;
+      // x0: край, где стоит радиус ri; снаружи от него радиус растёт, к середине сходит на нет
+      B.x0 = B.mode === 'path' ? (B.a + B.b) / 2 : raise ? prof.prm.f + prof.prm.w : B.b;
+      B.xs = raise ? [B.a, B.x0, B.x0 + prof.prm.g, B.b] : [B.a, B.b];
+      // вырезанный угол идёт по самой фрезеровке; отдельный паз на рамке классики остаётся прямым
+      if (shaped && (last || !(m.field > 0.01 || raise))) { if (base == null) base = B.a; B.base = base; } else B.base = null;
       return B;
     });
   }
-  function bandR(B, x) { return B.mode === 'miter' ? 0 : B.mode === 'path' ? Math.max(0, (B.a + B.b) / 2 - x) : B.ri + Math.max(0, B.b - x); }
-  function bandContour(W, H, x, P, wf, B) { return panelContour(W, H, x, P, wf, bandR(B, x)); }
+  function bandR(B, x) { return B.mode === 'miter' ? 0 : Math.max(0, B.ri + B.x0 - x); }
+  function bandContour(W, H, x, P, wf, B) { return panelContour(W, H, x, P, wf, bandR(B, x), B.base); }
   // внутренний край: граница филёнки
   function innerContour(W, H, P, wf, bands) { var B = bands[bands.length - 1]; return B && B.b === wf ? bandContour(W, H, wf, P, wf, B) : panelContour(W, H, wf, P, wf); }
-  function cornerText(prof, bands, fw, fh) {
+  function cornerText(prof, bands, fw, fh, W, H) {
     var P = panelOf(prof), B = bands[bands.length - 1], g = bands.filter(function (b) { return b.mode === 'path'; })[0], R = B ? Math.min(B.ri, fw / 2, fh / 2) : 0, up = isMold(prof), rg = g ? nf((g.b - g.a) / 2) : '', out = [];
-    if (P.corner === 'round') out.push('Углы скруглены: R ' + nf(R) + ' мм по филёнке' + (g ? '; паз на рамке с прямыми углами, снаружи R ' + rg + ' мм от фрезы' : bands.length > 1 ? ', у каждого паза R ' + nf(R) + ' мм по внутреннему краю' : ''));
+    if (isShaped(P)) {
+      var wf = (W - fw) / 2, bs = B && B.base != null ? B.base : wf, c = nf(Math.round(shapedSize(W, H, P, bs, wf) * 10) / 10), nt = P.corner === 'notch';
+      out.push('Углы: ' + (nt ? 'вырез дугой внутрь, R ' + c + ' мм, центр дуги в углу' : 'срез под 45°, ' + c + ' мм по каждой стороне') + ' (по наружному краю, ' + nf(bs) + ' мм от края фасада)');
+      if (B && B.ri > 0.01) out.push('В изломах углов останется R ' + nf(B.ri) + ' мм от фрезы');
+      return { facts: out, label: nt ? 'вырез R' + c : 'срез ' + c, cell: nt ? 'вырез R' + c : 'срез ' + c, r: B ? B.ri : 0 };
+    }
+    if (P.corner === 'round') out.push('Углы скруглены: R ' + nf(R) + ' мм по ' + (shapeOf(prof.kind) === 'fr_raise' ? 'дну паза' : 'филёнке') + (g ? '; паз на рамке с прямыми углами, снаружи R ' + rg + ' мм от фрезы' : bands.length > 1 ? ', у каждого паза R ' + nf(R) + ' мм по внутреннему краю' : ''));
     else {
       if (up) out.push('Углы рейки острые, запил на ус 45°');
       if (B && B.mode === 'round') out.push('Углы филёнки: останется R ' + nf(R) + ' мм от фрезы; острые можно сделать только V-фрезой с подъёмом');
@@ -757,15 +809,15 @@
     var W = pos.w, H = pos.h, P = panelOf(pos.prof), wf = m.width, lines = [], facts = [], dims = [], ok = true, lowered = m.field > 0.01;
     var res = { lines: lines, facts: facts, dims: dims, ok: ok, band: wf, frame: true, runs: m.runs, wf: wf, field: m.field, panel: P, edge: m.edge };
     if (!(wf > 0) || 2 * wf >= Math.min(W, H) - 4) { res.ok = false; return res; }
-    var fw = W - 2 * wf, fh = H - 2 * wf, crF = P.corner === 'round' ? Math.min(+P.cr || 0, fw / 2, fh / 2) : 0, a = effA(P, fw, fh, crF);
-    var bands = frameBands(pos.prof), last = -1, ct = cornerText(pos.prof, bands, fw, fh);
-    bands.forEach(function (b) { [b.a, b.b].forEach(function (x) {
+    var fw = W - 2 * wf, fh = H - 2 * wf, crF = P.corner !== 'sharp' ? Math.min(+P.cr || 0, fw / 2, fh / 2) : 0, a = effA(P, fw, fh, crF);
+    var bands = frameBands(pos.prof), last = -1, ct = cornerText(pos.prof, bands, fw, fh, W, H);
+    bands.forEach(function (b) { b.xs.forEach(function (x) {
       if (x > 0.01 && x - last > 0.4) { lines.push({ pts: bandContour(W, H, x, P, wf, b), closed: true, x: x }); last = x; }
     }); });
     if (wf - last > 0.4) lines.push({ pts: panelContour(W, H, wf, P, wf), closed: true, x: wf });
     var md = medalContour(W, H, wf, P);
     if (md) lines.push({ pts: md, closed: true, medal: true });
-    var bars = Math.max(0, Math.min(5, Math.round(+P.bars || 0))), g0 = m.runs.filter(function (r) { return !r.field; })[0], bc = g0 ? (g0.a + g0.b) / 2 : wf, bw = g0 ? g0.b - g0.a : 6;
+    var bars = Math.max(0, Math.min(5, shapeOf(pos.prof.kind) === 'fr_raise' ? 0 : Math.round(+P.bars || 0))), g0 = m.runs.filter(function (r) { return !r.field; })[0], bc = g0 ? (g0.a + g0.b) / 2 : wf, bw = g0 ? g0.b - g0.a : 6;
     var barTop = H - wf - a - crF;
     for (var i = 1; i <= bars; i++) { var y = wf + (barTop - wf) * i / (bars + 1); lines.push({ pts: [[bc, y], [W - bc, y]], bar: true, bw: bw }); }
     var sk = shapeOf(pos.prof.kind), ups = m.runs.filter(function (r) { return r.up > 0.01; });
@@ -773,7 +825,8 @@
     else if (sk === 'fr_pocket') facts.push('Выборка поля: ' + nf(fw) + ' × ' + nf(fh) + ' мм, на глубину ' + nf(m.field) + ' мм, ' + nf(wf) + ' мм от края');
     else {
       if (lowered) facts.push('Рамка: ' + nf(m.frameW) + ' мм от края фасада до профиля');
-      else if (m.runs.length) facts.push('От края фасада до ' + (ups.length ? 'рейки' : 'паза') + ': ' + nf(m.runs[0].a) + ' мм');
+      else if (m.runs.length) facts.push('От края фасада до ' + (ups.length ? 'рейки' : sk === 'fr_raise' ? 'профиля' : 'паза') + ': ' + nf(m.runs[0].a) + ' мм');
+      if (sk === 'fr_raise') facts.push('Филёнка: ' + nf(fw) + ' × ' + nf(fh) + ' мм, приподнята вровень с рамкой (' + nf(wf) + ' мм от края)');
       if (lowered) facts.push('Филёнка: ' + nf(fw) + ' × ' + nf(fh) + ' мм, опущена на ' + nf(m.field) + ' мм (' + nf(wf) + ' мм от края)');
     }
     ups.forEach(function (r, i) {
@@ -891,7 +944,7 @@
     var m = metrics(pos.prof), P = panelOf(pos.prof), w = [], wf = m.width, W = pos.w, H = pos.h;
     if (!(wf > 0)) return w;
     if (2 * wf >= Math.min(W, H) - 4) { w.push('Рамка с профилем ' + nf(wf) + ' мм шире половины детали: филёнки не останется. Уменьшите рамку.'); return w; }
-    var fw = W - 2 * wf, fh = H - 2 * wf, hw = fw / 2, cr = P.corner === 'round' ? +P.cr || 0 : 0, a = +P.a || 0;
+    var fw = W - 2 * wf, fh = H - 2 * wf, hw = fw / 2, cr = P.corner !== 'sharp' ? +P.cr || 0 : 0, a = +P.a || 0, rs = shapeOf(pos.prof.kind) === 'fr_raise', B0 = frameBands(pos.prof).slice(-1)[0];
     if (fw < 40 || fh < 40) w.push('Филёнка получается совсем узкая: ' + nf(fw) + ' × ' + nf(fh) + ' мм. Уменьшите рамку.');
     if (P.top === 'half' && hw > fh - cr - 1) w.push('Полукруг не помещается: филёнка ' + nf(fw) + ' мм шириной, а высотой всего ' + nf(fh) + ' мм.');
     else if (P.top !== 'rect' && P.top !== 'half' && a > fh - cr - 1) w.push('Арка выше филёнки: высота арки ' + nf(a) + ' мм, а филёнка ' + nf(fh) + ' мм.');
@@ -899,9 +952,12 @@
     else if (P.top === 'arch2' && a > hw / 2 + 0.01) w.push('Двойная арка слишком высокая: при ширине филёнки ' + nf(fw) + ' мм высота не больше ' + nf(hw / 2) + ' мм.');
     else if (P.top === 'tomb' && a > hw - 1) w.push('Надгробие: высота выреза больше половины ширины филёнки.');
     if (P.corner === 'round' && cr > Math.min(fw, fh) / 2) w.push('Радиус угла ' + nf(cr) + ' мм больше половины филёнки.');
+    if (isShaped(P) && B0 && shapedSize(W, H, P, B0.base != null ? B0.base : wf, wf) < cr - 0.01) w.push('Угол ' + nf(cr) + ' мм не помещается, на чертеже он уменьшен. Поставьте размер угла меньше.');
+    if (isMold(pos.prof) && isShaped(P)) w.push('Вырезанные углы рейкой не сделать: поставьте острые, запил на ус.');
     if (isMold(pos.prof) && P.corner === 'round') w.push('Обклад со скруглёнными углами рейкой не сделать: углы на ус (острые) или гнутые вставки.');
     var t2 = pos.prof.tool2 || TOOL2_DEF;
-    if (P.corner === 'round' && m.field > 0.01 && cr < t2.d / 2 - 0.01) w.push('Радиус угла ' + nf(cr) + ' мм меньше радиуса фрезы для поля (' + nf(t2.d / 2) + ' мм): так фреза не сделает. Поставьте не меньше ' + nf(t2.d / 2) + ' мм или острые углы.');
+    if (rs && t2.d > pos.prof.prm.g + 0.01) w.push('Фреза ' + nf(t2.d) + ' мм шире дна паза (' + nf(pos.prof.prm.g) + ' мм). Возьмите фрезу меньше или сделайте дно шире.');
+    if (P.corner === 'round' && (rs || m.field > 0.01) && cr < t2.d / 2 - 0.01) w.push('Радиус угла ' + nf(cr) + ' мм меньше радиуса фрезы для поля (' + nf(t2.d / 2) + ' мм): так фреза не сделает. Поставьте не меньше ' + nf(t2.d / 2) + ' мм или острые углы.');
     if (P.medal && P.medal !== 'none' && !medalContour(W, H, wf, P)) w.push('Медальон не помещается в филёнку: уменьшите отступ медальона.');
     return w;
   }
@@ -945,13 +1001,14 @@
   function frameDims(prof) {
     var m = metrics(prof), k = shapeOf(prof.kind), chain = [], prev = 0, lowered = m.field > 0.01, depths = [];
     m.runs.forEach(function (r, i) {
-      if (r.a - prev > 0.5) chain.push({ a: prev, b: r.a, label: (i === 0 ? (r.field ? 'рамка ' : 'от края ') : 'между ') + nf(r.a - prev) });
+      if (r.a - prev > 0.5) chain.push({ a: prev, b: r.a, label: (i === 0 ? (r.field || k === 'fr_raise' ? 'рамка ' : 'от края ') : 'между ') + nf(r.a - prev) });
+      if (k === 'fr_raise') { var rp = prof.prm, r1 = rp.f + rp.w, r2x = r1 + rp.g; chain.push({ a: rp.f, b: r1, label: 'профиль ' + nf(rp.w) }, { a: r1, b: r2x, label: 'дно ' + nf(rp.g) }, { a: r2x, b: r.b, label: 'подъём ' + nf(rp.d) }); depths.push({ x: (r1 + r2x) / 2, y: r.depth, label: nf(r.depth) }); prev = r.b; return; }
       if (r.b - r.a > 0.5) chain.push({ a: r.a, b: r.b, label: (r.up > 0.01 ? 'рейка ' + nf(r.b - r.a) + '×' + nf(r.up) : r.field ? (k === 'fr_slope' || k === 'fr_vslope' ? 'скос ' : 'профиль ') : 'паз ') + (r.up > 0.01 ? '' : nf(r.b - r.a)) });
       if (!r.field && !(r.up > 0.01)) depths.push({ x: (r.a + r.b) / 2, y: r.depth, label: nf(r.depth) });
       prev = r.b;
     });
     if (lowered) depths.push({ x: m.width, y: m.field, label: k === 'fr_glass' ? 'насквозь' : nf(m.field), field: true });
-    var total = chain.length > 1 ? { a: 0, b: m.width, label: (lowered ? 'до филёнки ' : 'от края ') + nf(m.width) } : null;
+    var total = chain.length > 1 ? { a: 0, b: m.width, label: (lowered || k === 'fr_raise' ? 'до филёнки ' : 'от края ') + nf(m.width) } : null;
     return { chain: chain, total: total, depths: depths };
   }
 
@@ -968,12 +1025,13 @@
       m.runs.forEach(function (r) {
         if (r.up > 0.01) out.push('Рейка обклада: от ' + nf(r.a) + ' до ' + nf(r.b) + ' мм от края, ширина ' + nf(r.b - r.a) + ' мм, выступает на ' + nf(r.up) + ' мм над лицом');
         else if (k === 'fr_glass' || k === 'fr_pocket') out.push((k === 'fr_glass' ? 'Вырез насквозь' : 'Выборка') + ' начинается в ' + nf(r.a) + ' мм от края');
+        else if (k === 'fr_raise') { out.push('Профиль вниз: от ' + nf(p.f) + ' до ' + nf(p.f + p.w) + ' мм от края, глубина ' + nf(p.h) + ' мм'); out.push('Дно паза: ширина ' + nf(p.g) + ' мм, до ' + nf(p.f + p.w + p.g) + ' мм от края'); out.push('Подъём к филёнке: скос ' + nf(p.d) + ' мм, выходит на лицо в ' + nf(m.width) + ' мм от края'); }
         else if (r.field) out.push('Профиль к филёнке: от ' + nf(r.a) + ' до ' + nf(r.b) + ' мм от края' + (k === 'fr_slope' || k === 'fr_vslope' ? ', скос ' + nf(r.b - r.a) + ' мм' : ''));
         else out.push('Паз: от ' + nf(r.a) + ' до ' + nf(r.b) + ' мм от края, ширина ' + nf(r.b - r.a) + ' мм, глубина ' + nf(r.depth) + ' мм');
       });
       if (k === 'fr_glass') out.push('Четверть под стекло со спины: ширина ' + nf(p.b) + ' мм, глубина ' + nf(p.q) + ' мм');
       else if (k === 'fr_pocket') out.push('Глубина выборки: ' + nf(m.field) + ' мм, дно ровное');
-      else out.push(m.field > 0.01 ? 'Глубина филёнки: ' + nf(m.field) + ' мм, ширина рамки ' + nf(m.frameW) + ' мм' : 'Поле на уровне рамки (не опущено)');
+      else out.push(m.field > 0.01 ? 'Глубина филёнки: ' + nf(m.field) + ' мм, ширина рамки ' + nf(m.frameW) + ' мм' : k === 'fr_raise' ? 'Середина филёнки вровень с рамкой' : 'Поле на уровне рамки (не опущено)');
       if (k === 'fr_vslope') out.push('Фаска под V-фрезу ' + nf(p.angle) + '°');
     } else if (prof.place === 'edge') out.push('По кромке: ' + nf(m.width) + ' мм по лицу, ' + nf(m.edgeH) + ' мм по торцу');
     else out.push('Ширина канавки: ' + nf(m.width) + ' мм, глубина ' + nf(m.depth) + ' мм');
@@ -994,7 +1052,7 @@
     }
     out.push((prof.place === 'frame' ? 'Фреза по профилю: ' : 'Фреза: ') + toolText(prof.tool));
     if (prof.place === 'frame' && /^ml_/.test(k)) out.push('Рейки обклада фрезеруются отдельно и клеятся на лицо фасада');
-    if (prof.place === 'frame' && m.field > 0.01) out.push((k === 'fr_glass' ? 'Фреза для выреза: ' : k === 'fr_pocket' ? 'Фреза для выборки: ' : 'Фреза для поля филёнки: ') + toolText(prof.tool2 || TOOL2_DEF));
+    if (prof.place === 'frame' && (m.field > 0.01 || k === 'fr_raise')) out.push((k === 'fr_raise' ? 'Фреза для дна паза: ' : k === 'fr_glass' ? 'Фреза для выреза: ' : k === 'fr_pocket' ? 'Фреза для выборки: ' : 'Фреза для поля филёнки: ') + toolText(prof.tool2 || TOOL2_DEF));
     if (m.n > 1) out.push('Канавок рядом: ' + m.n + ', шаг ' + nf(m.step) + ' мм, общая ширина ' + nf(m.group) + ' мм');
     return out;
   }
@@ -1019,7 +1077,7 @@
       var P = panelOf(pr), f = front(pos);
       last = (f.corner ? f.corner.cell : P.corner === 'round' ? 'R' + nf(P.cr) : 'острые') + (P.top !== 'rect' ? ', ' + TOP_NAMES[P.top] : '');
       return [String(idx + 1), nf(pos.w) + '×' + nf(pos.h), nf(pos.t), String(pos.qty), fullName(pr),
-        toolShort(pr.tool) + (m.field > 0.01 ? ', поле ' + toolShort(pr.tool2 || TOOL2_DEF) : ''), 'до филёнки ' + nf(m.width) + ' / ' + nf(m.depth), last];
+        toolShort(pr.tool) + (shapeOf(pr.kind) === 'fr_raise' ? ', дно ' + toolShort(pr.tool2 || TOOL2_DEF) : m.field > 0.01 ? ', поле ' + toolShort(pr.tool2 || TOOL2_DEF) : ''), 'до филёнки ' + nf(m.width) + ' / ' + nf(m.depth), last];
     }
     last = m.n > 1 ? nf(m.step) : (pr.place === 'edge' ? 'кромка' : (pos.lay.type === 'v' || pos.lay.type === 'h' || pos.lay.type === 'diag') && front(pos).lines.length > 1 ? nf(pos.lay.count > 0 && pos.lay.type !== 'diag' ? 0 : pos.lay.step) : '');
     return [String(idx + 1), nf(pos.w) + '×' + nf(pos.h), nf(pos.t), String(pos.qty), fullName(pr), toolShort(pr.tool), nf(m.width) + ' / ' + nf(m.depth), last];
@@ -1187,7 +1245,7 @@
         }
         return s < edgeW ? tab(s) : 0;
       };
-      var gr = f.runs.filter(function (r) { return !r.field; })[0], gc = gr ? (gr.a + gr.b) / 2 : 0, ghw = gr ? (gr.b - gr.a) / 2 : 3;
+      var gr = shapeOf(prof.kind) === 'fr_raise' ? null : f.runs.filter(function (r) { return !r.field; })[0], gc = gr ? (gr.a + gr.b) / 2 : 0, ghw = gr ? (gr.b - gr.a) / 2 : 3;
       var extra = f.lines.filter(function (l) { return l.medal || l.bar; });
       for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
         x = i * sx; y = j * sy;
@@ -1308,7 +1366,7 @@
     var padL = dimsOn ? 56 : 4, padR = dimsOn ? 64 : 4, padT = dimsOn ? (m.n > 1 ? 64 : 42) : 4, padB = dimsOn ? 18 : 4;
     if (pos.prof.place === 'frame') {
       x0 = -Math.max(2, pos.t * 0.25); x1 = Math.max(m.width, 4) + Math.max(m.width * 0.3, 14, pos.t * 0.8);
-      if (dimsOn) { padT = C.frameDims(pos.prof).total ? 120 : 88; padR = 112; padB = 30; }
+      if (dimsOn) { padT = C.frameDims(pos.prof).total ? 134 : 88; padR = 112; padB = 30; }
     }
     var sc = Math.min((w - padL - padR) / (x1 - x0), (h - padT - padB) / (y1 - y0));
     return { sc: sc, cx: (x0 + x1) / 2 - (padL - padR) / 2 / sc, cy: (y0 + y1) / 2 - (padT - padB) / 2 / sc };
@@ -1431,15 +1489,15 @@
     var fs = opt.fs || 12, top = Y(minY), D = C.frameDims(prof), tx = box.x + 8 + fs * 1.4;
     dim(ctx, tx, Y(0), tx, Y(pos.t), 'толщина ' + C.nf(pos.t), th, 'v', tx + 10, fs);
     // Узкие размеры с длинной подписью разводим в два ряда, чтобы подписи не наезжали.
-    var tight = D.chain.some(function (c) { return X(c.b) - X(c.a) < c.label.length * fs * 0.6; }), lift = tight ? 18 : 0;
-    D.chain.forEach(function (c, i) { var yy = top - 22 - (tight ? (i % 3) * lift : 0); dim(ctx, X(c.a), yy, X(c.b), yy, c.label, th, 'h', top - 3, fs); });
-    if (D.total) dim(ctx, X(D.total.a), top - 48 - 2 * lift, X(D.total.b), top - 48 - 2 * lift, D.total.label, th, 'h', top - 26, fs);
+    var tight = D.chain.some(function (c) { return X(c.b) - X(c.a) < c.label.length * fs * 0.6; }), lift = tight ? 18 : 0, nr = Math.max(3, Math.min(4, D.chain.length));
+    D.chain.forEach(function (c, i) { var yy = top - 22 - (tight ? (i % nr) * lift : 0); dim(ctx, X(c.a), yy, X(c.b), yy, c.label, th, 'h', top - 3, fs); });
+    if (D.total) dim(ctx, X(D.total.a), top - 48 - (nr - 1) * lift, X(D.total.b), top - 48 - (nr - 1) * lift, D.total.label, th, 'h', top - 26, fs);
     var joined = {};
     D.depths.forEach(function (d) {
       var xx = d.field ? X(d.x) + 30 : X(d.x);
       if (d.up) label(ctx, xx, top - 36 + fs, 'выступ ' + d.label, th, fs - 1);
       else if (d.field) { dim(ctx, xx, Y(0), xx, Y(d.y), d.label, th, 'v', X(d.x) + 4, fs); label(ctx, xx + 12, Y(d.y) - fs * 0.9, (box.w < 420 ? 'глубина ' : C.shapeOf(prof.kind) === 'fr_glass' ? 'вырез ' : C.shapeOf(prof.kind) === 'fr_pocket' ? 'глубина выборки ' : 'глубина филёнки ') + d.label, th, fs - 1, 'left'); }
-      else { var ar = null; for (var q = 0; q < b0.length - 1; q++) if (b0[q][2]) { var AA = C.arc(b0[q], b0[q + 1], b0[q][2]); if (AA && Math.abs(AA.bx - d.x) < 0.6) { ar = AA; joined[q] = 1; } } label(ctx, xx, Y(d.y) + fs + 4, 'глубина ' + d.label + (ar ? ', R' + C.nf(ar.r) : ''), th, fs - 1); }
+      else { var ar = null; for (var q = 0; q < b0.length - 1; q++) if (b0[q][2]) { var AA = C.arc(b0[q], b0[q + 1], b0[q][2]); if (AA && (Math.abs(AA.bx - d.x) < 0.6 || (b0[q][2] > 0 && C.shapeOf(prof.kind) === 'fr_raise'))) { ar = AA; joined[q] = 1; } } label(ctx, xx, Y(d.y) + fs + 4, 'глубина ' + d.label + (ar ? ', R' + C.nf(ar.r) : ''), th, fs - 1); }
     });
     for (var i = 0; i < b0.length - 1; i++) if (b0[i][2] && !joined[i]) { var A2 = C.arc(b0[i], b0[i + 1], b0[i][2]); if (A2 && A2.r < 40) label(ctx, X(A2.bx) + (b0[i][2] > 0 ? 10 : -10), Y(A2.by) + (b0[i][2] > 0 ? 14 : -12), 'R' + C.nf(A2.r), th, fs - 2); }
     if (prof.kind === 'custom' && opt.numbers) b0.forEach(function (p, i) { label(ctx, X(p[0]) + 10, Y(p[1]) - 12, String(i + 1), th, fs - 2, 'left'); });
@@ -1492,6 +1550,7 @@
     f.bands.forEach(function (r) {
       ctx.beginPath(); contourPath(ctx, C.bandContour(W, H, r.a, f.panel, f.wf, r), X, Y); contourPath(ctx, C.bandContour(W, H, r.b, f.panel, f.wf, r), X, Y);
       ctx.fillStyle = 'rgba(' + sh + ',' + (0.12 + 0.18 * r.depth / dmax) + ')'; ctx.fill('evenodd');
+      if (r.xs.length > 2) { ctx.beginPath(); contourPath(ctx, C.bandContour(W, H, r.xs[1], f.panel, f.wf, r), X, Y); contourPath(ctx, C.bandContour(W, H, r.xs[2], f.panel, f.wf, r), X, Y); ctx.fillStyle = 'rgba(' + sh + ',0.14)'; ctx.fill('evenodd'); }
     });
     if (f.field > 0.01) { ctx.beginPath(); contourPath(ctx, C.innerContour(W, H, f.panel, f.wf, f.bands), X, Y); ctx.fillStyle = 'rgba(' + sh + ',0.07)'; ctx.fill(); }
     ctx.lineJoin = 'round';
@@ -1697,6 +1756,7 @@
   var PRM_LABELS = { v: { angle: 'Угол V' }, dove: { angle: 'Наклон стенок', w: 'Ширина по верху' }, chamfer: { angle: 'Угол к лицу', a: 'Размер фаски по торцу' }, slope: { w: 'Ширина скоса' }, wave: { w: 'Ширина волны' }, ball: { d: 'Ширина (диаметр фрезы)' }, flute: { d: 'Ширина (диаметр фрезы)' },
     handle: { b: 'Ширина ручки по лицу', a: 'Глубина ручки' },
     fr_ogee: FR, fr_slope: Object.assign({}, FR, { w: 'Ширина скоса' }), fr_vslope: { f: 'Рамка (от края до фаски)', h: 'Глубина филёнки', angle: 'Угол V-фрезы', e: 'Скругление кромки' },
+    fr_raise: Object.assign({}, FR, { h: 'Глубина паза', g: 'Ширина дна', d: 'Ширина подъёма к филёнке' }),
     fr_double: Object.assign({}, FR, { g: 'От края до паза на рамке', d: 'Ширина паза на рамке' }),
     fr_groove: { f: 'От края до паза', d: 'Ширина паза', h: 'Глубина паза', e: 'Скругление кромки' },
     fr_groove2: { f: 'От края до первого паза', d: 'Ширина паза', h: 'Глубина паза', g: 'Между пазами' },
@@ -1737,7 +1797,7 @@
     if ((sk === 'ball' || sk === 'flute') && pr.tool.type === 'ball') { pr.tool.d = pr.prm.d; if (document.activeElement !== $('tD')) $('tD').value = pr.tool.d; }
     if ((sk === 'v' || sk === 'fr_vslope') && pr.tool.type === 'v') { pr.tool.angle = pr.prm.angle; if (document.activeElement !== $('tA')) $('tA').value = pr.tool.angle; }
   }
-  function upd2() { var pr = cur().prof; $('t2Box').hidden = !(pr.place === 'frame' && C.metrics(pr).field > 0.01); }
+  function upd2() { var pr = cur().prof; $('t2Box').hidden = !(pr.place === 'frame' && (C.metrics(pr).field > 0.01 || C.shapeOf(pr.kind) === 'fr_raise')); }
   function tool2() { var pr = cur().prof; if (!pr.tool2) pr.tool2 = C.clone(C.TOOL2_DEF); return pr.tool2; }
   $('t2Type').addEventListener('change', function () { pushHist(); tool2().type = this.value; renderLive(); });
   $('t2D').addEventListener('focus', function () { pushHist(); });
@@ -1771,11 +1831,14 @@
     var P = cur().prof.panel || (cur().prof.panel = C.panelOf(cur().prof)), h = '';
     h += '<label class="f"><span>Верх филёнки</span><select class="inp" data-pn="top">' + opts(TOPS, P.top) + '</select></label>';
     if (P.top !== 'rect' && P.top !== 'half') h += pnField('a', P.a, 'Высота арки', 'От плечика до верха филёнки', 5, 1500);
-    h += '<label class="f"><span>Углы</span><select class="inp" data-pn="corner">' + opts({ round: 'Скруглены по радиусу', sharp: cur().prof.tool.type === 'v' ? 'Острые (подъём V-фрезы)' : 'Прямые (как оставит фреза)' }, P.corner) + '</select></label>';
-    if (P.corner === 'round') h += pnField('cr', P.cr, 'Радиус угла', 'По филёнке, не меньше радиуса фрезы', 0, 500);
+    var CO = { round: 'Скруглены по радиусу', sharp: cur().prof.tool.type === 'v' ? 'Острые (подъём V-фрезы)' : 'Прямые (как оставит фреза)' };
+    if (!C.isMold(cur().prof)) { CO.notch = 'Оптима (вырез дугой)'; CO.cut = 'Ромб (срез 45°)'; }
+    h += '<label class="f"><span>Углы</span><select class="inp" data-pn="corner">' + opts(CO, P.corner) + '</select></label>';
+    if (P.corner === 'notch' || P.corner === 'cut') h += pnField('cr', P.cr, P.corner === 'notch' ? 'Радиус выреза' : 'Размер среза', 'По наружному краю фрезеровки', 5, 500);
+    if (P.corner === 'round') h += pnField('cr', P.cr, 'Радиус угла', C.shapeOf(cur().prof.kind) === 'fr_raise' ? 'По дну паза, не меньше радиуса фрезы' : 'По филёнке, не меньше радиуса фрезы', 0, 500);
     h += '<label class="f"><span>Медальон в филёнке</span><select class="inp" data-pn="medal">' + opts({ none: 'Нет', oval: 'Овал', rhomb: 'Ромб' }, P.medal) + '</select></label>';
     if (P.medal !== 'none') h += pnField('mg', P.mg, 'Отступ медальона', 'От края филёнки', 0, 1000);
-    h += '<label class="f"><span>Поперечины (пазы через филёнку)</span><select class="inp" data-pn="bars">' + opts({ 0: 'Нет', 1: 'Одна посередине', 2: 'Две', 3: 'Три' }, String(P.bars || 0)) + '</select></label>';
+    if (C.shapeOf(cur().prof.kind) !== 'fr_raise') h += '<label class="f"><span>Поперечины (пазы через филёнку)</span><select class="inp" data-pn="bars">' + opts({ 0: 'Нет', 1: 'Одна посередине', 2: 'Две', 3: 'Три' }, String(P.bars || 0)) + '</select></label>';
     return h;
   }
   function renderLay() {
@@ -1824,6 +1887,7 @@
       el.addEventListener('focus', function () { pushHist(); });
       el.addEventListener(isSel ? 'change' : 'input', function () {
         var P = cur().prof.panel;
+        if (k === 'corner') { var big = el.value === 'notch' || el.value === 'cut'; if (big && P.cr < 20) P.cr = 40; if (!big && (P.corner === 'notch' || P.corner === 'cut')) P.cr = 8; }
         if (isSel) { P[k] = k === 'bars' ? parseInt(el.value, 10) : el.value; renderLay(); renderLive(); return; }
         var v = parseFloat(el.value); if (isFinite(v) && v >= +el.min && v <= +el.max) { P[k] = v; renderLive(); }
       });
