@@ -1197,7 +1197,7 @@
       if (dimsOn) { padT = C.frameDims(pos.prof).total ? 120 : 88; padR = 56; }
     }
     var sc = Math.min((w - padL - padR) / (x1 - x0), (h - padT - padB) / (y1 - y0));
-    return { sc: sc, cx: (x0 + x1) / 2 - (padR - padL) / 2 / sc, cy: (y0 + y1) / 2 - (padB - padT) / 2 / sc };
+    return { sc: sc, cx: (x0 + x1) / 2 - (padL - padR) / 2 / sc, cy: (y0 + y1) / 2 - (padT - padB) / 2 / sc };
   }
   function drawSection(ctx, pos, box, opt) {
     opt = opt || {}; C.sync(pos);

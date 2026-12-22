@@ -28,7 +28,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Inter:wght@400;500;600;700&display=swap">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -50,23 +50,8 @@
     }
   }
   </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {"@type": "Question", "name": "Что нужно, чтобы начать?", "acceptedAnswer": {"@type": "Answer", "text": "Файл проекта из Базиса (.b3d) или SketchUp (.skp). Откройте его в приложении, и все детали появятся в 3D."}},
-      {"@type": "Question", "name": "Нужно ли что-то устанавливать?", "acceptedAnswer": {"@type": "Answer", "text": "Не обязательно. Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android."}},
-      {"@type": "Question", "name": "Работает ли сканирование с проектами из SketchUp?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса."}},
-      {"@type": "Question", "name": "Как отправить модель клиенту?", "acceptedAnswer": {"@type": "Answer", "text": "Откройте проект и нажмите «Клиенту» в меню. Получится ссылка. Клиент откроет её без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Открыть ссылку могут двое, работает она 30 минут после первого открытия."}},
-      {"@type": "Question", "name": "Как передать фрезеровку чпушнику?", "acceptedAnswer": {"@type": "Answer", "text": "Откройте «Задание для ЧПУ»: выберите раздел (рифлёные, классика, неоклассика, хайтек или свой разрез), вариант, размеры и количество. Получится картинка с разрезом, видом спереди и размерами, отправьте её чпушнику в WhatsApp или распечатайте."}},
-      {"@type": "Question", "name": "Пойдёт ли на старом телефоне?", "acceptedAnswer": {"@type": "Answer", "text": "Android 7 и новее. Приложение само снижает качество 3D на слабом телефоне, чтобы модель крутилась без рывков."}},
-      {"@type": "Question", "name": "Сколько стоит и как оплатить?", "acceptedAnswer": {"@type": "Answer", "text": "Цех — 2 500 сом в месяц, до 5 устройств. Сборщик — 800 сом в месяц, до 2 устройств. Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть."}}
-    ]
-  }
-  </script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Что нужно, чтобы начать?", "acceptedAnswer": {"@type": "Answer", "text": "Файл проекта из Базиса (.b3d) или SketchUp (.skp). Откройте его в приложении, и все детали появятся в 3D."}}, {"@type": "Question", "name": "Можно ли сканировать проекты из SketchUp?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса."}}, {"@type": "Question", "name": "Нужно ли что-то устанавливать?", "acceptedAnswer": {"@type": "Answer", "text": "Не обязательно: Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android. После скачивания APK откройте файл и разрешите установку."}}, {"@type": "Question", "name": "Пойдёт ли на старом телефоне?", "acceptedAnswer": {"@type": "Answer", "text": "Да, на Android 7 и новее. На слабом телефоне приложение само снижает качество 3D, чтобы модель крутилась без рывков."}}, {"@type": "Question", "name": "Как отправить модель клиенту?", "acceptedAnswer": {"@type": "Answer", "text": "Откройте проект и нажмите «Клиенту» в меню. Получится ссылка, отправьте её в WhatsApp."}}, {"@type": "Question", "name": "Как включается доступ после оплаты?", "acceptedAnswer": {"@type": "Answer", "text": "Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть."}}]}</script>
   <style>
-    /* ===== Aivo Scan · разделы ниже первого экрана: тихо, как первый экран ===== */
     :root {
       --bg: #040914;
       --bg-2: #070f1e;
@@ -103,68 +88,6 @@
     .skip:focus { left: 8px; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 
-    /* ---------- общие ---------- */
-    .label { display: block; font: 500 15px/20px var(--body); color: var(--text-3); margin-bottom: 20px; }
-    .h2 { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
-    .h2 .accent, .h-card .accent { color: var(--accent); }
-    .lead { margin-top: 24px; color: var(--text-2); font-size: clamp(17px, 1.25vw, 19px); line-height: 1.55; max-width: 34em; text-wrap: pretty; }
-    .section { padding: var(--sec) 0 0; position: relative; }
-    .section-head { margin-bottom: clamp(48px, 5vw, 80px); max-width: 880px; }
-
-    /* ---------- кнопки ---------- */
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 12px; font: 600 16px/1 var(--body); text-decoration: none; cursor: pointer; border: 0; white-space: nowrap;
-      transition: transform .15s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease), color .2s var(--ease); }
-    .btn svg { width: 18px; height: 18px; flex: none; }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
-    .btn-primary:hover { background: var(--accent-2); }
-    .btn-ghost { color: var(--text); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
-    .btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--line-3); background: rgba(190, 210, 255, 0.05); }
-    .store-badge { display: inline-flex; align-items: center; border-radius: 10px; transition: transform .15s var(--ease); }
-    .store-badge img { display: block; height: 52px; width: auto; }
-    .store-badge:active { transform: scale(0.98); }
-
-    /* ---------- история при прокрутке ---------- */
-    .story { position: relative; }
-    .story-stage { position: relative; height: min(70vh, 560px); }
-    .story-stage svg { width: 100%; height: 100%; overflow: visible; }
-    .chapter { padding: 40px 0; }
-    .chapter-num { display: block; font: 500 15px/20px var(--body); color: var(--text-3); font-variant-numeric: tabular-nums; }
-    .chapter h3 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.08; letter-spacing: -0.035em; margin: 20px 0 20px; text-wrap: balance; }
-    .chapter p { color: var(--text-2); font-size: clamp(17px, 1.25vw, 19px); max-width: 30em; }
-    .chapter ul { list-style: none; margin-top: 28px; display: grid; gap: 0; font-size: 15px; line-height: 20px; color: var(--text-2); max-width: 360px; }
-    .chapter li { padding: 12px 0; border-top: 1px solid var(--line); }
-    .chapter li:last-child { border-bottom: 1px solid var(--line); }
-    .story-static .chapters { padding-bottom: 40px; }
-
-    .story.is-pinned { height: 360vh; }
-    .story.is-pinned .story-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: 48px; }
-    .story.is-pinned .chapters { position: relative; height: 420px; }
-    .story.is-pinned .chapter { position: absolute; inset: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
-    .story.is-pinned .chapter.is-active { opacity: 1; transform: none; pointer-events: auto; }
-    .story.is-pinned .story-stage { height: min(78vh, 680px); }
-    .rail { display: none; }
-    .story.is-pinned .rail { display: flex; gap: 8px; margin-bottom: 32px; }
-    .rail span { height: 2px; width: 48px; border-radius: 1px; background: var(--line-2); overflow: hidden; position: relative; }
-    .rail span i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
-    .tags { position: absolute; inset: 0; pointer-events: none; }
-    .tag { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: 500 12px/1 var(--body); font-variant-numeric: tabular-nums; color: var(--text); background: rgba(4, 9, 20, 0.88); box-shadow: inset 0 0 0 1px var(--line-2); padding: 6px 8px; border-radius: 6px; transition: opacity .25s; }
-    .tag.hl { color: var(--accent-ink); background: var(--accent); box-shadow: none; font-weight: 600; }
-    .scan { position: absolute; pointer-events: none; opacity: 0; transition: opacity .3s; }
-    .scan::before { content: ''; position: absolute; inset: -12px; border: 2px solid var(--accent); border-radius: 8px;
-      -webkit-mask: linear-gradient(#000 0 0) top left / 20px 20px no-repeat, linear-gradient(#000 0 0) top right / 20px 20px no-repeat, linear-gradient(#000 0 0) bottom left / 20px 20px no-repeat, linear-gradient(#000 0 0) bottom right / 20px 20px no-repeat;
-              mask: linear-gradient(#000 0 0) top left / 20px 20px no-repeat, linear-gradient(#000 0 0) top right / 20px 20px no-repeat, linear-gradient(#000 0 0) bottom left / 20px 20px no-repeat, linear-gradient(#000 0 0) bottom right / 20px 20px no-repeat; }
-    @media (max-width: 880px) {
-      .story.is-pinned { height: 380vh; }
-      .story.is-pinned .story-sticky { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 0; padding-top: 48px; padding-bottom: 28px; align-items: stretch; }
-      .story.is-pinned .story-stage { height: auto; min-height: 0; }
-      .story.is-pinned .chapters { height: 240px; order: 2; }
-      .story.is-pinned .chapter h3 { font-size: 24px; margin: 12px 0 8px; }
-      .story.is-pinned .chapter p { font-size: 15px; }
-      .story.is-pinned .chapter ul { display: none; }
-      .story.is-pinned .rail { margin-bottom: 16px; }
-    }
-
     /* ---------- телефон (витрина и «Клиенту») ---------- */
     .phone-frame { --pw: min(320px, 78vw); --sw: calc(var(--pw) - 14px);
       position: relative; width: var(--pw); padding: 2.5px; border-radius: calc(var(--sw) * 0.125 + 7px);
@@ -185,186 +108,9 @@
     .pf-btn.l { left: -2px; } .pf-btn.r { right: -2px; background: linear-gradient(90deg, #6b6f76, #b4b8bf 40%, #4f535a); }
     .pf-action { top: 17%; height: 4.2%; } .pf-vol1 { top: 24%; height: 7.5%; } .pf-vol2 { top: 33%; height: 7.5%; }
     .pf-side { top: 26%; height: 11%; } .pf-cam { top: 57%; height: 6.5%; background: linear-gradient(90deg, #2a2d31, #6d7178) !important; }
-    .shots { position: relative; aspect-ratio: 440 / 956; }
-    .shots img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease); }
-    .shots img.on { opacity: 1; }
-    /* экран клиента: полоса под вырезом, как в первом экране */
     .pf-media { position: relative; aspect-ratio: 440 / 956; background: #07131d; }
     .pf-media img { position: absolute; left: 0; right: 0; bottom: 0; top: 6%; width: 100%; height: 94%; object-fit: cover; object-position: 50% 0; }
 
-    /* ---------- витрина ---------- */
-    .show { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(40px, 5vw, 96px); align-items: center; }
-    .show-stage .phone-frame { --pw: min(288px, 74vw); }
-    .show-stage { position: relative; display: flex; justify-content: center; align-items: center; padding: clamp(40px, 4vw, 64px) 24px; background: var(--bg-2); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); }
-    .shot-tabs { display: grid; margin-top: 48px; max-width: 440px; }
-    .shot-tab { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 0 4px; border-top: 1px solid var(--line); font: 500 17px/24px var(--body); color: var(--text-3); transition: color .2s var(--ease); }
-    .shot-tab:last-child { border-bottom: 1px solid var(--line); }
-    .shot-tab::after { content: ''; width: 8px; height: 8px; border-radius: 4px; background: var(--accent); opacity: 0; transition: opacity .2s var(--ease); }
-    .shot-tab:hover { color: var(--text-2); }
-    .shot-tab[aria-selected="true"] { color: var(--text); }
-    .shot-tab[aria-selected="true"]::after { opacity: 1; }
-    .shot-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-    .shot-caption { margin-top: 24px; color: var(--text-2); max-width: 440px; min-height: 76px; font-size: 16px; }
-
-    /* ---------- возможности ---------- */
-    .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line); box-shadow: 0 0 0 1px var(--line); border-radius: 20px; overflow: hidden; }
-    .cell { background: var(--bg); padding: 32px 28px; display: flex; flex-direction: column; min-height: 220px; grid-column: span 2; transition: background-color .25s var(--ease); }
-    .cell:hover { background: var(--bg-2); }
-    .cell.w3 { grid-column: span 3; }
-    .cell.w4 { grid-column: span 4; }
-    .cell-ic { width: 20px; height: 20px; color: var(--text-3); margin-bottom: auto; }
-    .cell-ic svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .cell h3 { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -0.02em; line-height: 1.25; margin: 40px 0 8px; }
-    .cell p { color: var(--text-2); font-size: 15px; line-height: 1.5; max-width: 30em; }
-    .cell.big { min-height: 260px; padding: 36px 36px 40px; }
-    .cell.big h3 { font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -0.035em; line-height: 1.12; margin-top: 48px; }
-    .cell.big p { font-size: 17px; color: var(--text-2); }
-    .cell.yellow .cell-ic { color: var(--groove); }
-    @media (max-width: 1000px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cell, .cell.w3, .cell.w4 { grid-column: span 1; }
-      .cell.big { grid-column: span 2; min-height: 240px; }
-    }
-    @media (max-width: 560px) {
-      .cell { padding: 20px 16px; min-height: 0; }
-      .cell h3 { font-size: 15px; margin: 24px 0 6px; }
-      .cell p { font-size: 14px; line-height: 1.45; }
-      .cell.big { padding: 28px 20px; min-height: 0; }
-      .cell.big h3 { font-size: 22px; margin-top: 40px; }
-      .cell.big p { font-size: 15px; }
-    }
-
-    /* ---------- шаги ---------- */
-    .how { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(40px, 5vw, 96px); align-items: start; }
-    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
-    .step { border-top: 1px solid var(--line-2); padding-top: 28px; }
-    .step b { display: block; font: 600 clamp(40px, 4vw, 56px)/1 var(--display); letter-spacing: -0.04em; color: var(--text-3); margin-bottom: 40px; font-variant-numeric: tabular-nums; }
-    .step h3 { font-family: var(--display); font-size: 19px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 12px; }
-    .step p { color: var(--text-2); font-size: 16px; }
-    @media (max-width: 1000px) { .how { grid-template-columns: 1fr; } }
-    @media (max-width: 700px) {
-      .steps { grid-template-columns: 1fr; gap: 0; }
-      .step { display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; padding: 24px 0 28px; }
-      .step b { font-size: 28px; margin: 0; grid-row: span 2; }
-    }
-
-    /* ---------- клиенту ---------- */
-    .client-band { background: var(--bg-2); box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); padding: clamp(72px, 7vw, 112px) 0; }
-    .client { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 112px); align-items: center; }
-    .client .h-card { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 3.9vw, 56px); line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
-    .client-text > p { margin-top: 24px; color: var(--text-2); font-size: clamp(17px, 1.25vw, 19px); max-width: 32em; }
-    .client-text .fine { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 15px; max-width: 36em; }
-    .client-text .btn { margin-top: 40px; }
-    .client-phone { display: flex; justify-content: center; }
-    .client-phone .phone-frame { --pw: min(300px, 74vw); }
-
-    /* ---------- ЧПУ + на телефоне ---------- */
-    .duo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; }
-    .panel { border-radius: 20px; padding: clamp(28px, 3.6vw, 56px); box-shadow: inset 0 0 0 1px var(--line-2); position: relative; }
-    .panel .h-card { font-family: var(--display); font-weight: 600; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; }
-    .panel p { color: var(--text-2); max-width: 30em; margin-top: 16px; font-size: 17px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 40px; list-style: none; }
-    .chips li { font: 500 14px/20px var(--body); padding: 8px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text-2); }
-    .panel-phone { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); display: grid; grid-template-columns: 1fr; align-content: start; }
-    .qr-img { width: 136px; height: 136px; padding: 12px; background: #fff; border-radius: 12px; margin-bottom: 40px; }
-    .panel-phone .h-card { font-size: clamp(22px, 2vw, 28px); }
-    @media (max-width: 880px) { .duo { grid-template-columns: 1fr; } }
-
-    /* ---------- тарифы ---------- */
-    .pricing { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(40px, 5vw, 96px); align-items: start; }
-    .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .price { border-radius: 20px; padding: clamp(28px, 3vw, 40px); box-shadow: inset 0 0 0 1px var(--line-2); display: flex; flex-direction: column; }
-    .price:first-child { background: var(--bg-2); }
-    .price h3 { font-family: var(--display); font-weight: 600; font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -0.035em; }
-    .price-who { color: var(--text-2); font-size: 15px; line-height: 1.5; margin: 12px 0 32px; }
-    .price-row { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
-    .price-row b { font: 600 clamp(24px, 2.4vw, 32px)/1.1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .price-row span { color: var(--text-2); font-size: 15px; }
-    .price-row span { display: contents; }
-    .price-row i { grid-column: 1 / -1; font-style: normal; font-size: 14px; color: var(--text-3); white-space: nowrap; }
-    .price-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 24px; }
-    .price-actions .btn { padding: 0 12px; font-size: 15px; }
-    .pricing .call { margin-top: 32px; color: var(--text-2); font-size: 16px; max-width: 26em; }
-    .pricing .call a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 4px; white-space: nowrap; transition: text-decoration-color .2s var(--ease); }
-    .pricing .call a:hover { text-decoration-color: var(--text); }
-    @media (max-width: 1000px) { .pricing { grid-template-columns: 1fr; } }
-    @media (max-width: 700px) { .prices { grid-template-columns: 1fr; } }
-
-    /* ---------- вопросы ---------- */
-    .faq-wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(40px, 5vw, 96px); align-items: start; }
-    .faq { border-top: 1px solid var(--line-2); }
-    .faq details { border-bottom: 1px solid var(--line-2); }
-    .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0; min-height: 72px; font-weight: 500; font-size: 18px; line-height: 1.4; color: var(--text); border-radius: 4px; transition: color .2s var(--ease); }
-    .faq summary:hover { color: #fff; }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: ''; flex: none; width: 20px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c9ab4' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / 20px no-repeat; transition: transform .3s var(--ease); }
-    .faq details[open] summary::after { transform: rotate(45deg); }
-    .faq details p { padding: 0 48px 28px 0; color: var(--text-2); max-width: 40em; font-size: 16px; }
-    @media (max-width: 1000px) { .faq-wrap { grid-template-columns: 1fr; } }
-    @media (max-width: 560px) { .faq summary { font-size: 16px; padding: 20px 0; } .faq details p { padding-right: 0; } }
-
-    /* ---------- финал ---------- */
-    .final { padding: var(--sec) 0; margin-top: var(--sec); border-top: 1px solid var(--line); }
-    .final .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 5vw, 96px); align-items: end; }
-    .final .h2 { font-size: clamp(36px, 5.6vw, 84px); letter-spacing: -0.04em; line-height: 1.04; }
-    .final .lead { margin-top: 28px; }
-    .final-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
-    .contacts { list-style: none; border-top: 1px solid var(--line-2); }
-    .contact { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 0 4px; border-bottom: 1px solid var(--line-2); text-decoration: none; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); transition: color .2s var(--ease); }
-    .contact small { font-size: 15px; font-weight: 400; color: var(--text-3); }
-    .contact svg { width: 18px; height: 18px; stroke: var(--text-3); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: stroke .2s var(--ease), transform .2s var(--ease); }
-    .contact span { display: flex; align-items: center; gap: 12px; }
-    .contact:hover svg.go { stroke: var(--text); transform: translate(2px, -2px); }
-    @media (max-width: 1000px) { .final .wrap { grid-template-columns: 1fr; } }
-    @media (max-width: 560px) {
-      .final-actions { display: grid; grid-template-columns: 1fr; }
-      .final-actions .store-badge { justify-self: start; }
-    }
-
-    footer { border-top: 1px solid var(--line); padding: 32px 0 40px; color: var(--text-3); font-size: 14px; }
-    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
-    footer .f-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text-2); }
-    footer .f-brand img { width: 24px; height: 24px; border-radius: 6px; }
-    footer nav { display: flex; flex-wrap: wrap; gap: 0 4px; margin-right: -8px; }
-    footer nav a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 8px; transition: color .2s var(--ease); }
-    footer nav a:hover { color: var(--text); }
-
-    /* ---------- раскладки 768 ---------- */
-    @media (max-width: 1000px) {
-      .show { grid-template-columns: 1fr; }
-      .client { grid-template-columns: 1fr; }
-      .shot-tabs, .shot-caption { max-width: none; }
-    }
-    @media (max-width: 1000px) and (min-width: 701px) {
-      .show-text { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
-      .show-text .section-head { grid-column: 1 / -1; }
-      .shot-tabs { margin-top: 0; }
-      .shot-caption { margin-top: 0; }
-    }
-    @media (max-width: 700px) {
-      .shot-tabs { grid-template-columns: 1fr 1fr; column-gap: 16px; margin-top: 32px; }
-      .shot-tab { min-height: 52px; font-size: 16px; }
-      .shot-tab:nth-last-child(2) { border-bottom: 1px solid var(--line); }
-      .shot-caption { min-height: 100px; font-size: 15px; }
-      .show-stage { padding: 40px 16px; }
-      .client-text .btn { width: 100%; }
-    }
-
-    /* ---------- появление при прокрутке ---------- */
-    .js .rv { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .8s var(--ease); }
-    .js .rv.in { opacity: 1; transform: none; }
-    .js .rv.d1 { transition-delay: .08s; } .js .rv.d2 { transition-delay: .16s; }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
-      .js .rv { opacity: 1; transform: none; }
-    }
-
-/* ===== первый экран (B3), без изменений ===== */
-/* ===== новый первый экран ===== */
-
-/* B3 · первый экран: один яркий момент — деталь, найденная по QR, и карточка рядом; обвязка тихая */
 .h3{
   --bg:#040914; --bg-3:#0b1530;
   --ink:#eef3fb; --ink-2:#b6c2d8; --ink-3:#8c9ab4;
@@ -554,34 +300,147 @@ h1 span{display:block;white-space:nowrap}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-</style>
-</head>
-<body>
-<a class="skip" href="#main">Перейти к содержанию</a>
 
+    /* ===== Страница: пять разделов, у каждого своё место в меню ===== */
+    :root { --hdr: 72px; }
+    [id] { scroll-margin-top: var(--hdr); }
+    h2 { font-family: var(--display); font-weight: 600; font-size: clamp(27px, 3.9vw, 56px); line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+    h3 { font-family: var(--display); font-weight: 600; font-size: clamp(20px, 1.7vw, 24px); line-height: 1.2; letter-spacing: -.025em; }
+    .lead { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.5; max-width: 34em; text-wrap: pretty; }
+    .sec { padding: clamp(88px, 10vw, 152px) 0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 12px; font: 600 16px/1.2 var(--body); text-decoration: none; background: var(--accent); color: var(--accent-ink); transition: transform .15s var(--ease), background-color .2s; }
+    .btn:hover { background: var(--accent-2); } .btn:active { transform: scale(.98); }
+    .btn.dark { background: var(--accent-ink); color: #fff; } .btn.dark:hover { background: #043a2f; }
+
+    .top { position: sticky; top: 0; z-index: 50; background: var(--bg); }
+    .top .wrap { display: flex; align-items: center; gap: 32px; min-height: var(--hdr); }
+    .brand { display: flex; align-items: center; gap: 12px; font: 600 18px/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .menu { display: flex; gap: 4px; margin-left: auto; }
+    .menu a { padding: 12px 14px; border-radius: 10px; font-size: 16px; line-height: 20px; text-decoration: none; white-space: nowrap; transition: background-color .2s; }
+    .menu a:hover { background: var(--bg-3); } .menu a.on { background: var(--bg-3); color: var(--accent); }
+    .top .btn { min-height: 44px; padding: 0 18px; }
+    .h3-stage { min-height: 0; }
+    @media (min-width: 1101px) {
+      .h3-stage { min-height: calc(100svh - var(--hdr) - 136px); }
+      .h3-hero { padding-top: 8px; padding-bottom: 28px; }
+      .h3-scene { --pw: clamp(220px, calc((100svh - 330px) * .46), 330px); }
+      .h3-tabs { margin-top: 20px; }
+    }
+
+    /* двери: сразу к своему делу */
+    .doors { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 12px; padding-bottom: 12px; }
+    .doors a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 24px 28px; border-radius: 16px; background: var(--bg-3); text-decoration: none; transition: background-color .2s, color .2s; }
+    .doors b { display: block; font: 600 clamp(18px, 1.5vw, 22px)/1.2 var(--display); letter-spacing: -.025em; }
+    .doors span span { display: block; margin-top: 6px; font-size: 16px; line-height: 1.4; }
+    .doors svg { flex: none; width: 24px; height: 24px; transition: transform .3s var(--ease); }
+    .doors a:hover { background: var(--accent); color: var(--accent-ink); } .doors a:hover svg { transform: translateY(4px); }
+
+    /* как работает: три настоящих экрана */
+    .steps { list-style: none; display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: clamp(20px, 2.4vw, 36px); margin-top: clamp(40px, 5vw, 72px); align-items: end; }
+    .crop { overflow: hidden; border-radius: 20px; background: var(--bg-3); }
+    .crop img { width: 100%; height: clamp(320px, 33vw, 480px); object-fit: cover; }
+    .steps li:nth-child(2) .crop img { height: clamp(380px, 41vw, 600px); }
+    .steps h3 { margin: 24px 0 8px; } .steps p { max-width: 26em; }
+
+    /* модель: снимок во всю ширину, под ним что видно */
+    .model { background: var(--bg-3); }
+    .model .pic { display: block; width: 100%; height: min(70vw, 78svh); object-fit: cover; object-position: 62% 50%; }
+    .model .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 40px clamp(32px, 5vw, 80px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(72px, 8vw, 120px); }
+    .see { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(24px, 3vw, 48px); }
+    .see dt { font-weight: 600; font-size: 18px; } .see dd { margin-top: 4px; }
+
+    /* клиенту: поле цвета приложения */
+    .client { background: var(--accent); color: var(--accent-ink); overflow: hidden; }
+    .client .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: center; }
+    .client .txt { padding: clamp(72px, 9vw, 136px) 0; } .client p { margin-top: 24px; }
+    .client .phone-frame { --pw: min(290px, 72vw); justify-self: center; align-self: start; margin: 64px 0; box-shadow: none; }
+
+    .client .pf-media { aspect-ratio: 1 / 2.305; }
+
+    /* ЧПУ: лист, который получает чпушник */
+    .cnc .wrap { display: grid; grid-template-columns: 6fr 6fr; gap: 48px clamp(40px, 6vw, 96px); align-items: center; }
+    .cnc .sheet { border-radius: 12px; overflow: hidden; height: clamp(420px, 48vw, 680px); }
+    .cnc .sheet img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+    .cnc p { margin: 24px 0 36px; }
+
+    /* цены: срок и кнопка в одной строке */
+    .pricing { background: var(--bg-2); }
+    .plans { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); margin-top: clamp(40px, 5vw, 64px); }
+    .plan p { margin: 8px 0 24px; }
+    .plan h3 { font-size: clamp(24px, 2.4vw, 34px); }
+    .pay { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 18px 18px 24px; border-radius: 16px; background: var(--bg-3); }
+    .pay + .pay { margin-top: 12px; }
+    .pay b { font: 600 clamp(20px, 2vw, 28px)/1.2 var(--display); letter-spacing: -.03em; white-space: nowrap; }
+    .pay span { display: block; font-size: 16px; }
+
+    .faq .wrap { display: grid; grid-template-columns: 4fr 8fr; gap: 40px clamp(32px, 5vw, 80px); }
+    .faq details { border-radius: 14px; background: var(--bg-3); } .faq details + details { margin-top: 8px; }
+    .faq summary { display: flex; justify-content: space-between; gap: 20px; padding: 20px 24px; font-weight: 600; font-size: 18px; line-height: 1.35; cursor: pointer; list-style: none; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-size: 26px; line-height: 1; font-weight: 400; color: var(--accent); transition: transform .25s var(--ease); }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { padding: 0 24px 24px; max-width: 40em; }
+
+    .contacts { background: var(--accent); color: var(--accent-ink); }
+    .contacts .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 40px clamp(32px, 5vw, 80px); align-items: end; }
+    .tel { display: inline-block; margin: 32px 0; font: 600 clamp(24px, 4.2vw, 60px)/1.1 var(--display); letter-spacing: -.04em; white-space: nowrap; text-decoration: none; }
+    .tel:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+    .get { list-style: none; display: grid; gap: 4px; }
+    .get a { display: inline-block; padding: 8px 0; font: 600 clamp(18px, 1.7vw, 24px)/1.3 var(--display); letter-spacing: -.025em; text-decoration: none; }
+    .get a:hover { text-decoration: underline; text-underline-offset: 6px; }
+    footer { padding: 32px 0; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-size: 16px; }
+    footer a { text-decoration: none; margin-left: 24px; } footer a:first-child { margin-left: 0; } footer a:hover { text-decoration: underline; }
+
+    :is(.client, .contacts) :focus-visible { outline-color: var(--accent-ink); }
+    .js .rv { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
+    .js .rv.in { opacity: 1; transform: none; }
+
+    @media (max-width: 1000px) {
+      :root { --hdr: 112px; }
+      .top .wrap { flex-wrap: wrap; gap: 0 12px; padding-top: 8px; }
+      .top .btn { margin-left: auto; }
+      .menu { order: 3; width: calc(100% + 2 * var(--gutter)); margin: 0 calc(-1 * var(--gutter)); padding: 0 calc(var(--gutter) - 12px); gap: 0; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
+      .menu::-webkit-scrollbar { display: none; }
+      .menu a { padding: 12px 10px; font-size: 15px; }
+      .cnc .sheet { order: 2; }
+      .h3-hero { padding-top: 24px; }
+      .doors, .model .wrap, .client .wrap, .cnc .wrap, .plans, .faq .wrap, .contacts .wrap { grid-template-columns: 1fr; }
+      .client .txt { padding-bottom: 0; } .client .phone-frame { margin-top: 0; }
+    }
+    @media (max-width: 700px) {
+      .menu { padding: 0 calc(var(--gutter) - 7px); } .menu a { padding: 12px 7px; font-size: 14px; }
+      .doors a { padding: 18px 20px; }
+      .steps { grid-template-columns: 1fr; gap: 48px; }
+      .steps .crop img, .steps li:nth-child(2) .crop img { height: 340px; }
+      .model .pic { height: 62svh; }
+      .see { grid-template-columns: 1fr; gap: 20px; }
+      .pay { padding: 16px; } .pay .btn { padding: 0 16px; }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; } footer a { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .rv { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Перейти к содержанию</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Aivo Scan, в начало"><img src="logo.svg" alt="" width="32" height="32">Aivo Scan</a>
+  <nav class="menu" aria-label="Разделы">
+    <a href="#how">Сборка</a><a href="#client">Клиенту</a><a href="#cnc">ЧПУ</a><a href="#pricing">Цены</a><a href="#faq">Вопросы</a><a href="#contacts">Связь</a>
+  </nav>
+  <a class="btn" href="app.html">Открыть</a>
+</div></header>
 <main id="main">
 <!-- ===== ГЕРОЙ ===== -->
 <div class="h3">
 <div class="h3-stage">
-  <header class="h3-top">
-    <a class="h3-brand" href="#" aria-label="Aivo Scan, на главную">
-      <img src="logo.svg" alt="" width="32" height="32">
-      <span>Aivo <b>Scan</b></span>
-    </a>
-    <nav class="h3-nav" aria-label="Разделы">
-      <a href="#how">Как работает</a>
-      <a href="#features">Возможности</a>
-      <a href="#pricing">Цены</a>
-      <a href="#faq">Вопросы</a>
-      <a href="#contacts">Контакты</a>
-    </nav>
-    <a class="h3-top-cta" href="https://aivoscan.work/app.html">Открыть<span class="h3-long">&nbsp;приложение</span></a>
-  </header>
 
-  <main class="h3-hero" id="hero">
+  <div class="h3-hero" id="hero">
     <div class="h3-copy">
       <h1 class="h3-in"><span>Видно, куда ставить</span><span>каждую деталь</span></h1>
-      <p class="h3-lede h3-in h3-i2">Откройте проект из Базиса или SketchUp в телефоне. Сборщик сканирует QR-код на этикетке, и деталь подсвечивается в 3D-модели на своём месте.<span class="h3-l3"> Клиенту модель уходит ссылкой на согласование.</span></p>
+      <p class="h3-lede h3-in h3-i2">Сборщик сканирует QR-код на этикетке, и деталь загорается в 3D-модели шкафа на своём месте. Проект открывается прямо из Базиса.</p>
       <div class="h3-actions h3-in h3-i3">
         <a class="h3-btn h3-btn-em" href="https://aivoscan.work/app.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18"/></svg>
@@ -593,11 +452,7 @@ h1 span{display:block;white-space:nowrap}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M3.5 18a8.5 8.5 0 0 1 17 0z"/><path d="M7.2 7.6 5.6 5M16.8 7.6 18.4 5" stroke="#3ddc84" stroke-width="1.6" stroke-linecap="round"/><circle cx="8.6" cy="14" r="1.1" fill="#000"/><circle cx="15.4" cy="14" r="1.1" fill="#000"/></svg>
           <span><small>Скачать для</small><b>Android</b></span></a>
       </div>
-      <p class="h3-note h3-in h3-i3">Android 7 и новее. После скачивания откройте файл и разрешите установку.</p>
-      <ul class="h3-formats h3-in h3-i4" aria-label="Что открывает Aivo Scan">
-        <li>Базис .b3d</li><li>SketchUp .skp</li><li>3D-модель</li><li>Поиск по QR</li><li>Задание для ЧПУ</li>
-      </ul>
-    </div>
+      </div>
 
     <div class="h3-scene h3-in h3-i5" id="scene">
       <div class="h3-rig" id="rig">
@@ -652,507 +507,108 @@ h1 span{display:block;white-space:nowrap}
         </g>
       </svg>
     </div>
-
-    <ul class="h3-formats h3-formats-m" aria-label="Что открывает Aivo Scan">
-      <li>Базис .b3d</li><li>SketchUp .skp</li><li>3D-модель</li><li>Поиск по QR</li><li>Задание для ЧПУ</li>
-    </ul>
-
-    <a class="h3-next" href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m0 0-5-5m5 5 5-5"/></svg>Три шага до сборки</a>
-  </main>
+  </div>
 </div>
 </div>
 
 
-<!-- ===== ИСТОРИЯ: ПРОБЛЕМА → РЕШЕНИЕ → СБОРКА ===== -->
-<section class="story" id="story" aria-label="Как работает Aivo Scan">
-  <div class="story-sticky wrap">
-    <div class="story-text">
-      <div class="rail" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
-      <div class="chapters">
-        <article class="chapter is-active" data-ch="0">
-          <span class="chapter-num">01 / Проблема</span>
-          <h3>Похожие детали путают</h3>
-          <p>Боковины, полки и фасады одного цвета. Сборщик ищет нужную, путает детали между модулями, потом переделывает.</p>
-          <ul><li>Перепутал деталь — переделка</li><li>Бумажная схема теряется</li><li>Новичку трудно разобраться</li></ul>
-        </article>
-        <article class="chapter" data-ch="1">
-          <span class="chapter-num">02 / Решение</span>
-          <h3>Навёл камеру — деталь нашлась</h3>
-          <p>Сканируйте QR-код на этикетке. Деталь подсветится в модели, рядом размер, материал и модуль.</p>
-          <ul><li>Работает через камеру телефона</li><li>Можно выбрать деталь в списке</li><li>Пазы и вырезы видны жёлтым</li></ul>
-        </article>
-        <article class="chapter" data-ch="2">
-          <span class="chapter-num">03 / Сборка</span>
-          <h3>Собирайте по шагам</h3>
-          <p>Приложение показывает, какую деталь ставить следующей. Прогресс сохраняется, видно, что осталось.</p>
-          <ul><li>Подсветка текущей детали</li><li>Чеклист по модулям</li><li>Спецификация на печать</li></ul>
-        </article>
-      </div>
-    </div>
-    <div class="story-stage" id="stage" aria-hidden="true">
-      <svg id="storyCab" viewBox="-10.5 -12 22 22.5"></svg>
-      <div class="tags" id="tags"></div>
-      <div class="scan" id="scan"></div>
-    </div>
-  </div>
-</section>
 
-<!-- ===== ВИТРИНА ===== -->
-<section class="section" id="showcase">
-  <div class="wrap show">
-    <div class="show-text">
-      <div class="section-head rv" style="margin-bottom:0">
-        <span class="label">Интерфейс</span>
-        <h2 class="h2">Модель выглядит как <span class="accent">ваш шкаф</span></h2>
-        <p class="lead">Те же декоры, размеры, пазы и вырезы, что в проекте из Базиса.</p>
-      </div>
-      <div class="shot-tabs rv d1" role="tablist" aria-label="Экраны приложения">
-        <button class="shot-tab" role="tab" aria-selected="true" aria-controls="shots" data-i="0">Декоры</button>
-        <button class="shot-tab" role="tab" aria-selected="false" aria-controls="shots" data-i="1" tabindex="-1">Режим взрыва</button>
-        <button class="shot-tab" role="tab" aria-selected="false" aria-controls="shots" data-i="2" tabindex="-1">Поиск детали</button>
-        <button class="shot-tab" role="tab" aria-selected="false" aria-controls="shots" data-i="3" tabindex="-1">Чеклист</button>
-      </div>
-      <p class="shot-caption rv d1" id="shotCaption" aria-live="polite">Дуб, орех, камень и бетон с верным направлением волокон. Детали из разных материалов не спутать.</p>
-    </div>
-    <div class="show-stage rv d2">
-      <div class="phone-frame">
-        <span class="pf-btn l pf-action" aria-hidden="true"></span><span class="pf-btn l pf-vol1" aria-hidden="true"></span><span class="pf-btn l pf-vol2" aria-hidden="true"></span><span class="pf-btn r pf-side" aria-hidden="true"></span><span class="pf-btn r pf-cam" aria-hidden="true"></span>
-        <div class="pf-bezel"><div class="pf-screen">
-        <span class="phone-island" aria-hidden="true"></span>
-        <div class="pf-status" aria-hidden="true"><span>9:41</span><i><svg viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg viewBox="0 0 16 11" fill="#fff"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 0 0 8 .4C5.2.4 2.7 1.5.8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 9.4l1.9-2a2.8 2.8 0 0 0-3.8 0z"/></svg><svg class="bat" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="2" y="2" width="20" height="9" rx="2.2" fill="#fff"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2z" fill="#fff" fill-opacity=".45"/></svg></i></div>
-        <span class="pf-home" aria-hidden="true"></span>
-        <div class="shots" id="shots" role="tabpanel">
-          <img class="on" src="img/scr-model.jpg" width="600" height="1304" decoding="async" alt="3D-модель шкафа с текстурой дуба в приложении Aivo Scan">
-          <img src="img/scr-explode.jpg" width="600" height="1304" loading="lazy" decoding="async" alt="Режим взрыва: шкаф разобран на детали">
-          <img src="img/scr-sel.jpg" width="600" height="1304" loading="lazy" decoding="async" alt="Найденная деталь подсвечена в модели, внизу её код и размеры">
-          <img src="img/scr-check.jpg" width="600" height="1304" loading="lazy" decoding="async" alt="Чеклист проверки по модулям со счётчиками">
-        </div>
-        </div></div>
-      </div>
-    </div>
-  </div>
-</section>
+<nav class="wrap doors" aria-label="Что вам нужно">
+  <a href="#how"><span><b>Собрать мебель</b><span>Найти деталь по QR и собрать по шагам</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></a>
+  <a href="#client"><span><b>Показать клиенту</b><span>3D по ссылке, ответ сразу</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></a>
+  <a href="#cnc"><span><b>Отдать на ЧПУ</b><span>Лист с разрезом и размерами</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></a>
+</nav>
 
-<!-- ===== ВОЗМОЖНОСТИ ===== -->
-<section class="section" id="features">
+<section class="sec" id="how"><div class="wrap">
+  <h2 class="rv">Как собирать с Aivo Scan</h2>
+  <ol class="steps">
+    <li class="rv"><div class="crop"><img src="img/b2-shot1.webp" width="660" height="1430" loading="lazy" alt="Шкаф из 134 деталей открыт в приложении"></div><h3>Откройте проект</h3><p>Файл из Базиса открывается как есть. Все детали сразу в 3D.</p></li>
+    <li class="rv" style="--i:1"><div class="crop"><img src="img/b3-poster.webp" width="660" height="1430" loading="lazy" style="object-position:50% 22%" alt="Деталь GAR_01_003, правый бок, подсвечена в модели"></div><h3>Наведите на этикетку</h3><p>Деталь загорится на своём месте. Рядом её код, название и размер.</p></li>
+    <li class="rv" style="--i:2"><div class="crop"><img src="img/scr-check.webp" width="600" height="1304" loading="lazy" style="object-position:50% 24%" alt="Чеклист модуля: проверено 3 детали из 134"></div><h3>Отмечайте готовое</h3><p>Приложение подсказывает следующую деталь и помнит, что осталось.</p></li>
+  </ol>
+</div></section>
+
+<section class="model" id="features">
+  <img class="pic" src="img/explode-wide.webp" width="2000" height="1050" loading="lazy" alt="Шкаф из 134 деталей, разведённых по местам в режиме взрыва">
   <div class="wrap">
-    <div class="section-head rv">
-      <span class="label">Возможности</span>
-      <h2 class="h2">Что умеет <span class="accent">приложение</span></h2>
-      <p class="lead">Для сборщика, технолога и разговора с клиентом. На iPhone, Android и в браузере на компьютере.</p>
-    </div>
-    <div class="grid rv">
-      <div class="cell big w3"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></div><h3>3D-модель</h3><p>Покрутите и приблизьте любую деталь ещё до сборки</p></div>
-      <div class="cell big w3"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v4M7 13v4h4"/></svg></div><h3>Поиск по QR</h3><p>Навели камеру на этикетку — деталь подсветилась в модели</p></div>
-      <div class="cell w4"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Сборка по шагам</h3><p>Подсветка текущей детали и чеклист по модулям, ничего не пропустите</p></div>
-      <div class="cell"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></div><h3>Режим взрыва</h3><p>Детали расходятся, и видно, как устроен шкаф</p></div>
-      <div class="cell"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div><h3>Реальные декоры</h3><p>Дуб, орех, камень, бетон — как будет в жизни</p></div>
-      <div class="cell yellow"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14" stroke-dasharray="2 2"/><path d="M12 12h6"/></svg></div><h3>Пазы и чашки</h3><p>Глухие чашки под петли и пазы видны с глубиной</p></div>
-      <div class="cell"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div><h3>Спецификация</h3><p>Список деталей по модулям, готовый к печати</p></div>
-      <div class="cell"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Телефон, планшет, компьютер</h3><p>App Store, файл APK для Android или браузер</p></div>
-      <div class="cell w4"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div><h3>Базис и SketchUp</h3><p>Файлы .b3d и .skp открываются как есть, без пересохранения</p></div>
-      <div class="cell"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div><h3>Ссылка клиенту</h3><p>Клиент смотрит 3D без входа и сразу отвечает</p></div>
-      <div class="cell w3"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Рентген</h3><p>Модель становится прозрачной, видно, что внутри корпуса</p></div>
-      <div class="cell w3"><div class="cell-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></div><h3>Задание для ЧПУ</h3><p>Рисунок фрезеровки, размеры и количество одной картинкой для чпушника</p></div>
-    </div>
+    <h2 class="rv">Весь шкаф насквозь</h2>
+    <dl class="see rv" style="--i:1">
+      <div><dt>Взрыв</dt><dd>Детали расходятся, и видно, как устроен корпус.</dd></div>
+      <div><dt>Рентген</dt><dd>Модель прозрачная: видно, что внутри.</dd></div>
+      <div><dt>Пазы и чашки</dt><dd>Подсвечены жёлтым, с глубиной.</dd></div>
+      <div><dt>Декоры</dt><dd>Дуб, орех, камень, бетон, с верным направлением волокон.</dd></div>
+      <div><dt>Спецификация</dt><dd>Список деталей по модулям, готовый к печати.</dd></div>
+      <div><dt>Любой экран</dt><dd>iPhone, Android, планшет и компьютер.</dd></div>
+    </dl>
   </div>
 </section>
 
-<!-- ===== ТРИ ШАГА ===== -->
-<section class="section" id="how">
-  <div class="wrap how">
-    <div class="section-head rv" style="margin-bottom:0">
-      <span class="label">Начать просто</span>
-      <h2 class="h2">Три шага до <span class="accent">сборки</span></h2>
-    </div>
-    <div class="steps">
-      <div class="step rv"><b>01</b><h3>Откройте проект</h3><p>Файл из Базиса (.b3d) или SketchUp (.skp). Все детали появятся в 3D.</p></div>
-      <div class="step rv d1"><b>02</b><h3>Отсканируйте деталь</h3><p>Наведите камеру на QR-код на этикетке. Деталь подсветится там, где она стоит.</p></div>
-      <div class="step rv d2"><b>03</b><h3>Собирайте по шагам</h3><p>Включите сборку. Приложение показывает, что ставить следующим, и отмечает готовое.</p></div>
-    </div>
+<section class="client" id="client"><div class="wrap">
+  <div class="txt">
+    <h2 class="rv">Клиент согласует по ссылке</h2>
+    <p class="lead rv" style="--i:1">Отправьте ссылку в WhatsApp. Клиент покрутит шкаф в телефоне без регистрации и нажмёт «Согласовать» или «Есть замечания». Подходят проекты из Базиса и SketchUp.</p>
+    <p class="lead rv" style="--i:2">Ссылку могут открыть двое, работает она 30 минут после первого открытия. Потом ссылка закрывается.</p>
   </div>
-</section>
+  <div class="phone-frame rv" data-ui><span class="pf-btn l pf-action"></span><span class="pf-btn l pf-vol1"></span><span class="pf-btn l pf-vol2"></span><span class="pf-btn r pf-side"></span><div class="pf-bezel"><div class="pf-screen"><span class="phone-island"></span><div class="pf-media"><img src="img/b2-shot5.webp" width="660" height="1430" loading="lazy" alt="Страница клиента: 3D-модель и кнопки «Согласовать» и «Есть замечания»"></div></div></div></div>
+</div></section>
 
-<!-- ===== ССЫЛКА КЛИЕНТУ ===== -->
-<section class="section" id="client">
-  <div class="client-band">
-    <div class="wrap client">
-      <div class="client-text rv">
-        <span class="label">Клиенту</span>
-        <h2 class="h-card">Согласуйте проект <span class="accent">без встречи</span></h2>
-        <p>Отправьте клиенту или дизайнеру ссылку. Он откроет 3D-модель в телефоне без входа и регистрации, покрутит её и нажмёт «Согласовать» или «Есть замечания».</p>
-        <p class="fine">Ссылка открывается для двух человек и работает 30 минут после первого открытия. Так проект не уходит дальше.</p>
-        <a href="#faq" class="btn btn-ghost">Как отправить ссылку</a>
-      </div>
-      <div class="client-phone rv d1">
-        <div class="phone-frame">
-          <span class="pf-btn l pf-action" aria-hidden="true"></span><span class="pf-btn l pf-vol1" aria-hidden="true"></span><span class="pf-btn l pf-vol2" aria-hidden="true"></span><span class="pf-btn r pf-side" aria-hidden="true"></span><span class="pf-btn r pf-cam" aria-hidden="true"></span>
-          <div class="pf-bezel"><div class="pf-screen">
-            <span class="phone-island" aria-hidden="true"></span>
-            <span class="pf-home" aria-hidden="true"></span>
-            <div class="pf-media">
-              <img src="img/b2-shot5.jpg" width="660" height="1430" loading="lazy" decoding="async" alt="Страница клиента с кнопками «Согласовать» и «Есть замечания»">
-            </div>
-          </div></div>
-        </div>
-      </div>
-    </div>
+<section class="sec cnc" id="cnc"><div class="wrap">
+  <div class="sheet rv"><img src="img/cnc-sheet.webp" width="1080" height="2376" loading="lazy" alt="Готовое задание для ЧПУ: разрез фрезеровки, вид спереди и размеры"></div>
+  <div>
+    <h2 class="rv">Задание для ЧПУ одним листом</h2>
+    <p class="lead rv" style="--i:1">Выберите фрезеровку: рифлёнка, классика, неоклассика, хайтек или свой разрез. Впишите размеры и количество. Чпушник получит в WhatsApp такой лист: разрез, вид спереди, все размеры.</p>
+    <a class="btn rv" style="--i:2" href="milling.html">Сделать задание</a>
   </div>
-</section>
+</div></section>
 
-<!-- ===== ЧПУ + ТЕЛЕФОН ===== -->
-<section class="section" aria-label="Фрезеровка и приложение на телефоне">
-  <div class="wrap duo">
-    <div class="panel rv">
-      <span class="label">ЧПУ</span>
-      <h3 class="h-card">Задание для ЧПУ <span class="accent">одной картинкой</span></h3>
-      <p>Рифлёные, классика, неоклассика, хайтек или свой разрез. Размеры от края, вид в 3D, чпушнику одной картинкой.</p>
-      <ul class="chips"><li>Рифлёнка, рамка, арка и другие</li><li>Эскиз с размерами</li><li>WhatsApp и печать</li></ul>
-      <a href="milling.html" class="btn btn-ghost">Сделать задание
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-    </div>
-    <div class="panel panel-phone rv d1">
-      <img class="qr-img" src="qr-logo.svg" width="136" height="136" alt="QR-код для открытия Aivo Scan на телефоне">
-      <span class="label">На телефоне</span>
-      <h3 class="h-card">Как приложение на телефоне</h3>
-      <p>Откройте сайт и добавьте его на экран «Домой». Он запустится как обычное приложение.</p>
-    </div>
+<section class="sec pricing" id="pricing"><div class="wrap">
+  <h2 class="rv">Цены</h2>
+  <div class="plans">
+    <div class="plan rv"><h3>Сборщик</h3><p>Один аккаунт, до 2 устройств.</p><div class="pay"><div><b>800 сом</b><span>в месяц</span></div><a class="btn" href="buy.html?plan=solo_month" aria-label="Оплатить 800 сом в месяц">Оплатить</a></div><div class="pay"><div><b>6 500 сом</b><span>в год, выгода 3 100 сом</span></div><a class="btn" href="buy.html?plan=solo_year" aria-label="Оплатить 6 500 сом в год, выгода 3 100 сом">Оплатить</a></div></div>
+    <div class="plan rv" style="--i:1"><h3>Цех</h3><p>Один аккаунт, до 5 устройств.</p><div class="pay"><div><b>2 500 сом</b><span>в месяц</span></div><a class="btn" href="buy.html?plan=shop_month" aria-label="Оплатить 2 500 сом в месяц">Оплатить</a></div><div class="pay"><div><b>20 000 сом</b><span>в год, выгода 10 000 сом</span></div><a class="btn" href="buy.html?plan=shop_year" aria-label="Оплатить 20 000 сом в год, выгода 10 000 сом">Оплатить</a></div></div>
   </div>
-</section>
+</div></section>
 
-<!-- ===== ТАРИФЫ ===== -->
-<section class="section" id="pricing">
-  <div class="wrap pricing">
-    <div class="section-head rv" style="margin-bottom:0">
-      <span class="label">Тарифы</span>
-      <h2 class="h2"><span class="accent">Цены</span></h2>
-      <p class="lead">Оплата по QR через M Bank. Доступ включаем после проверки оплаты.</p>
-      <p class="call">Не знаете, какой выбрать — позвоните или напишите в WhatsApp: <a href="tel:+996990551884">+996 990 551 884</a></p>
-    </div>
-    <div class="prices">
-      <div class="price rv">
-        <h3>Цех</h3>
-        <p class="price-who">Для цеха, где с проектом работают несколько человек. Один аккаунт, до 5 устройств.</p>
-        <div class="price-row"><b>2 500 сом</b><span>в месяц</span></div>
-        <div class="price-row"><b>20 000 сом</b><span>в год <i>выгода 10 000 сом</i></span></div>
-        <div class="price-actions">
-          <a href="buy.html?plan=shop_month" class="btn btn-primary">Оплатить месяц</a>
-          <a href="buy.html?plan=shop_year" class="btn btn-ghost">Оплатить год</a>
-        </div>
-      </div>
-      <div class="price rv d1">
-        <h3>Сборщик</h3>
-        <p class="price-who">Для сборщика, который ездит по объектам. Один аккаунт, до 2 устройств.</p>
-        <div class="price-row"><b>800 сом</b><span>в месяц</span></div>
-        <div class="price-row"><b>6 500 сом</b><span>в год <i>выгода 3 100 сом</i></span></div>
-        <div class="price-actions">
-          <a href="buy.html?plan=solo_month" class="btn btn-primary">Оплатить месяц</a>
-          <a href="buy.html?plan=solo_year" class="btn btn-ghost">Оплатить год</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="sec faq" id="faq"><div class="wrap">
+  <h2 class="rv">Вопросы</h2>
+  <div class="rv" style="--i:1"><details name="faq"><summary>Что нужно, чтобы начать?</summary><p>Файл проекта из Базиса (.b3d) или SketchUp (.skp). Откройте его в приложении, и все детали появятся в 3D.</p></details><details name="faq"><summary>Можно ли сканировать проекты из SketchUp?</summary><p>Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса.</p></details><details name="faq"><summary>Нужно ли что-то устанавливать?</summary><p>Не обязательно: Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android. После скачивания APK откройте файл и разрешите установку.</p></details><details name="faq"><summary>Пойдёт ли на старом телефоне?</summary><p>Да, на Android 7 и новее. На слабом телефоне приложение само снижает качество 3D, чтобы модель крутилась без рывков.</p></details><details name="faq"><summary>Как отправить модель клиенту?</summary><p>Откройте проект и нажмите «Клиенту» в меню. Получится ссылка, отправьте её в WhatsApp.</p></details><details name="faq"><summary>Как включается доступ после оплаты?</summary><p>Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть.</p></details></div>
+</div></section>
 
-<!-- ===== ВОПРОСЫ ===== -->
-<section class="section" id="faq">
-  <div class="wrap faq-wrap">
-    <div class="section-head rv" style="margin-bottom:0">
-      <span class="label">Вопросы</span>
-      <h2 class="h2">Частые <span class="accent">вопросы</span></h2>
-    </div>
-    <div class="faq rv">
-      <details name="faq"><summary>Что нужно, чтобы начать?</summary><p>Файл проекта из Базиса (.b3d) или SketchUp (.skp). Откройте его в приложении, и все детали появятся в 3D.</p></details>
-      <details name="faq"><summary>Нужно ли что-то устанавливать?</summary><p>Не обязательно. Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android.</p></details>
-      <details name="faq"><summary>Работает ли сканирование с проектами из SketchUp?</summary><p>Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса.</p></details>
-      <details name="faq"><summary>Как отправить модель клиенту?</summary><p>Откройте проект и нажмите «Клиенту» в меню. Получится ссылка. Клиент откроет её без входа, посмотрит модель и нажмёт «Согласовать» или «Есть замечания». Открыть ссылку могут двое, работает она 30 минут после первого открытия.</p></details>
-      <details name="faq"><summary>Как передать фрезеровку чпушнику?</summary><p>Откройте «Задание для ЧПУ»: выберите раздел (рифлёные, классика, неоклассика, хайтек или свой разрез), вариант, размеры и количество. Получится картинка с разрезом, видом спереди и размерами, отправьте её чпушнику в WhatsApp или распечатайте.</p></details>
-      <details name="faq"><summary>Пойдёт ли на старом телефоне?</summary><p>Android 7 и новее. Приложение само снижает качество 3D на слабом телефоне, чтобы модель крутилась без рывков.</p></details>
-      <details name="faq"><summary>Сколько стоит и как оплатить?</summary><p>Цех — 2 500 сом в месяц, до 5 устройств. Сборщик — 800 сом в месяц, до 2 устройств. Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть.</p></details>
-    </div>
+<section class="sec contacts" id="contacts"><div class="wrap">
+  <div>
+    <h2 class="rv">Поможем начать</h2>
+    <a class="tel rv" style="--i:1" href="tel:+996990551884">+996 990 551 884</a>
+    <div class="acts rv" style="--i:2"><a class="btn dark" href="https://wa.me/996990551884">Написать в WhatsApp</a></div>
   </div>
-</section>
-
-<!-- ===== ФИНАЛ + КОНТАКТЫ ===== -->
-<section class="final" id="contacts">
-  <div class="wrap">
-    <div class="rv">
-      <span class="label">Начать</span>
-      <h2 class="h2">Откройте свой проект <span class="accent">сегодня</span></h2>
-      <p class="lead">Загрузите файл из Базиса и посмотрите его в 3D. Нужна помощь с настройкой — позвоните или напишите в WhatsApp.</p>
-      <div class="final-actions">
-        <a href="app.html" class="btn btn-primary">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
-          Открыть Aivo Scan
-        </a>
-        <a href="https://apps.apple.com/kg/app/aivo-scan/id6831321228" class="store-badge" target="_blank" rel="noopener" aria-label="Загрузить Aivo Scan в App Store">
-          <img src="img/app-store-badge.svg" alt="Download on the App Store" width="156" height="52">
-        </a>
-        <a href="buy.html" class="btn btn-ghost">Тарифы</a>
-      </div>
-    </div>
-    <ul class="contacts rv d1">
-      <li><a class="contact" href="tel:+996990551884"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+996 990 551 884</span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
-      <li><a class="contact" href="https://wa.me/996990551884" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
-      <li><a class="contact" href="https://www.instagram.com/aivo.design" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@aivo.design</span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
-    </ul>
-  </div>
-</section>
+  <ul class="get rv" style="--i:2">
+    <li><a href="app.html">Открыть в браузере</a></li>
+    <li><a href="https://apps.apple.com/kg/app/aivo-scan/id6831321228">App Store</a></li>
+    <li><a href="download/AivoScan.apk" download>Android, файл APK</a></li>
+    <li><a href="https://www.instagram.com/aivo.design">Instagram @aivo.design</a></li>
+  </ul>
+</div></section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span class="f-brand"><img src="logo.svg" alt="" width="24" height="24">© Aivo Scan</span>
-    <nav aria-label="Ссылки в подвале">
-      <a href="app.html">Приложение</a>
-      <a href="https://apps.apple.com/kg/app/aivo-scan/id6831321228" target="_blank" rel="noopener">App Store</a>
-      <a href="download/AivoScan.apk" download>Android (APK)</a>
-      <a href="buy.html">Тарифы</a>
-      <a href="milling.html">Задание для ЧПУ</a>
-      <a href="privacy.html">Конфиденциальность</a>
-      <a href="https://www.instagram.com/aivo.design" target="_blank" rel="noopener">Instagram</a>
-      <a href="tel:+996990551884">+996 990 551 884</a>
-    </nav>
-  </div>
-</footer>
+<footer><div class="wrap"><span>© 2026 Aivo Scan</span><nav aria-label="Подвал"><a href="https://aivodesign.site">Все приложения Aivo</a><a href="privacy.html">Конфиденциальность</a></nav></div></footer>
 
 <script>
 (function () {
   'use strict';
   document.documentElement.classList.add('js');
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- меню ---------- */
-  var nav = { classList: { toggle: function () {} } };
-
-  /* ---------- появление ---------- */
-  if ('IntersectionObserver' in window && !calm) {
-    var io = new IntersectionObserver(function (en) {
-      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
-  } else {
-    document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
+  var rv = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) { rv.forEach(function (e) { e.classList.add('in'); }); }
+  else {
+    var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
+    rv.forEach(function (e) { io.observe(e); });
+    // меню показывает, в каком разделе вы сейчас
+    var menu = document.querySelector('.menu'), links = [].slice.call(menu.querySelectorAll('a'));
+    var spy = new IntersectionObserver(function (en) { en.forEach(function (e) { if (!e.isIntersecting) return;
+      var id = e.target.id === 'features' ? 'how' : e.target.id;
+      links.forEach(function (a) { var on = a.hash === '#' + id; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+        if (on && menu.scrollWidth > menu.clientWidth) menu.scrollLeft = a.offsetLeft - menu.clientWidth / 2; }); }); }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('.h3-stage, section[id]').forEach(function (s) { spy.observe(s); });
   }
-
-  /* ---------- витрина ---------- */
-  var INFO = [
-    'Дуб, орех, камень и бетон с верным направлением волокон. Детали из разных материалов не спутать.',
-    'Шкаф разбирается на детали: видно, как устроена конструкция и где стоит каждая панель.',
-    'Отсканировали QR-код — деталь светится в модели, внизу её код, размеры и название.',
-    'Чеклист по модулям: у каждого свой счётчик, проверенный модуль отмечается зелёным.'
-  ];
-  var tabs = document.querySelectorAll('.shot-tab'), imgs = document.querySelectorAll('#shots img'), cap = document.getElementById('shotCaption');
-  function showShot(i) {
-    tabs.forEach(function (t, k) { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
-    imgs.forEach(function (im, k) { im.classList.toggle('on', k === i); });
-    cap.textContent = INFO[i];
-  }
-  tabs.forEach(function (t, k) {
-    t.addEventListener('click', function () { showShot(k); });
-    t.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        var n = (k + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
-        showShot(n); tabs[n].focus();
-      }
-    });
-  });
-
-  /* ================================================================
-     Шкаф в изометрии: детали — параллелепипеды [x, y, z, w, h, d],
-     1 единица = 100 мм. e — направление разлёта.
-     ================================================================ */
-  var WHITE = { t: [236, 239, 236], f: [204, 209, 206], r: [168, 174, 171] };
-  var OAK   = { t: [214, 170, 120], f: [186, 136, 82], r: [146, 104, 60] };
-  var PARTS = [
-    { name: 'Задняя стенка', size: '660×564×4',  b: [0.18, 0.6, 0, 5.64, 6.6, 0.05], e: [0, 0.4, -4.2], m: WHITE },
-    { name: 'Боковина левая', size: '720×400×18', b: [0, 0, 0, 0.18, 7.2, 4], e: [-4.4, 0.3, 0], m: WHITE },
-    { name: 'Дно',            size: '564×400×18', b: [0.18, 0.6, 0, 5.64, 0.18, 4], e: [0, -2.6, -0.6], m: WHITE },
-    { name: 'Полка',          size: '564×370×16', b: [0.18, 3.8, 0.1, 5.64, 0.16, 3.7], e: [0.6, 0.3, -1.6], m: WHITE },
-    { name: 'Цоколь',         size: '564×60×18',  b: [0.18, 0, 3.6, 5.64, 0.6, 0.18], e: [0, -2.4, 2.8], m: WHITE },
-    { name: 'Боковина правая', size: '720×400×18', b: [5.82, 0, 0, 0.18, 7.2, 4], e: [4.4, 0.3, 0], m: WHITE },
-    { name: 'Крышка',         size: '600×400×18', b: [0, 7.2, 0, 6, 0.18, 4], e: [0, 3.2, 0], m: WHITE },
-    { name: 'Дверь левая',    size: '656×298×18', b: [0, 0.62, 4.02, 2.98, 6.56, 0.18], e: [-2.2, 0.6, 4.6], m: OAK },
-    { name: 'Дверь правая',   size: '656×298×18', b: [3.02, 0.62, 4.02, 2.98, 6.56, 0.18], e: [2.0, 0.6, 4.8], m: OAK, hl: true }
-  ];
-  var C30 = Math.cos(Math.PI / 6), S30 = 0.5;
-  function P(x, y, z) { return [(x - z) * C30, -y + (x + z) * S30]; }
-  function pts(arr) { return arr.map(function (p) { var q = P(p[0], p[1], p[2]); return q[0].toFixed(3) + ',' + q[1].toFixed(3); }).join(' '); }
-  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
-  function rgb(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : a) + ')'; }
-  var GREY = { t: [92, 100, 104], f: [70, 77, 81], r: [54, 60, 64] };
-  var GLOW = { t: [120, 255, 222], f: [0, 212, 170], r: [0, 160, 128] };
-  var NS = 'http://www.w3.org/2000/svg';
-
-  function cabinet(svg) {
-    var groups = PARTS.map(function () {
-      var g = document.createElementNS(NS, 'g');
-      ['t', 'f', 'r'].forEach(function (k) {
-        var p = document.createElementNS(NS, 'polygon');
-        p.setAttribute('stroke-width', '0.022'); p.setAttribute('stroke-linejoin', 'round');
-        p.dataset.k = k; g.appendChild(p);
-      });
-      svg.appendChild(g); return g;
-    });
-    // паз под заднюю стенку на правой боковине (жёлтым, как в приложении)
-    var groove = document.createElementNS(NS, 'polygon');
-    groove.setAttribute('fill', '#F5C542'); svg.appendChild(groove);
-
-    /* st: { ex: [0..1 на деталь], grey: 0..1, hl: 0..1 } */
-    return function render(st) {
-      var boxes = PARTS.map(function (pt, i) {
-        var k = st.ex[i], b = pt.b;
-        return { i: i, x: b[0] + pt.e[0] * k, y: b[1] + pt.e[1] * k, z: b[2] + pt.e[2] * k, w: b[3], h: b[4], d: b[5] };
-      });
-      // порядок отрисовки: дальние раньше (топологическая сортировка по разделяющим осям)
-      var order = [], used = {};
-      function behind(a, b) { return a.x + a.w <= b.x + 1e-6 || a.y + a.h <= b.y + 1e-6 || a.z + a.d <= b.z + 1e-6; }
-      while (order.length < boxes.length) {
-        var pick = null;
-        for (var i = 0; i < boxes.length && pick === null; i++) {
-          if (used[i]) continue;
-          var ok = true;
-          for (var j = 0; j < boxes.length; j++) {
-            if (j === i || used[j]) continue;
-            if (behind(boxes[j], boxes[i]) && !behind(boxes[i], boxes[j])) { ok = false; break; }
-          }
-          if (ok) pick = i;
-        }
-        if (pick === null) { // цикл — берём ближайший по сумме координат
-          var best = -1, bs = Infinity;
-          for (var q = 0; q < boxes.length; q++) if (!used[q]) { var s = boxes[q].x + boxes[q].y + boxes[q].z; if (s < bs) { bs = s; best = q; } }
-          pick = best;
-        }
-        used[pick] = true; order.push(pick);
-      }
-      order.forEach(function (idx) {
-        var bx = boxes[idx], pt = PARTS[idx], g = groups[idx];
-        svg.appendChild(g);
-        var x = bx.x, y = bx.y, z = bx.z, X = x + bx.w, Y = y + bx.h, Z = z + bx.d;
-        var faces = {
-          t: [[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]],
-          f: [[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]],
-          r: [[X, y, z], [X, y, Z], [X, Y, Z], [X, Y, z]]
-        };
-        var h = pt.hl ? st.hl : 0;
-        Array.prototype.forEach.call(g.childNodes, function (poly) {
-          var k = poly.dataset.k;
-          var c = mix(mix(pt.m[k], GREY[k], st.grey), GLOW[k], h);
-          poly.setAttribute('points', pts(faces[k]));
-          poly.setAttribute('fill', rgb(c));
-          poly.setAttribute('stroke', h > 0.5 ? 'rgba(180,255,236,0.9)' : 'rgba(0,0,0,0.45)');
-        });
-      });
-      // паз: тонкая полоса на внутренней грани правой боковины у задней стенки — видна только в разборе
-      var rs = boxes[5], gk = st.ex[5];
-      groove.setAttribute('points', pts([[rs.x, rs.y + 0.6, rs.z + 0.12], [rs.x, rs.y + 0.6, rs.z + 0.2], [rs.x, rs.y + 7.0, rs.z + 0.2], [rs.x, rs.y + 7.0, rs.z + 0.12]]));
-      groove.setAttribute('opacity', String(Math.max(0, Math.min(1, gk * 1.4 - 0.2)) * (1 - st.grey)));
-      svg.appendChild(groove);
-      return boxes;
-    };
-  }
-  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function fill(v) { var a = []; for (var i = 0; i < PARTS.length; i++) a.push(v); return a; }
-
-  /* ---------- история: сцена закреплена, шкаф реагирует на прокрутку ---------- */
-  var story = document.getElementById('story');
-  var storySvg = document.getElementById('storyCab');
-  var storyRender = cabinet(storySvg);
-  var chapters = story.querySelectorAll('.chapter');
-  var railBars = story.querySelectorAll('.rail i');
-  var tagsBox = document.getElementById('tags'), scan = document.getElementById('scan');
-  var tagEls = PARTS.map(function (pt, i) {
-    var el = document.createElement('span'); el.className = 'tag' + (pt.hl ? ' hl' : '');
-    el.textContent = String(i + 1).padStart(2, '0'); tagsBox.appendChild(el); return el;
-  });
-  var HL = PARTS.findIndex(function (p) { return p.hl; });
-  var vb = storySvg.viewBox.baseVal;
-
-  function place(boxes, st, chapter) {
-    var r = storySvg.getBoundingClientRect(), sr = story.querySelector('.story-stage').getBoundingClientRect();
-    // viewBox с preserveAspectRatio xMidYMid meet
-    var scale = Math.min(r.width / vb.width, r.height / vb.height);
-    var ox = r.left - sr.left + (r.width - vb.width * scale) / 2, oy = r.top - sr.top + (r.height - vb.height * scale) / 2;
-    function toPx(p) { return [ox + (p[0] - vb.x) * scale, oy + (p[1] - vb.y) * scale]; }
-    boxes.forEach(function (b, i) {
-      var c = toPx(P(b.x + b.w / 2, b.y + b.h / 2, b.z + b.d));
-      var el = tagEls[i], ex = st.ex[i];
-      el.style.left = c[0] + 'px'; el.style.top = c[1] + 'px';
-      var o;
-      if (chapter === 1) {
-        o = i === HL ? 1 : 0;
-        el.textContent = i === HL ? 'QR ✓ ' + PARTS[i].name + ' · ' + PARTS[i].size : '';
-      } else {
-        o = ex > 0.6 ? 1 : 0;
-        el.textContent = chapter === 0 ? PARTS[i].size : String(i + 1).padStart(2, '0');
-      }
-      el.style.opacity = o;
-    });
-    // рамка сканера вокруг выделенной двери
-    var b = boxes[HL], xs = [], ys = [];
-    [[b.x, b.y, b.z + b.d], [b.x + b.w, b.y, b.z + b.d], [b.x + b.w, b.y + b.h, b.z + b.d], [b.x, b.y + b.h, b.z + b.d], [b.x + b.w, b.y + b.h, b.z]].forEach(function (p) {
-      var q = toPx(P(p[0], p[1], p[2])); xs.push(q[0]); ys.push(q[1]);
-    });
-    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
-    scan.style.left = x0 + 'px'; scan.style.top = y0 + 'px'; scan.style.width = (x1 - x0) + 'px'; scan.style.height = (y1 - y0) + 'px';
-    scan.style.opacity = chapter === 1 ? st.hl : 0;
-  }
-
-  function stateFor(p) {
-    // p: 0..1 по высоте секции. 0–0.34 проблема, 0.34–0.62 решение, 0.62–1 сборка
-    var ch = p < 0.34 ? 0 : p < 0.62 ? 1 : 2, ex, grey, hl;
-    if (ch === 0) { ex = fill(1); grey = 1; hl = 0; }
-    else if (ch === 1) { var k = clamp((p - 0.34) / 0.1, 0, 1); ex = fill(1); grey = 1 - 0.55 * k; hl = k; }
-    else {
-      var a = clamp((p - 0.62) / 0.32, 0, 1); ex = [];
-      for (var i = 0; i < PARTS.length; i++) { var l = clamp((a - i * 0.07) / 0.44, 0, 1); ex.push(1 - ease(l)); }
-      grey = 0.45 * (1 - clamp(a * 1.6, 0, 1)); hl = 1 - clamp(a * 2, 0, 1);
-    }
-    return { ch: ch, st: { ex: ex, grey: grey, hl: hl } };
-  }
-
-  var currentCh = -1;
-  function setChapter(ch) {
-    if (ch === currentCh) return; currentCh = ch;
-    chapters.forEach(function (c, i) { c.classList.toggle('is-active', i === ch); });
-  }
-
-  if (calm) {
-    // без движения: обычный поток текста, шкаф собран, дверь подсвечена
-    story.classList.add('story-static');
-    storyRender({ ex: fill(0), grey: 0, hl: 0.8 });
-    tagEls.forEach(function (t) { t.style.opacity = 0; });
-  } else {
-    story.classList.add('is-pinned');
-    var ticking = false;
-    var update = function () {
-      ticking = false;
-      var r = story.getBoundingClientRect();
-      var total = r.height - window.innerHeight;
-      var p = clamp(-r.top / (total || 1), 0, 1);
-      var s = stateFor(p);
-      setChapter(s.ch);
-      var boxes = storyRender(s.st);
-      place(boxes, s.st, s.ch);
-      railBars.forEach(function (bar, i) {
-        var a = [0, 0.34, 0.62, 1], v = clamp((p - a[i]) / (a[i + 1] - a[i]), 0, 1);
-        bar.style.transform = 'scaleX(' + v + ')';
-      });
-    };
-    var onScroll = function () {
-      nav.classList.toggle('is-scrolled', window.scrollY > 8);
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    update();
-  }
-  window.addEventListener('scroll', function () { nav.classList.toggle('is-scrolled', window.scrollY > 8); }, { passive: true });
-
-  /* ---------- PWA ---------- */
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function () {}); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
 })();
 </script>
 <script>
