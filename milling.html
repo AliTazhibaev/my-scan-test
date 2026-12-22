@@ -29,15 +29,16 @@
     .nav a.back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--text-2); text-decoration: none; border: 1px solid var(--line-2); font-size: 14px; white-space: nowrap; }
 
     .wrap { max-width: 1440px; margin: 0 auto; padding: 16px 16px 112px; display: grid; gap: 12px; grid-template-columns: minmax(0,1fr);
-      grid-template-areas: "intro" "list" "size" "prof" "sec" "dims" "lay" "order"; }
+      grid-template-areas: "intro" "list" "prof" "sec" "size" "dims" "lay" "more" "order"; }
     .intro { grid-area: intro; padding: 4px 2px; }
     .intro h1 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
     .intro p { color: var(--text-2); margin-top: 6px; font-size: 14px; max-width: 48em; }
-    #cList { grid-area: list; } #cSize { grid-area: size; } #cProf { grid-area: prof; } #cSec { grid-area: sec; } #cDims { grid-area: dims; } #cLay { grid-area: lay; } #cOrder { grid-area: order; }
+    #cList { grid-area: list; } #cSize { grid-area: size; } #cProf { grid-area: prof; } #cSec { grid-area: sec; } #cDims { grid-area: dims; } #cLay { grid-area: lay; } #cOrder { grid-area: order; } #addMore { grid-area: more; }
+    #cList.one { display: none; }
     @media (min-width: 1000px) {
       .wrap { grid-template-columns: 440px minmax(0,1fr); column-gap: 24px; padding: 24px 24px 112px;
-        grid-template-areas: "intro intro" "list sec" "size sec" "prof sec" "dims sec" "lay sec" "order sec"; align-items: start; }
-      #cSec { position: sticky; top: 72px; grid-row: 2 / span 6; }
+        grid-template-areas: "intro intro" "list sec" "prof sec" "size sec" "dims sec" "lay sec" "more sec" "order sec"; align-items: start; }
+      #cSec { position: sticky; top: 72px; grid-row: 2 / span 7; }
       .intro h1 { font-size: 26px; }
     }
     .card { background: var(--bg-3); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; scroll-margin-top: 68px; }
@@ -103,8 +104,21 @@
     .sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
     .sec-head b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sec-head span { color: var(--text-3); font-size: 13px; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .stage { position: relative; height: 340px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
-    @media (min-width: 1000px) { .stage { height: calc(100vh - 470px); min-height: 360px; } }
+    .duo { display: grid; gap: 8px; }
+    #ed.look { pointer-events: none; }
+    .stage:has(#ed.look) .zoom { display: none; }
+    .sz { display: grid; grid-template-columns: 1fr 1fr 72px 44px; gap: 6px; margin-bottom: 6px; }
+    .sz-h { font-size: 13px; color: var(--text-2); margin-bottom: 5px; }
+    .sz .inp { text-align: center; padding: 0 4px; }
+    .sz .x { width: 44px; height: 46px; color: var(--text-3); }
+    #szBox { margin-top: 12px; }
+    #edTools { margin-top: 12px; }
+    .stage { position: relative; height: 240px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+    .duo.editing .stage { height: 340px; } .duo.editing .front { display: none; }
+    @media (min-width: 1000px) {
+      .duo { grid-template-columns: 5fr 7fr; } .duo .stage, .duo .front { height: calc(100vh - 380px); min-height: 340px; }
+      .duo.editing { grid-template-columns: 1fr; } .duo.editing .front { display: none; } .duo.editing .stage { height: calc(100vh - 520px); min-height: 320px; }
+    }
     #ed { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
     .zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
     .zoom button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(7,15,30,0.9); cursor: pointer; display: grid; place-items: center; font-size: 18px; }
@@ -118,7 +132,7 @@
     .warn { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-2); padding: 8px 10px; border-radius: 8px; background: rgba(227,168,79,0.08); border: 1px solid rgba(227,168,79,0.3); }
     .warn svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--warn); margin-top: 2px; }
     .facts { margin-top: 10px; color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
-    .front { position: relative; height: 260px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); margin-top: 12px; }
+    .front { position: relative; height: 260px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); }
     #fr { position: absolute; inset: 0; width: 100%; height: 100%; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); white-space: nowrap; text-decoration: none; }
@@ -178,40 +192,21 @@
 <main class="wrap">
   <header class="intro">
     <h1>Задание на фрезеровку для чпушника</h1>
-    <p>Выберите раздел (рифлёные, классика, неоклассика, хайтек) и вариант, или нарисуйте свой разрез. Укажите размер детали и количество. Получится лист с разрезом, видом спереди и списком: чпушнику не придётся переспрашивать.</p>
+    <p>Выберите фрезеровку, впишите размеры, отправьте лист чпушнику.</p>
   </header>
 
   <section class="card" id="cList" aria-labelledby="hList">
-    <h2 id="hList"><span class="n">1</span>Детали в задании<span class="aside" id="listSum"></span></h2>
+    <h2 id="hList">Фрезеровки в задании<span class="aside" id="listSum"></span></h2>
     <ul class="pos-list" id="posList"></ul>
     <div class="row">
-      <button type="button" class="btn btn-sm" id="addPos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить</button>
-      <button type="button" class="btn btn-sm" id="dupPos">Копия этой</button>
+      <button type="button" class="btn btn-sm" id="addPos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Другая фрезеровка</button>
+      <button type="button" class="btn btn-sm" id="dupPos">Копия</button>
       <button type="button" class="btn btn-sm" id="delPos">Удалить</button>
     </div>
   </section>
 
-  <section class="card" id="cSize" aria-labelledby="hSize">
-    <h2 id="hSize"><span class="n">2</span>Деталь</h2>
-    <div class="grid">
-      <label class="f"><span>Ширина</span><span class="unit" data-u="мм"><input class="inp" id="pW" type="number" inputmode="numeric" min="20" max="3000"></span></label>
-      <label class="f"><span>Высота</span><span class="unit" data-u="мм"><input class="inp" id="pH" type="number" inputmode="numeric" min="20" max="3000"></span></label>
-      <label class="f"><span>Толщина</span><span class="unit" data-u="мм"><input class="inp" id="pT" type="number" inputmode="decimal" min="3" max="80" list="thk"></span></label>
-      <datalist id="thk"><option value="16"><option value="18"><option value="19"><option value="22"><option value="25"></datalist>
-      <div class="f"><span id="qL">Количество, шт</span>
-        <div class="qty" role="group" aria-labelledby="qL">
-          <button type="button" id="qMinus" aria-label="Меньше">&minus;</button>
-          <input class="inp" id="pQ" type="number" inputmode="numeric" min="1" max="999" aria-labelledby="qL">
-          <button type="button" id="qPlus" aria-label="Больше">+</button>
-        </div>
-      </div>
-      <label class="f wide"><span>Название (необязательно)</span><input class="inp" id="pName" maxlength="40" placeholder="Например: фасад верхний"></label>
-      <div class="f wide"><span id="cL">Цвет на рисунке (только для вида)</span><div class="swatches" id="swatches" role="group" aria-labelledby="cL"></div></div>
-    </div>
-  </section>
-
   <section class="card" id="cProf" aria-labelledby="hProf">
-    <h2 id="hProf"><span class="n">3</span>Вид фрезеровки<span class="aside">раздел, потом вариант</span></h2>
+    <h2 id="hProf"><span class="n">1</span>Вид фрезеровки</h2>
     <div class="seg cats" id="cats" role="group" aria-label="Раздел"></div>
     <p class="hint" id="catHint" style="margin:8px 2px 10px"></p>
     <div class="gal" id="gal"></div>
@@ -222,15 +217,31 @@
     </div>
   </section>
 
+  <section class="card" id="cSize" aria-labelledby="hSize">
+    <h2 id="hSize"><span class="n">2</span>Размеры деталей<span class="aside" id="szSum"></span></h2>
+    <div class="sz sz-h" aria-hidden="true"><span>Ширина, мм</span><span>Высота, мм</span><span>Штук</span><span></span></div>
+    <div id="szRows"></div>
+    <div class="row">
+      <button type="button" class="btn btn-sm" id="szAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ещё размер</button>
+      <button type="button" class="btn btn-sm" id="szPaste" aria-expanded="false" aria-controls="szBox">Вставить списком</button>
+    </div>
+    <div id="szBox" hidden>
+      <label class="f"><span>Каждый размер с новой строки: ширина, высота, штук</span><textarea class="inp" id="szText" rows="5" placeholder="396 x 716 - 4&#10;596 x 716 - 2&#10;446 x 356"></textarea></label>
+      <div class="row"><button type="button" class="btn btn-sm btn-primary" id="szTake">Добавить в список</button></div>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <label class="f"><span>Толщина</span><span class="unit" data-u="мм"><input class="inp" id="pT" type="number" inputmode="decimal" min="3" max="80" list="thk"></span></label>
+      <datalist id="thk"><option value="16"><option value="18"><option value="19"><option value="22"><option value="25"></datalist>
+      <label class="f"><span>Название</span><input class="inp" id="pName" maxlength="40" placeholder="Необязательно"></label>
+      <div class="f wide"><span id="cL">Цвет на рисунке (только для вида)</span><div class="swatches" id="swatches" role="group" aria-labelledby="cL"></div></div>
+    </div>
+  </section>
+
   <section class="card" id="cSec" aria-labelledby="hSec">
     <h2 id="hSec" hidden>Разрез</h2>
     <div class="sec-head"><b id="secTitle"></b><span id="secSub"></span></div>
-    <div class="seg tools" role="group" aria-label="Что делать на разрезе" style="margin-bottom:8px">
-      <button type="button" data-mode="move" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M5.5 4 8 1.5 10.5 4M5.5 12 8 14.5 10.5 12M4 5.5 1.5 8 4 10.5M12 5.5 14.5 8 12 10.5"/></svg>Двигать</button>
-      <button type="button" data-mode="add" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>Точка</button>
-      <button type="button" data-mode="arc" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5c2 7 10 7 12 0"/></svg>Дуга</button>
-      <button type="button" data-mode="del" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Убрать</button>
-    </div>
+    <div class="duo">
+    <div class="front"><canvas id="fr" role="img" aria-label="Схема детали спереди"></canvas></div>
     <div class="stage" id="stage">
       <canvas id="ed" role="img" aria-label="Разрез фрезеровки"></canvas>
       <div class="zoom">
@@ -238,6 +249,21 @@
         <button type="button" id="zOut" aria-label="Мельче">&minus;</button>
         <button type="button" id="zFit" aria-label="Показать целиком"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
       </div>
+    </div>
+    </div>
+    <div class="facts" id="facts"></div>
+    <div class="warns" id="warns" aria-live="polite"></div>
+    <div class="bar2">
+    <button type="button" class="btn btn-sm" id="open3d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>Посмотреть в 3D</button>
+      <button type="button" class="btn btn-sm" id="edit" aria-expanded="false" aria-controls="edTools">Править разрез</button>
+      <button type="button" class="btn btn-sm" id="saveLib">В мои профили</button>
+    </div>
+    <div id="edTools" hidden>
+    <div class="seg tools" role="group" aria-label="Что делать на разрезе">
+      <button type="button" data-mode="move" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M5.5 4 8 1.5 10.5 4M5.5 12 8 14.5 10.5 12M4 5.5 1.5 8 4 10.5M12 5.5 14.5 8 12 10.5"/></svg>Двигать</button>
+      <button type="button" data-mode="add" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>Точка</button>
+      <button type="button" data-mode="arc" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5c2 7 10 7 12 0"/></svg>Дуга</button>
+      <button type="button" data-mode="del" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Убрать</button>
     </div>
     <div class="bar2">
       <button type="button" class="btn btn-sm" id="undo">Отменить</button>
@@ -247,7 +273,6 @@
     <div class="bar2">
       <button type="button" class="btn btn-sm" id="sym">Симметрично</button>
       <button type="button" class="btn btn-sm" id="flip">Отразить</button>
-      <button type="button" class="btn btn-sm" id="saveLib">В мои профили</button>
     </div>
     <div class="pt" id="ptBox" hidden>
       <label class="f"><span id="ptLab">Точка</span><span class="unit" data-u="мм"><input class="inp" id="ptX" type="number" inputmode="decimal" step="0.5" aria-label="От центра, мм"></span></label>
@@ -255,11 +280,11 @@
       <label class="f"><span>Радиус дуги</span><span class="unit" data-u="мм"><input class="inp" id="ptR" type="number" inputmode="decimal" step="0.5" min="0" placeholder="прямо"></span></label>
     </div>
     <p class="hint" id="edHint" style="margin-top:8px"></p>
-    <div class="warns" id="warns" aria-live="polite"></div>
+    </div>
   </section>
 
   <section class="card" id="cDims" aria-labelledby="hDims">
-    <h2 id="hDims"><span class="n">4</span>Размеры профиля и фреза</h2>
+    <h2 id="hDims"><span class="n">3</span>Размеры фрезеровки</h2>
     <div class="grid" id="prm"></div>
     <h3>Фреза</h3>
     <div class="grid">
@@ -285,7 +310,7 @@
   </section>
 
   <section class="card" id="cLay" aria-labelledby="hLay">
-    <h2 id="hLay"><span class="n">5</span><span id="layTitle">Где на детали</span><span class="aside">вид спереди</span></h2>
+    <h2 id="hLay"><span class="n">4</span><span id="layTitle">Где на детали</span></h2>
     <div class="seg" role="group" aria-label="Как идут канавки" id="layType">
       <button type="button" data-lay="v">Вдоль</button>
       <button type="button" data-lay="h">Поперёк</button>
@@ -295,13 +320,12 @@
       <button type="button" data-lay="edges">По кромке</button>
     </div>
     <div class="grid" id="layF" style="margin-top:12px"></div>
-    <div class="front"><canvas id="fr" role="img" aria-label="Схема детали спереди"></canvas></div>
-    <div class="facts" id="facts"></div>
-    <button type="button" class="btn btn-sm" id="open3d" style="margin-top:10px;width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>Посмотреть в 3D</button>
   </section>
 
+  <button type="button" class="btn" id="addMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ещё одна фрезеровка в этот заказ</button>
+
   <section class="card" id="cOrder" aria-labelledby="hOrd">
-    <h2 id="hOrd"><span class="n">6</span>Заказ</h2>
+    <h2 id="hOrd"><span class="n">5</span>Заказ</h2>
     <div class="grid">
       <label class="f wide"><span>Заказ или заказчик</span><input class="inp" id="oName" maxlength="60" placeholder="Например: Кухня, Асанова"></label>
       <label class="f"><span>Дата</span><input class="inp" id="oDate" type="date"></label>
@@ -313,7 +337,7 @@
 
 <div class="bar">
   <div class="sum"><b id="barSum"></b><span id="barSub"></span></div>
-  <button type="button" class="btn btn-primary" id="done">Готово: задание<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button type="button" class="btn btn-primary" id="done">Показать лист<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 
 <dialog id="dlg" aria-labelledby="dlgT">
@@ -849,7 +873,34 @@
     if (P.medal && P.medal !== 'none' && !medalContour(W, H, wf, P)) w.push('Медальон не помещается в филёнку: уменьшите отступ медальона.');
     return w;
   }
+  // Одна фрезеровка, много размеров: pos.more = [{w, h, qty}]. expand даёт отдельную деталь на каждый размер.
+  function expand(pos) {
+    return [pos].concat((pos.more || []).map(function (m) { var q = {}; for (var k in pos) if (k !== 'more') q[k] = pos[k]; q.w = m.w; q.h = m.h; q.qty = m.qty; return q; }));
+  }
+  function pieces(pos) { return expand(pos).reduce(function (a, q) { return a + q.qty; }, 0); }
+  function sizeText(p) { return nf(p.w) + ' × ' + nf(p.h); }
+  // Список размеров из текста: «396 x 716 - 2», «400х700х18 4 шт», строки из Excel. Ширина, высота, штук.
+  function parseSizes(text) {
+    var out = [], bad = 0;
+    String(text || '').split(/[\n;]+/).forEach(function (line) {
+      var l = line.replace(/^\s*\d{1,3}\s*[).:]\s+/, '').replace(/(\d),(\d)/g, '$1.$2').replace(/мм/gi, ' ');
+      if (!/\d/.test(l)) return;
+      var tri = /(\d+(?:\.\d+)?)\s*[xх×*]\s*(\d+(?:\.\d+)?)\s*[xх×*]\s*(\d+(?:\.\d+)?)/i.exec(l), n;
+      if (tri) n = [tri[1], tri[2]].concat(l.slice(tri.index + tri[0].length).match(/\d+(?:\.\d+)?/g) || []);
+      else n = l.match(/\d+(?:\.\d+)?/g) || [];
+      var w = +n[0], h = +n[1], q = n[2] == null ? 1 : Math.round(+n[2]);
+      if (w >= 20 && w <= 3000 && h >= 20 && h <= 3000 && q >= 1 && q <= 999) out.push({ w: w, h: h, qty: q }); else bad++;
+    });
+    return { sizes: out, bad: bad };
+  }
   function warnings(pos) {
+    var all = expand(pos), base = warnOne(all[0]);
+    if (all.length < 2) return base;
+    var out = base.slice();
+    all.slice(1).forEach(function (q) { warnOne(q).forEach(function (w) { if (base.indexOf(w) < 0) out.push('Размер ' + sizeText(q) + ': ' + w); }); });
+    return out;
+  }
+  function warnOne(pos) {
     sync(pos);
     var w = checks(pos.prof, pos.t);
     if (!(pos.w >= 20 && pos.h >= 20)) w.push('Проверьте размер детали.');
@@ -916,14 +967,19 @@
     return out;
   }
   function describe(pos, idx) {
-    var f = front(pos), L = millLength(pos), lines = [], cat = catOf(pos.prof);
-    lines.push('Деталь: ' + nf(pos.w) + ' × ' + nf(pos.h) + ' мм (ширина × высота), толщина ' + nf(pos.t) + ' мм, ' + pos.qty + ' шт');
+    var f = front(pos), all = expand(pos), many = all.length > 1, qty = pieces(pos), L = millLength(pos), sum = all.reduce(function (a, q) { return a + millLength(q) * q.qty; }, 0), lines = [], cat = catOf(pos.prof);
+    if (many) {
+      lines.push('Размеры (ширина × высота), толщина ' + nf(pos.t) + ' мм:');
+      all.forEach(function (q) { lines.push(sizeText(q) + ' мм, ' + q.qty + ' шт'); });
+    } else lines.push('Деталь: ' + nf(pos.w) + ' × ' + nf(pos.h) + ' мм (ширина × высота), толщина ' + nf(pos.t) + ' мм, ' + pos.qty + ' шт');
     lines.push('Вид: ' + (cat === 'own' ? 'свой' : catName(cat)) + ', ' + profName(pos.prof));
     profLines(pos.prof).forEach(function (l) { lines.push(l); });
     lines.push('На детали: ' + LAY_NAMES[pos.prof.place === 'frame' ? 'panel' : pos.prof.place === 'edge' ? 'edges' : pos.lay.type]);
-    f.facts.forEach(function (l) { lines.push(l); });
-    if (L > 0) lines.push('Длина фрезеровки: около ' + nf(L / 1000) + ' м на деталь, ' + nf(L * pos.qty / 1000) + ' м всего');
-    return { title: (idx + 1) + '. ' + (pos.name ? pos.name + ': ' : '') + fullName(pos.prof) + ', ' + pos.qty + ' шт', lines: lines };
+    f.facts.forEach(function (l) { lines.push((many && all.some(function (q) { return front(q).facts.indexOf(l) < 0; }) ? sizeText(pos) + ': ' : '') + l); });
+    // у остальных размеров пишем только то, что отличается
+    if (many) all.slice(1).forEach(function (q) { front(q).facts.forEach(function (l) { if (f.facts.indexOf(l) < 0) lines.push(sizeText(q) + ': ' + l); }); });
+    if (L > 0) lines.push('Длина фрезеровки: около ' + (many ? '' : nf(L / 1000) + ' м на деталь, ') + nf(sum / 1000) + ' м всего');
+    return { title: (idx + 1) + '. ' + (pos.name ? pos.name + ': ' : '') + fullName(pos.prof) + ', ' + qty + ' шт', lines: lines };
   }
   function row(pos, idx) {
     var m = metrics(pos.prof), pr = pos.prof, last;
@@ -936,7 +992,13 @@
     last = m.n > 1 ? nf(m.step) : (pr.place === 'edge' ? 'кромка' : (pos.lay.type === 'v' || pos.lay.type === 'h' || pos.lay.type === 'diag') && front(pos).lines.length > 1 ? nf(pos.lay.count > 0 && pos.lay.type !== 'diag' ? 0 : pos.lay.step) : '');
     return [String(idx + 1), nf(pos.w) + '×' + nf(pos.h), nf(pos.t), String(pos.qty), fullName(pr), toolShort(pr.tool), nf(m.width) + ' / ' + nf(m.depth), last];
   }
-  function totals(list) { var n = 0, L = 0; list.forEach(function (p) { n += p.qty; L += millLength(p) * p.qty; }); return { positions: list.length, pieces: n, meters: L / 1000 }; }
+  // Строки таблицы: каждый размер отдельно, номера 1.1, 1.2
+  function rows(list) {
+    var out = [];
+    list.forEach(function (p, i) { var all = expand(p); all.forEach(function (q, k) { var x = row(q, i); if (all.length > 1) x[0] = (i + 1) + '.' + (k + 1); out.push(x); }); });
+    return out;
+  }
+  function totals(list) { var n = 0, L = 0, z = 0; list.forEach(function (p) { expand(p).forEach(function (q) { z++; n += q.qty; L += millLength(q) * q.qty; }); }); return { positions: list.length, sizes: z, pieces: n, meters: L / 1000 }; }
   function fmtDate(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
   function orderText(order, list) {
     var t = totals(list), out = ['Задание на фрезеровку (ЧПУ)'];
@@ -1042,6 +1104,7 @@
     p.lay = lay;
     if (!(p.t > 0)) p.t = 18;
     p.qty = p.qty >= 1 ? Math.round(p.qty) : 1;
+    p.more = Array.isArray(p.more) ? p.more.filter(function (m) { return m && m.w >= 20 && m.h >= 20; }).map(function (m) { return { w: +m.w, h: +m.h, qty: m.qty >= 1 ? Math.round(m.qty) : 1 }; }) : [];
     if (!p.id) p.id = 'p' + Math.random().toString(36).slice(2, 9);
     if (!p.color) p.color = 'paint';
     if (typeof p.name !== 'string') p.name = '';
@@ -1116,7 +1179,7 @@
  root.ChpuCore = { sync: sync, isMold: isMold, SIDE_NAMES: SIDE_NAMES, TOOLS: TOOLS, COLORS: COLORS, PRESETS: PRESETS, PRM: PRM, CATS: CATS, LAY_DEF: LAY_DEF, LAY_NAMES: LAY_NAMES, ZONE_NAMES: ZONE_NAMES, PANEL_DEF: PANEL_DEF, TOOL2_DEF: TOOL2_DEF,
     TOP_NAMES: TOP_NAMES, MEDAL_NAMES: MEDAL_NAMES, preset: preset, shapeOf: shapeOf, catOf: catOf, catName: catName, panelOf: panelOf, makeProfile: makeProfile, layFor: layFor, newPos: newPos,
     presetPts: presetPts, basePts: basePts, arc: arc, flatten: flatten, copies: copies, metrics: metrics, checks: checks, front: front, evenRow: evenRow, frameRuns: frameRuns, frameDims: frameDims,
-    panelContour: panelContour, medalContour: medalContour, area: area, inPoly: inPoly, millLength: millLength, warnings: warnings, describe: describe, row: row, totals: totals, orderText: orderText,
+    panelContour: panelContour, medalContour: medalContour, area: area, inPoly: inPoly, millLength: millLength, warnings: warnings, describe: describe, row: row, rows: rows, expand: expand, pieces: pieces, sizeText: sizeText, parseSizes: parseSizes, totals: totals, orderText: orderText,
     plural: plural, nf: nf, fmtDate: fmtDate, profName: profName, fullName: fullName, toolText: toolText, toolShort: toolShort, toCustom: toCustom, constrain: constrain, symmetric: symmetric,
     flipProf: flipProf, sagFromR: sagFromR, clone: clone, migrateProf: migrateProf, migratePos: migratePos, heightField: heightField, polyLen: polyLen };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1163,13 +1226,16 @@
     if (k === 'h') { ctx.moveTo(x1, ext); ctx.lineTo(x1, y1 + (y1 > ext ? 5 : -5)); ctx.moveTo(x2, ext); ctx.lineTo(x2, y2 + (y2 > ext ? 5 : -5)); }
     else { ctx.moveTo(ext, y1); ctx.lineTo(x1 + (x1 > ext ? 5 : -5), y1); ctx.moveTo(ext, y2); ctx.lineTo(x2 + (x2 > ext ? 5 : -5), y2); }
     ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    if (th === DARK) { ctx.save(); ctx.strokeStyle = 'rgba(7,15,30,0.7)'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+    ctx.stroke();
     var a = Math.atan2(y2 - y1, x2 - x1), s = Math.min(7, len / 3);
     if (len > 4) { arrow(ctx, x2, y2, a, s); arrow(ctx, x1, y1, a + Math.PI, s); }
     ctx.font = '600 ' + (fs || 12) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var tw = ctx.measureText(label).width;
     ctx.translate((x1 + x2) / 2, (y1 + y2) / 2); if (k === 'v') ctx.rotate(-Math.PI / 2);
     var dx = len < tw + 10 ? len / 2 + tw / 2 + 6 : 0;
+    if (th === DARK) { ctx.fillStyle = th.chip; ctx.fillRect(dx - tw / 2 - 4, -(fs || 12) * 1.4 - 1, tw + 8, (fs || 12) + 5); }
     ctx.fillStyle = th.text; ctx.fillText(label, dx, -(fs || 12) * 0.75);
     ctx.restore();
   }
@@ -1194,7 +1260,7 @@
     var padL = dimsOn ? 56 : 4, padR = dimsOn ? 64 : 4, padT = dimsOn ? (m.n > 1 ? 64 : 42) : 4, padB = dimsOn ? 18 : 4;
     if (pos.prof.place === 'frame') {
       x0 = -Math.max(2, pos.t * 0.25); x1 = Math.max(m.width, 4) + Math.max(m.width * 0.3, 14, pos.t * 0.8);
-      if (dimsOn) { padT = C.frameDims(pos.prof).total ? 120 : 88; padR = 56; }
+      if (dimsOn) { padT = C.frameDims(pos.prof).total ? 120 : 88; padR = 112; padB = 30; }
     }
     var sc = Math.min((w - padL - padR) / (x1 - x0), (h - padT - padB) / (y1 - y0));
     return { sc: sc, cx: (x0 + x1) / 2 - (padL - padR) / 2 / sc, cy: (y0 + y1) / 2 - (padT - padB) / 2 / sc };
@@ -1299,7 +1365,7 @@
       var gp = prof.prm, gx = X(gp.f - gp.b), gy = Y(pos.t - gp.q);
       ctx.fillStyle = th.bg; ctx.fillRect(gx, gy, X(gp.f) - gx + 1, Y(pos.t) - gy + 2);
       ctx.strokeStyle = th.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx, Y(pos.t)); ctx.lineTo(gx, gy); ctx.lineTo(X(gp.f), gy); ctx.stroke();
-      if (opt.dims) label(ctx, X(gp.f) + 6, Y(pos.t) + (opt.fs || 12) * 0.9, 'четверть ' + C.nf(gp.b) + '×' + C.nf(gp.q), th, (opt.fs || 12) - 2, 'left');
+      if (opt.dims) label(ctx, X(gp.f) + 6, Y(pos.t) - (opt.fs || 12) * 0.9, 'четверть ' + C.nf(gp.b) + '×' + C.nf(gp.q), th, (opt.fs || 12) - 2, 'left');
     }
     if (opt.handles) {
       b0.forEach(function (p, i) {
@@ -1320,16 +1386,17 @@
     var tight = D.chain.some(function (c) { return X(c.b) - X(c.a) < c.label.length * fs * 0.6; }), lift = tight ? 18 : 0;
     D.chain.forEach(function (c, i) { var yy = top - 22 - (tight ? (i % 3) * lift : 0); dim(ctx, X(c.a), yy, X(c.b), yy, c.label, th, 'h', top - 3, fs); });
     if (D.total) dim(ctx, X(D.total.a), top - 48 - 2 * lift, X(D.total.b), top - 48 - 2 * lift, D.total.label, th, 'h', top - 26, fs);
+    var joined = {};
     D.depths.forEach(function (d) {
       var xx = d.field ? X(d.x) + 30 : X(d.x);
       if (d.up) label(ctx, xx, top - 36 + fs, 'выступ ' + d.label, th, fs - 1);
-      else if (d.field) { dim(ctx, xx, Y(0), xx, Y(d.y), d.label, th, 'v', X(d.x) + 4, fs); label(ctx, xx + 12, Y(d.y) - fs * 0.9, (C.shapeOf(prof.kind) === 'fr_glass' ? 'вырез ' : C.shapeOf(prof.kind) === 'fr_pocket' ? 'глубина выборки ' : 'глубина филёнки ') + d.label, th, fs - 1, 'left'); }
-      else label(ctx, xx, Y(d.y) + fs + 4, 'глубина ' + d.label, th, fs - 1);
+      else if (d.field) { dim(ctx, xx, Y(0), xx, Y(d.y), d.label, th, 'v', X(d.x) + 4, fs); label(ctx, xx + 12, Y(d.y) - fs * 0.9, (box.w < 420 ? 'глубина ' : C.shapeOf(prof.kind) === 'fr_glass' ? 'вырез ' : C.shapeOf(prof.kind) === 'fr_pocket' ? 'глубина выборки ' : 'глубина филёнки ') + d.label, th, fs - 1, 'left'); }
+      else { var ar = null; for (var q = 0; q < b0.length - 1; q++) if (b0[q][2]) { var AA = C.arc(b0[q], b0[q + 1], b0[q][2]); if (AA && Math.abs(AA.bx - d.x) < 0.6) { ar = AA; joined[q] = 1; } } label(ctx, xx, Y(d.y) + fs + 4, 'глубина ' + d.label + (ar ? ', R' + C.nf(ar.r) : ''), th, fs - 1); }
     });
-    for (var i = 0; i < b0.length - 1; i++) if (b0[i][2]) { var A2 = C.arc(b0[i], b0[i + 1], b0[i][2]); if (A2 && A2.r < 40) label(ctx, X(A2.bx) + (b0[i][2] > 0 ? 10 : -10), Y(A2.by) + (b0[i][2] > 0 ? 14 : -12), 'R' + C.nf(A2.r), th, fs - 2); }
+    for (var i = 0; i < b0.length - 1; i++) if (b0[i][2] && !joined[i]) { var A2 = C.arc(b0[i], b0[i + 1], b0[i][2]); if (A2 && A2.r < 40) label(ctx, X(A2.bx) + (b0[i][2] > 0 ? 10 : -10), Y(A2.by) + (b0[i][2] > 0 ? 14 : -12), 'R' + C.nf(A2.r), th, fs - 2); }
     if (prof.kind === 'custom' && opt.numbers) b0.forEach(function (p, i) { label(ctx, X(p[0]) + 10, Y(p[1]) - 12, String(i + 1), th, fs - 2, 'left'); });
-    label(ctx, X(0) + 6, Y(pos.t) - fs, 'край фасада', th, fs - 2, 'left');
-    label(ctx, box.x + box.w - 44, Y(pos.t) - fs, 'к центру', th, fs - 2);
+    label(ctx, X(0) + 4, Y(pos.t) + fs + 2, 'край фасада', th, fs - 2, 'left');
+    label(ctx, box.x + box.w - 44, Y(pos.t) + fs + 2, 'к центру', th, fs - 2);
   }
 
   // ---------- схема спереди
@@ -1406,29 +1473,33 @@
     st.list.forEach(function (p, i) {
       var li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.className = 'pos'; if (p.id === st.sel) b.setAttribute('aria-current', 'true');
-      b.innerHTML = '<canvas aria-hidden="true"></canvas><span class="pos-t"><b>' + (i + 1) + '. ' + esc(p.name || C.fullName(p.prof)) + '</b><span>' + C.nf(p.w) + ' × ' + C.nf(p.h) + ' × ' + C.nf(p.t) + ' мм · ' + p.qty + ' шт</span></span>';
-      b.addEventListener('click', function () { st.sel = p.id; hist = { u: [], r: [] }; sel = -1; view = null; curCat = null; renderAll(); });
+      b.innerHTML = '<canvas aria-hidden="true"></canvas><span class="pos-t"><b>' + (i + 1) + '. ' + esc(p.name || C.fullName(p.prof)) + '</b><span>' + C.sizeText(p) + ((p.more || []).length ? ' и ещё ' + p.more.length : '') + ' мм · ' + C.pieces(p) + ' шт</span></span>';
+      b.addEventListener('click', function () { st.sel = p.id; hist = { u: [], r: [] }; sel = -1; view = null; curCat = null; renderAll(); toTop(); });
       li.appendChild(b); ul.appendChild(li);
       thumbSection(b.querySelector('canvas'), p, 52, 36);
     });
     $('delPos').disabled = st.list.length < 2;
     var t = C.totals(st.list);
     $('listSum').textContent = t.pieces + ' шт';
-    $('barSum').textContent = st.list.length + ' ' + C.plural(st.list.length, 'позиция', 'позиции', 'позиций') + ', ' + t.pieces + ' шт';
+    $('cList').classList.toggle('one', st.list.length < 2);
+    $('szSum').textContent = C.pieces(cur()) + ' шт';
+    $('barSum').textContent = t.pieces + ' ' + C.plural(t.pieces, 'деталь', 'детали', 'деталей');
     $('barSub').textContent = t.meters > 0 ? 'фрезеровка ' + C.nf(t.meters) + ' м' : '';
   }
-  $('addPos').addEventListener('click', function () {
-    var c = cur(), p = C.newPos('fl_ball'); if (c) { p.t = c.t; p.color = c.color; p.prof = C.clone(c.prof); p.lay = C.clone(c.lay); }
-    st.list.push(p); st.sel = p.id; hist = { u: [], r: [] }; sel = -1; view = null; renderAll(); toast('Добавлена деталь ' + st.list.length + ' с тем же профилем');
-  });
+  function toTop() { $('cProf').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function addPos() {
+    var c = cur(), p = C.newPos('fl_ball'); p.t = c.t; p.color = c.color; p.prof = C.clone(c.prof); p.lay = C.clone(c.lay);
+    st.list.push(p); st.sel = p.id; hist = { u: [], r: [] }; sel = -1; view = null; curCat = null; renderAll(); toTop(); toast('Фрезеровка ' + st.list.length + ': выберите вид и впишите размеры');
+  }
+  $('addPos').addEventListener('click', addPos); $('addMore').addEventListener('click', addPos);
   $('dupPos').addEventListener('click', function () {
     var p = C.clone(cur()); p.id = 'p' + Math.random().toString(36).slice(2, 9);
-    st.list.splice(st.list.indexOf(cur()) + 1, 0, p); st.sel = p.id; hist = { u: [], r: [] }; renderAll(); toast('Сделана копия: поменяйте размер');
+    st.list.splice(st.list.indexOf(cur()) + 1, 0, p); st.sel = p.id; hist = { u: [], r: [] }; renderAll(); toast('Сделана копия');
   });
   $('delPos').addEventListener('click', function () {
     if (st.list.length < 2) return;
     var i = st.list.indexOf(cur());
-    if (!confirm('Удалить деталь ' + (i + 1) + '?')) return;
+    if (!confirm('Удалить фрезеровку ' + (i + 1) + ' со всеми размерами?')) return;
     st.list.splice(i, 1); st.sel = st.list[Math.max(0, i - 1)].id; hist = { u: [], r: [] }; sel = -1; view = null; renderAll();
   });
 
@@ -1437,9 +1508,49 @@
     $(id).addEventListener('input', function () { var v = parseFloat(this.value); if (isFinite(v) && v >= min && v <= max) { cur()[key] = v; if (key === 't') view = null; renderLive(); } });
     $(id).addEventListener('blur', function () { this.value = cur()[key]; });
   }
-  bindNum('pW', 'w', 20, 3000); bindNum('pH', 'h', 20, 3000); bindNum('pT', 't', 3, 80); bindNum('pQ', 'qty', 1, 999);
-  $('qMinus').addEventListener('click', function () { var p = cur(); if (p.qty > 1) { p.qty--; $('pQ').value = p.qty; renderLive(); } });
-  $('qPlus').addEventListener('click', function () { var p = cur(); if (p.qty < 999) { p.qty++; $('pQ').value = p.qty; renderLive(); } });
+  bindNum('pT', 't', 3, 80);
+  // Список размеров: первая строка сама деталь, остальные в p.more
+  function sizeAt(i) { var p = cur(); return i ? p.more[i - 1] : p; }
+  function renderSizes(focus) {
+    var p = cur(), box = $('szRows'); if (!p.more) p.more = []; box.innerHTML = '';
+    [p].concat(p.more).forEach(function (_, i, all) {
+      var d = document.createElement('div'); d.className = 'sz';
+      d.innerHTML = [['w', 'Ширина', 20, 3000], ['h', 'Высота', 20, 3000], ['qty', 'Штук', 1, 999]].map(function (a) {
+        return '<input class="inp" type="number" inputmode="' + (a[0] === 'qty' ? 'numeric' : 'decimal') + '" data-s="' + a[0] + '" min="' + a[2] + '" max="' + a[3] + '" aria-label="' + a[1] + ', размер ' + (i + 1) + '" value="' + sizeAt(i)[a[0]] + '">';
+      }).join('') + '<button type="button" class="x" aria-label="Убрать размер ' + (i + 1) + '"' + (all.length < 2 ? ' disabled style="visibility:hidden"' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      d.querySelectorAll('input').forEach(function (el) {
+        el.addEventListener('focus', function () { el.select(); });
+        el.addEventListener('input', function () { var v = parseFloat(el.value); if (isFinite(v) && v >= +el.min && v <= +el.max) { sizeAt(i)[el.dataset.s] = el.dataset.s === 'qty' ? Math.round(v) : v; renderLive(); } });
+        el.addEventListener('blur', function () { var z = el.isConnected && sizeAt(i); if (z) el.value = z[el.dataset.s]; });
+        el.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter') return; e.preventDefault();
+          var n = el.nextElementSibling; if (n && n.tagName === 'INPUT') n.focus(); else if (i === all.length - 1) addSize(); else d.nextElementSibling.querySelector('input').focus();
+        });
+        el.addEventListener('paste', function (e) {
+          var t = (e.clipboardData || window.clipboardData).getData('text'); if (!/\d\D+\d/.test(t)) return;
+          var R = C.parseSizes(t); if (!R.sizes.length) return; e.preventDefault();
+          var f = R.sizes.shift(), c = sizeAt(i); c.w = f.w; c.h = f.h; c.qty = f.qty; p.more.splice.apply(p.more, [i, 0].concat(R.sizes)); renderSizes(); renderLive();
+        });
+      });
+      d.querySelector('button').addEventListener('click', function () {
+        if (i) p.more.splice(i - 1, 1); else { var m = p.more.shift(); p.w = m.w; p.h = m.h; p.qty = m.qty; }
+        renderSizes(); renderLive();
+      });
+      box.appendChild(d);
+    });
+    if (focus) box.lastChild.querySelector('input').focus();
+  }
+  function addSize() { var p = cur(), l = sizeAt(p.more.length); p.more.push({ w: l.w, h: l.h, qty: 1 }); renderSizes(true); renderLive(); }
+  $('szAdd').addEventListener('click', addSize);
+  $('szPaste').addEventListener('click', function () { var o = $('szBox').hidden; $('szBox').hidden = !o; this.setAttribute('aria-expanded', String(o)); if (o) $('szText').focus(); });
+  $('szTake').addEventListener('click', function () {
+    var R = C.parseSizes($('szText').value), p = cur(), n = R.sizes.length;
+    if (!n) { toast('Не нашёл размеров. Напишите так: 396 x 716 - 4'); return; }
+    // нетронутую строку-образец 400 × 700, 1 шт заменяем
+    if (!p.more.length && p.w === 400 && p.h === 700 && p.qty === 1) { var f = R.sizes.shift(); p.w = f.w; p.h = f.h; p.qty = f.qty; }
+    p.more = p.more.concat(R.sizes); $('szText').value = ''; $('szBox').hidden = true; $('szPaste').setAttribute('aria-expanded', 'false');
+    renderSizes(); renderLive(); toast('Добавлено размеров: ' + n + (R.bad ? '. Не понял строк: ' + R.bad + ', проверьте' : ''));
+  });
   $('pName').addEventListener('input', function () { cur().name = this.value.trim(); renderLive(); });
   C.COLORS.forEach(function (c) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c.c; b.dataset.c = c.id; b.setAttribute('aria-label', c.name); b.title = c.name;
@@ -1475,13 +1586,13 @@
     if (id === 'custom') {
       if (p.prof.place === 'frame') { p.prof = C.makeProfile('rect'); C.toCustom(p.prof); p.lay = C.layFor('rect'); }
       else if (p.prof.kind !== 'custom') C.toCustom(p.prof);
-      p.prof.libId = null; setMode('move'); toast('Двигайте точки на разрезе. «Точка» добавляет, «Дуга» скругляет');
+      p.prof.libId = null; setMode('move'); setEdit(true); toast('Двигайте точки на разрезе. «Точка» добавляет, «Дуга» скругляет');
     } else if (id === 'custom_frame') {
       if (p.prof.place !== 'frame') { p.prof = C.makeProfile('cl_panel'); p.lay = C.layFor('cl_panel'); }
       if (p.prof.kind !== 'custom') C.toCustom(p.prof);
-      p.prof.libId = null; setMode('move'); toast('Слева край фасада, справа к центру. Последняя точка: начало филёнки');
+      p.prof.libId = null; setMode('move'); setEdit(true); toast('Слева край фасада, справа к центру. Последняя точка: начало филёнки');
     } else {
-      p.prof = C.makeProfile(id);
+      setEdit(false); p.prof = C.makeProfile(id);
       var P = C.preset(id);
       if (P.layo || P.place === 'frame' || P.cat !== 'base') p.lay = C.layFor(id);
       else { var lt = P.lay; if (lt === 'edges' || p.lay.type === 'edges' || p.lay.type === 'panel') p.lay.type = lt; }
@@ -1682,6 +1793,12 @@
     arc: 'Нажмите на прямой участок: он станет дугой. Нажмите на дугу: снова прямая.',
     del: 'Нажмите на точку, чтобы убрать её. Крайние точки не убираются.'
   };
+  var editing = false;
+  function setEdit(on) {
+    editing = on; $('edTools').hidden = !on; ed.classList.toggle('look', !on); document.querySelector('.duo').classList.toggle('editing', on);
+    $('edit').setAttribute('aria-expanded', String(on)); $('edit').textContent = on ? 'Закончить правку' : 'Править разрез'; if (!on) sel = -1; view = null;
+  }
+  $('edit').addEventListener('click', function () { setEdit(!editing); drawEditor(); renderInfo(); });
   function setMode(m) {
     mode = m; document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
     $('edHint').textContent = HINTS[m]; ed.style.cursor = m === 'move' ? 'grab' : 'crosshair';
@@ -1698,9 +1815,9 @@
   function drawEditor() {
     var F = fitCanvas(ed), p = cur(); edBox = F;
     if (!view) view = fitView(p, F.w, F.h, true);
-    drawSection(F.c, p, { x: 0, y: 0, w: F.w, h: F.h }, { view: view, grid: true, dims: true, handles: true, sel: sel, numbers: true });
+    drawSection(F.c, p, { x: 0, y: 0, w: F.w, h: F.h }, { view: view, grid: true, dims: true, handles: editing, tool: editing, sel: sel, numbers: true });
     var m = C.metrics(p.prof);
-    $('secTitle').textContent = (st.list.indexOf(p) + 1) + '. ' + C.fullName(p.prof);
+    $('secTitle').textContent = (st.list.length > 1 ? (st.list.indexOf(p) + 1) + '. ' : '') + C.fullName(p.prof);
     $('secSub').textContent = p.prof.place === 'frame' ? 'от края ' + C.nf(m.width) + ' · глубина ' + C.nf(m.depth) + ' мм' : (p.prof.place === 'edge' ? 'кромка ' : 'ширина ') + C.nf(m.width) + ' · глубина ' + C.nf(m.depth) + ' мм';
     $('edHint').textContent = (p.prof.place === 'frame' ? 'Разрез от края фасада: слева кромка, вправо к центру. Последняя точка начинает филёнку. ' : '') + HINTS[mode];
     ed.setAttribute('aria-label', 'Разрез: ' + C.profName(p.prof) + ', ширина ' + C.nf(m.width) + ' мм, глубина ' + C.nf(m.depth) + ' мм');
@@ -1838,7 +1955,7 @@
   }
   function fillForm() {
     var p = cur();
-    [['pW', 'w'], ['pH', 'h'], ['pT', 't'], ['pQ', 'qty']].forEach(function (a) { $(a[0]).value = p[a[1]]; });
+    $('pT').value = p.t; renderSizes();
     $('pName').value = p.name || '';
     document.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === p.color)); });
   }
@@ -1867,7 +1984,7 @@
     var meta = [C.fmtDate(o.date), o.phone ? 'тел. ' + o.phone : ''].filter(Boolean).join('   ·   ');
     ctx.font = '400 26px ' + FONT;
     if (meta) { if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText(meta, PAD, y + 28); } y += 40; }
-    if (draw) { ctx.fillStyle = '#10141c'; ctx.font = '500 26px ' + FONT; ctx.fillText('Позиций: ' + t.positions + '   ·   деталей: ' + t.pieces + ' шт' + (t.meters > 0 ? '   ·   фрезеровка около ' + C.nf(t.meters) + ' м' : ''), PAD, y + 30); }
+    if (draw) { ctx.fillStyle = '#10141c'; ctx.font = '500 26px ' + FONT; ctx.fillText((t.positions > 1 ? 'Видов фрезеровки: ' + t.positions + '   ·   ' : '') + 'Деталей: ' + t.pieces + ' шт' + (t.meters > 0 ? '   ·   фрезеровка около ' + C.nf(t.meters) + ' м' : ''), PAD, y + 30); }
     return y + 52 - y0;
   }
   function posBlock(ctx, pos, i, y, draw) {
@@ -1876,13 +1993,13 @@
     y += 26; ctx.font = '700 34px ' + FONT;
     wrap(ctx, d.title, w).forEach(function (l) { if (draw) { ctx.fillStyle = '#10141c'; ctx.fillText(l, PAD, y + 34); } y += 44; });
     // разрез крупно
-    var isFr = pos.prof.place === 'frame';
+    var isFr = pos.prof.place === 'frame', szNote = (pos.more || []).length ? '. Показан ' + C.sizeText(pos) + ', остальные в списке' : '';
     ctx.font = '600 22px ' + FONT; if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText(isFr ? 'Разрез от края фасада к центру (половина), размеры от края, мм' : 'Разрез (вид с торца), мм', PAD, y + 24); } y += 36;
     var sh = 460;
     if (draw) { ctx.save(); ctx.scale(2, 2); drawSection(ctx, pos, { x: PAD / 2, y: y / 2, w: w / 2, h: sh / 2 }, { dims: true, paper: true, grid: true, numbers: true, fs: 12 }); ctx.restore(); ctx.strokeStyle = '#d5d9e0'; ctx.lineWidth = 2; ctx.strokeRect(PAD, y, w, sh); }
     y += sh + 22;
     // схема спереди
-    ctx.font = '600 22px ' + FONT; if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText(isFr ? 'Вид спереди: филёнка и углы, мм' : 'Где на детали (вид спереди), мм', PAD, y + 24); } y += 36;
+    ctx.font = '600 22px ' + FONT; if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText(isFr ? ('Вид спереди: филёнка и углы, мм') + szNote : 'Где на детали (вид спереди), мм' + szNote, PAD, y + 24); } y += 36;
     var fh = Math.min(isFr ? 640 : 560, Math.max(300, w * 0.6 * pos.h / pos.w + 100)), shot = snapOf(pos), fw2 = shot ? w * 0.56 : w;
     if (draw) { ctx.save(); ctx.scale(2, 2); drawFront(ctx, pos, { x: PAD / 2, y: y / 2, w: fw2 / 2, h: fh / 2 }, { paper: true, fs: 12 }); ctx.restore(); }
     if (shot && draw) {
@@ -1916,7 +2033,7 @@
       y += h;
     }
     rowDraw(head, true, true);
-    st.list.forEach(function (p, i) { rowDraw(C.row(p, i), false, false); });
+    C.rows(st.list).forEach(function (c) { rowDraw(c, false, false); });
     return y + 20 - y0;
   }
   function footBlock(ctx, y, draw) {
@@ -2092,7 +2209,7 @@
 
   var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { view = null; drawEditor(); renderInfo(); }, 80); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawEditor(); });
-  setMode('move');
+  setMode('move'); setEdit(false);
   renderAll();
 })();
 </script>
