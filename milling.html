@@ -265,6 +265,16 @@
       <button type="button" data-mode="arc" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5c2 7 10 7 12 0"/></svg>Дуга</button>
       <button type="button" data-mode="del" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Убрать</button>
     </div>
+    <div class="pt" id="cutBox" hidden>
+      <label class="f"><span>Срезать угол на</span><span class="unit" data-u="мм"><input class="inp" id="cutS" type="number" inputmode="decimal" step="0.5" min="0.1" max="60" value="1"></span></label>
+      <button type="button" class="btn btn-sm" id="cutC" style="align-self:end;height:44px">Фаска</button>
+      <button type="button" class="btn btn-sm" id="cutR" style="align-self:end;height:44px">Скруглить</button>
+    </div>
+    <div class="pt" id="ptBox" hidden>
+      <label class="f"><span id="ptLab">Точка</span><span class="unit" data-u="мм"><input class="inp" id="ptX" type="number" inputmode="decimal" step="0.5" aria-label="От центра, мм"></span></label>
+      <label class="f"><span>Глубина</span><span class="unit" data-u="мм"><input class="inp" id="ptY" type="number" inputmode="decimal" step="0.5" min="0"></span></label>
+      <label class="f"><span>Радиус дуги</span><span class="unit" data-u="мм"><input class="inp" id="ptR" type="number" inputmode="decimal" step="0.5" min="0" placeholder="прямо"></span></label>
+    </div>
     <div class="bar2">
       <button type="button" class="btn btn-sm" id="undo">Отменить</button>
       <button type="button" class="btn btn-sm" id="redo">Вернуть</button>
@@ -273,11 +283,6 @@
     <div class="bar2">
       <button type="button" class="btn btn-sm" id="sym">Симметрично</button>
       <button type="button" class="btn btn-sm" id="flip">Отразить</button>
-    </div>
-    <div class="pt" id="ptBox" hidden>
-      <label class="f"><span id="ptLab">Точка</span><span class="unit" data-u="мм"><input class="inp" id="ptX" type="number" inputmode="decimal" step="0.5" aria-label="От центра, мм"></span></label>
-      <label class="f"><span>Глубина</span><span class="unit" data-u="мм"><input class="inp" id="ptY" type="number" inputmode="decimal" step="0.5" min="0"></span></label>
-      <label class="f"><span>Радиус дуги</span><span class="unit" data-u="мм"><input class="inp" id="ptR" type="number" inputmode="decimal" step="0.5" min="0" placeholder="прямо"></span></label>
     </div>
     <p class="hint" id="edHint" style="margin-top:8px"></p>
     </div>
@@ -303,6 +308,7 @@
       <div id="t3Box">
         <label class="check"><input type="checkbox" id="t3On">Углы добрать тонкой фрезой</label>
         <div class="grid" id="t3F"><label class="f"><span>Диаметр фрезы для углов</span><span class="unit" data-u="мм"><input class="inp" id="t3D" type="number" inputmode="decimal" min="1" max="40" step="0.5"></span><small id="t3H"></small></label></div>
+        <button type="button" class="btn btn-sm" id="t3Fit" style="margin-top:8px" hidden></button>
       </div>
     </div>
     <div id="repBox">
@@ -820,15 +826,16 @@
     var m = metrics(prof), R = m.runs[m.runs.length - 1], rs = shapeOf(prof.kind) === 'fr_raise', w = rs ? prof.prm.w : R ? R.b - R.a : 0;
     return Math.max(rs || m.field > 0.01 ? endR(prof) : 0, prof.tool.type === 'shape' && !isMold(prof) && (rs || m.field > 0.01) ? prof.tool.d / 2 - w : 0);
   }
+  function hasWall(prof) { var b = basePts(prof), n = b.length, a = b[n - 2], c = b[n - 1]; return !!a && !a[2] && Math.abs(a[0] - c[0]) < 0.02 && c[1] - a[1] > 0.1; }
   function frameBands(prof) {
-    var m = metrics(prof), P = panelOf(prof), mold = isMold(prof), v = prof.tool.type === 'v' && !isPocket(prof), round = P.corner === 'round', cr = Math.max(0, +P.cr || 0), t2 = minR(prof), raise = shapeOf(prof.kind) === 'fr_raise', shaped = isShaped(P), base = null;
+    var m = metrics(prof), P = panelOf(prof), mold = isMold(prof), v = prof.tool.type === 'v' && !isPocket(prof), wall = hasWall(prof), round = P.corner === 'round', cr = Math.max(0, +P.cr || 0), t2 = minR(prof), raise = shapeOf(prof.kind) === 'fr_raise', shaped = isShaped(P), base = null;
     return m.runs.map(function (r, i) {
       var b = Math.min(r.b, m.width), last = i === m.runs.length - 1, B;
       if (last && (r.field || m.width - b < 0.4)) b = m.width;
       B = { a: Math.min(r.a, b), b: b, tb: m.runs[0].a, depth: r.depth, field: !!r.field, ri: 0 };
       if (r.up > 0.01) B.mode = round ? 'round' : 'miter';
       else if (raise) { B.mode = v && !round ? 'miter' : 'round'; B.field = true; }
-      else if (r.field) B.mode = round || !v || mold ? 'round' : 'miter';
+      else if (r.field) B.mode = round || !v || mold || wall ? 'round' : 'miter';
       else B.mode = round && !(m.field > 0.01) ? 'round' : v ? 'miter' : 'path';
       if (B.mode === 'round') B.ri = !round ? t2 : m.field > 0.01 && !raise ? Math.max(cr, t2) : cr;
       // отдельный паз на рамке классики: свой внутренний радиус
@@ -1239,6 +1246,34 @@
     if (prof.place === 'edge') p[n - 1][0] = 0; else p[n - 1][1] = 0;
     return prof;
   }
+  // Срезать угол в точке i: kind 'cut' фаска (size по каждой стороне), 'round' скругление радиусом size.
+  // Возвращает {size, at} (size уменьшен, если не помещается) или {err}.
+  function cutCorner(prof, i, kind, size) {
+    toCustom(prof);
+    var p = prof.pts, n = p.length, q = p[i], a = p[i - 1], b = p[i + 1], fr = prof.place === 'frame', BIG = 1e4;
+    if (!q || !(size > 0)) return { err: 'size' };
+    if ((a && a[2]) || (b && q[2])) return { err: 'arc' };
+    var va = !a, vb = !b;
+    // за крайними точками деталь продолжается: торец, лицо или поле филёнки
+    if (va) a = fr ? [0, q[1] + BIG] : [q[0] - BIG, 0];
+    if (vb) b = prof.place === 'edge' ? [0, q[1] + BIG] : [q[0] + BIG, q[1]];
+    var la = Math.hypot(a[0] - q[0], a[1] - q[1]), lb = Math.hypot(b[0] - q[0], b[1] - q[1]);
+    if (la < 0.02 || lb < 0.02) return { err: 'flat' };
+    var u = [(a[0] - q[0]) / la, (a[1] - q[1]) / la], v = [(b[0] - q[0]) / lb, (b[1] - q[1]) / lb], cr = u[0] * v[1] - u[1] * v[0], turn = Math.PI - Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1])));
+    if (turn < 0.05 || turn > 3.1) return { err: 'flat' };
+    var k = kind === 'round' ? Math.tan(turn / 2) : 1, leg = Math.min(size * k, la, lb), out = leg / k;
+    var A = [r2(q[0] + u[0] * leg), r2(q[1] + u[1] * leg), 0], B = [r2(q[0] + v[0] * leg), r2(q[1] + v[1] * leg), 0];
+    if (kind === 'round') { var c = Math.hypot(B[0] - A[0], B[1] - A[1]) / 2, sg = out - Math.sqrt(Math.max(0, out * out - c * c)); A[2] = Math.round((cr > 0 ? 1 : -1) * sg * 1000) / 1000; }
+    var add = [A, B];
+    // срез съел сторону целиком: соседняя точка совпала с новой
+    if (!vb && lb - leg < 0.02) { B[0] = b[0]; B[1] = b[1]; B[2] = b[2] || 0; p.splice(i + 1, 1); }
+    p.splice(i, 1, A, B);
+    if (!va && la - leg < 0.02) { p.splice(i - 1, 1); i--; }
+    // фаску на рамке режет V-фреза, прямая так не сделает
+    if (kind === 'cut' && fr && !va && !vb && (prof.tool.type === 'flat' || prof.tool.type === 'ball')) prof.tool = { type: 'v', d: 12, angle: 90 };
+    constrain(prof);
+    return { size: r2(out), at: i };
+  }
   function symmetric(prof) {
     if (prof.place === 'frame') return prof;
     toCustom(prof);
@@ -1348,8 +1383,30 @@
     var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var a = P[i], b = P[j]; if ((a[1] > py) !== (b[1] > py) && px < (b[0] - a[0]) * (py - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }
     return c;
   }
-  function heightField(pos, step) {
-    var W = pos.w, H = pos.h, prof = pos.prof, f = front(pos), nx = Math.max(2, Math.round(W / step) + 1), ny = Math.max(2, Math.round(H / step) + 1);
+  function gridLines(pos, step) {
+    var prof = pos.prof, f = front(pos); if (prof.place !== 'frame' || !f.ok) return null;
+    var P = f.panel, curved = P.top !== 'rect' || f.medal || isShaped(P) || f.lines.some(function (l) { return l.bar; }), marks = [], mid = curved ? step : Math.max(step, 5);
+    function zone(a, b, st) { var n = Math.max(1, Math.min(60, Math.ceil((b - a) / st))); for (var i = 0; i <= n; i++) marks.push(a + (b - a) * i / n); }
+    if (f.edge > 0.01) { zone(0, f.edge, f.edge / 10); marks.push(f.edge + 0.3); }
+    f.bands.forEach(function (B) {
+      if (B.b - B.a > 0.02) zone(B.a, B.b, Math.max(0.12, (B.b - B.a) / 28));
+      // по обе стороны отвесной стенки по линии, чтобы кромка была чёткой
+      [B.a, B.b].forEach(function (x) { marks.push(x - 0.4, x - 0.015, x + 0.015, x + 0.4); });
+      if (B.mode === 'round' && B.ri > 0.05) zone(B.b, B.b + Math.min(B.ri, 60), Math.max(0.1, Math.min(0.8, B.ri / 20)));
+    });
+    if (f.rebate) zone(f.wf - prof.prm.b, f.wf, 2);
+    return [pos.w, pos.h].map(function (L) {
+      var s = [0, L / 2, L], o = [];
+      marks.forEach(function (x) { if (x > 0 && x < L / 2) s.push(x, L - x); });
+      s.sort(function (a, b) { return a - b; });
+      s.forEach(function (x) { var l = o[o.length - 1]; if (l == null) { o.push(x); return; } if (x - l < 0.02) { if (x === L) o[o.length - 1] = L; return; } for (var n = Math.ceil((x - l) / mid - 1e-6), i = 1; i < n; i++) o.push(l + (x - l) * i / n); o.push(x); });
+      return o;
+    });
+  }
+  // fine: сетка со сгущением у кромок (для просмотра 3D)
+  function heightField(pos, step, fine) {
+    var W = pos.w, H = pos.h, prof = pos.prof, f = front(pos), nx = Math.max(2, Math.round(W / step) + 1), ny = Math.max(2, Math.round(H / step) + 1), G = fine ? gridLines(pos, step) : null;
+    if (G) { nx = G[0].length; ny = G[1].length; }
     sync(pos);
     var sx = W / (nx - 1), sy = H / (ny - 1), z = new Float32Array(nx * ny), hole = shapeOf(prof.kind) === 'fr_glass', maxD = hole ? pos.t : pos.t - 0.2, i, j, x, y, d;
     var b = basePts(prof), fl = flatten(b), minX = Math.min.apply(null, fl.map(function (p) { return p[0]; })), maxX = Math.max.apply(null, fl.map(function (p) { return p[0]; }));
@@ -1358,7 +1415,7 @@
       var tab = depthTable(prof, 0, f.wf), field = f.field, fc = innerContour(W, H, f.panel, f.wf, f.bands);
       // те же контуры, что на чертеже: внутри полосы ищем, на каком отступе лежит точка
       var edgeW = metrics(prof).edge, bnd = f.bands.map(function (r) {
-        var n = Math.max(1, Math.ceil((r.b - r.a) / 0.25)), L = [];
+        var n = Math.max(1, Math.ceil((r.b - r.a) / 0.25), r.b - r.a > 0.02 ? 12 : 1), L = [];
         for (var k = 0; k <= n; k++) { var xx = r.a + (r.b - r.a) * k / n; L.push({ x: xx, c: bandContour(W, H, xx, f.panel, f.wf, r) }); }
         return L;
       });
@@ -1375,7 +1432,7 @@
       var gr = barGroove(f, shapeOf(prof.kind) === 'fr_raise').run, gc = gr ? (gr.a + gr.b) / 2 : 0, ghw = gr ? (gr.b - gr.a) / 2 : 3;
       var extra = f.lines.filter(function (l) { return l.medal || l.bar; });
       for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
-        x = i * sx; y = j * sy;
+        x = G ? G[0][i] : i * sx; y = G ? G[1][j] : j * sy;
         if (inPoly(x, y, fc)) d = field;
         else d = bandDepth(x, y, Math.min(x, W - x, y, H - y));
         for (var e = 0; e < extra.length; e++) {
@@ -1414,14 +1471,14 @@
         z[j * nx + i] = Math.min(d, maxD);
       }
     }
-    return { nx: nx, ny: ny, sx: sx, sy: sy, z: z, hole: hole };
+    return { nx: nx, ny: ny, sx: sx, sy: sy, z: z, hole: hole, xs: G && G[0], ys: G && G[1] };
   }
 
  root.ChpuCore = { sync: sync, isMold: isMold, SIDE_NAMES: SIDE_NAMES, TOOLS: TOOLS, COLORS: COLORS, PRESETS: PRESETS, PRM: PRM, CATS: CATS, LAY_DEF: LAY_DEF, LAY_NAMES: LAY_NAMES, ZONE_NAMES: ZONE_NAMES, PANEL_DEF: PANEL_DEF, TOOL2_DEF: TOOL2_DEF, TOOL3_DEF: TOOL3_DEF, isPocket: isPocket,
     TOP_NAMES: TOP_NAMES, MEDAL_NAMES: MEDAL_NAMES, preset: preset, shapeOf: shapeOf, catOf: catOf, catName: catName, panelOf: panelOf, makeProfile: makeProfile, layFor: layFor, newPos: newPos,
     presetPts: presetPts, basePts: basePts, arc: arc, flatten: flatten, copies: copies, metrics: metrics, checks: checks, front: front, evenRow: evenRow, frameRuns: frameRuns, frameDims: frameDims,
     panelContour: panelContour, frameBands: frameBands, minR: minR, twoPass: twoPass, bandContour: bandContour, innerContour: innerContour, creases: creases, depthTable: depthTable, medalContour: medalContour, area: area, inPoly: inPoly, millLength: millLength, warnings: warnings, describe: describe, row: row, rows: rows, expand: expand, pieces: pieces, sizeText: sizeText, parseSizes: parseSizes, totals: totals, orderText: orderText,
-    plural: plural, nf: nf, fmtDate: fmtDate, profName: profName, fullName: fullName, toolText: toolText, toolShort: toolShort, toCustom: toCustom, constrain: constrain, symmetric: symmetric,
+    plural: plural, nf: nf, fmtDate: fmtDate, profName: profName, fullName: fullName, toolText: toolText, toolShort: toolShort, toCustom: toCustom, cutCorner: cutCorner, constrain: constrain, symmetric: symmetric,
     flipProf: flipProf, sagFromR: sagFromR, clone: clone, migrateProf: migrateProf, migratePos: migratePos, heightField: heightField, polyLen: polyLen };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -2019,11 +2076,15 @@
     $('t1Box').hidden = pk; $('t2Box').hidden = !show; if (!show) return;
     $('t2L').textContent = rs ? 'Фреза для дна паза' : pk ? 'Фреза для выборки' : 'Фреза для поля филёнки';
     var c = tool3(); var B = C.frameBands(pr).slice(-1)[0], two = C.twoPass(pr, B); $('t3Box').hidden = rs || !B || B.mode === 'miter'; $('t3On').checked = !!c.on; $('t3F').hidden = !c.on; if (document.activeElement !== $('t3D')) $('t3D').value = c.d;
+    var fit = c.on && pr.panel && pr.panel.corner === 'round' && !rs && pr.panel.cr > C.minR(pr) + 0.01; $('t3Fit').hidden = !fit; if (fit) $('t3Fit').textContent = 'Стоит свой радиус ' + C.nf(pr.panel.cr) + '. Сделать R ' + C.nf(C.minR(pr)) + ' по фрезе';
     $('t2H').textContent = rs ? '' : 'В углах оставит R ' + C.nf(tool2().d / 2) + ' мм'; $('t3H').textContent = two || !c.on ? 'В углах останется R ' + C.nf(two ? B.ri : c.d / 2) + ' мм' : 'Не нужна: угол R ' + C.nf(B ? B.ri : 0) + ' мм проходит и большая фреза';
   }
   function tool3() { var pr = cur().prof; if (!pr.tool3) pr.tool3 = C.clone(C.TOOL3_DEF); return pr.tool3; }
   $('t3On').addEventListener('change', function () { pushHist(); tool3().on = this.checked; upd2(); renderLive(); });
-  $('t3D').addEventListener('focus', function () { pushHist(); });
+  function fitRad() { var P = cur().prof.panel; P.corner = 'sharp'; P.cr = 0; var el = document.querySelector('[data-r="cr"]'); if (el) el.value = 0; }
+  $('t3Fit').addEventListener('click', function () { pushHist(); fitRad(); upd2(); renderLive(); });
+  // радиус был вписан ровно под прежнюю фрезу: пусть идёт за новой
+  $('t3D').addEventListener('focus', function () { pushHist(); var pr = cur().prof, P = pr.panel; if (P && P.corner === 'round' && Math.abs(P.cr - tool3().d / 2) < 0.01) { fitRad(); upd2(); renderLive(); } });
   $('t3D').addEventListener('input', function () { var v = parseFloat(this.value); if (isFinite(v) && v >= 1 && v <= 40) { tool3().d = v; upd2(); renderLive(); } });
   $('t3D').addEventListener('blur', function () { this.value = tool3().d; });
   function tool2() { var pr = cur().prof; if (!pr.tool2) pr.tool2 = C.clone(C.TOOL2_DEF); return pr.tool2; }
@@ -2129,7 +2190,7 @@
   // ---------- редактор разреза
   var ed = $('ed'), view = null, sel = -1, mode = 'move', hist = { u: [], r: [] }, ptrs = new Map(), act = null;
   var HINTS = {
-    move: 'Тяните точки и ромбики (ромбик выгибает дугу). Пустое место: сдвиг. Двумя пальцами или колесом: масштаб.',
+    move: 'Тяните точки и ромбики (ромбик выгибает дугу). Нажмите на точку, чтобы сделать фаску. Пустое место: сдвиг. Двумя пальцами или колесом: масштаб.',
     add: 'Нажмите на линию профиля: появится новая точка, её можно сразу тянуть.',
     arc: 'Нажмите на прямой участок: он станет дугой. Нажмите на дугу: снова прямая.',
     del: 'Нажмите на точку, чтобы убрать её. Крайние точки не убираются.'
@@ -2264,7 +2325,7 @@
   // поля выбранной точки
   function renderPt() {
     var pr = cur().prof, show = pr.kind === 'custom' && sel >= 0 && sel < (pr.pts || []).length;
-    $('ptBox').hidden = !show; if (!show) return;
+    $('ptBox').hidden = $('cutBox').hidden = !show; if (!show) return;
     var q = pr.pts[sel], nxt = pr.pts[sel + 1];
     $('ptLab').textContent = 'Точка ' + (sel + 1) + (pr.place === 'groove' ? ': от центра' : ': от края');
     if (document.activeElement !== $('ptX')) $('ptX').value = Math.round(q[0] * 100) / 100;
@@ -2282,6 +2343,25 @@
     if (s !== null) { q[2] = s; renderLiveFast(); }
   });
   ['ptX', 'ptY', 'ptR'].forEach(function (id) { $(id).addEventListener('blur', function () { renderLive(); }); });
+
+  // фаска или скругление угла в выбранной точке; новое число сразу меняет только что сделанный срез
+  var cutLast = null;
+  function cutDo(kind) {
+    var pr = cur().prof, sz = parseFloat($('cutS').value), before = JSON.stringify(pr), i = sel;
+    if (!(sz > 0)) { toast('Впишите размер среза, мм'); return; }
+    var r = C.cutCorner(pr, i, kind, sz);
+    if (r.err) { toast(r.err === 'arc' ? 'Рядом дуга: сначала сделайте её прямой кнопкой «Дуга»' : 'Здесь нет угла: линия прямая'); return; }
+    hist.u.push(before); hist.r = []; updHistBtns(); sel = r.at;
+    cutLast = { before: before, i: i, kind: kind, after: JSON.stringify(pr.pts), id: cur().id };
+    if (r.size < sz - 0.01) toast('Больше не помещается: сделано ' + C.nf(r.size) + ' мм');
+    renderPrm(); renderLive();
+  }
+  $('cutC').addEventListener('click', function () { cutDo('cut'); });
+  $('cutR').addEventListener('click', function () { cutDo('round'); });
+  $('cutS').addEventListener('input', function () {
+    var c = cutLast, p = cur(), v = parseFloat(this.value); if (!c || !(v > 0) || c.id !== p.id || JSON.stringify(p.prof.pts) !== c.after) return;
+    p.prof = JSON.parse(c.before); var r = C.cutCorner(p.prof, c.i, c.kind, v); sel = r.at; c.after = JSON.stringify(p.prof.pts); renderLive();
+  });
 
   // ---------- вывод
   var warnIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1.8 15 14H1z" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 12v.01" stroke-linecap="round"/></svg>';
@@ -2454,10 +2534,12 @@
   function hasGL() { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
   function buildGeometry(pos) {
     var weak = window.innerWidth < 700 || (navigator.hardwareConcurrency || 4) <= 4, N = weak ? 50000 : 150000;
-    var hf = C.heightField(pos, Math.max(1, Math.sqrt(pos.w * pos.h / N))), nx = hf.nx, ny = hf.ny, T = pos.t, W2 = pos.w / 2, H2 = pos.h / 2;
+    var hf = C.heightField(pos, Math.max(1, Math.sqrt(pos.w * pos.h / N)), true), nx = hf.nx, ny = hf.ny, T = pos.t, W2 = pos.w / 2, H2 = pos.h / 2;
     var P = [], I = [], i, j;
+    function gx(i) { return hf.xs ? hf.xs[i] : i * hf.sx; }
+    function gy(j) { return hf.ys ? hf.ys[j] : j * hf.sy; }
     function v(x, y, z) { P.push(x - W2, y - H2, z); return P.length / 3 - 1; }
-    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v(i * hf.sx, j * hf.sy, T - hf.z[j * nx + i]);
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v(gx(i), gy(j), T - hf.z[j * nx + i]);
     function hol(k) { return hf.hole && hf.z[k] >= T - 0.01; }
     for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) { var a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (hol(a) && hol(b) && hol(c) && hol(d)) continue; I.push(a, b, c, b, d, c); }
     function wall(idx) {
@@ -2471,7 +2553,7 @@
     [e1, e2, e3, e4].forEach(wall);
     if (hf.hole) {
       var b0 = P.length / 3;
-      for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v(i * hf.sx, j * hf.sy, 0);
+      for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v(gx(i), gy(j), 0);
       for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) { var a2 = j * nx + i; if (hol(a2) && hol(a2 + 1) && hol(a2 + nx) && hol(a2 + nx + 1)) continue; I.push(b0 + a2, b0 + a2 + nx, b0 + a2 + 1, b0 + a2 + 1, b0 + a2 + nx, b0 + a2 + nx + 1); }
     } else { var q = [v(0, 0, 0), v(pos.w, 0, 0), v(pos.w, pos.h, 0), v(0, pos.h, 0)]; I.push(q[0], q[2], q[1], q[0], q[3], q[2]); }
     var g = new THREE.BufferGeometry();
