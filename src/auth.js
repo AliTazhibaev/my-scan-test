@@ -420,6 +420,7 @@ function paintTrialEntry() {
 
 async function beginTrial() {
   const btn = document.getElementById('trialBtn');
+  if (btn.disabled) return;
   btn.disabled = true;
   try { sessionStorage.removeItem(TRIAL_OUT); } catch (e) {}
   if (trialState().state === 'new') {
@@ -428,7 +429,7 @@ async function beginTrial() {
     startTrial(now);
   }
   btn.disabled = false;
-  if (!enterTrial()) paintTrialEntry();
+  if (!enterTrial()) { showLoginPage(); paintTrialEntry(); }
 }
 
 function enterTrial() {
@@ -536,6 +537,10 @@ export function initAuth() {
       hideGate();
       if (trialOn) return;
       if (mainShown) { location.reload(); return; }
+      // пришли с лендинга по кнопке «Попробовать»: проба начинается сразу
+      const want = location.hash === '#proba';
+      if (want) history.replaceState(null, '', location.pathname + location.search);
+      if (want && !isNative() && trialState().state !== 'over') { beginTrial(); return; }
       let out = false;
       try { out = sessionStorage.getItem(TRIAL_OUT) === '1'; } catch (e) {}
       if (!out && enterTrial()) return;
