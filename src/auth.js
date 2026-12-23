@@ -7,6 +7,7 @@ import { readPass, makePass, clearPass, evaluatePass, passNow, touchPass, daysLe
 import { showToast } from './ui.js';
 import { askConfirm, askPassword } from './dialog.js';
 import { isNative } from './native.js';
+import { TRIAL_MIN, trialState, startTrial, touchTrial } from './trial.js';
 
 let currentUser = null;
 let userDeviceLimit = 5;
@@ -398,6 +399,86 @@ function updateAccountInfo() {
   if (del) del.style.display = '';
 }
 
+// ============================================================
+// ПРОБА БЕЗ РЕГИСТРАЦИИ (см. trial.js). В приложениях из магазинов её нет.
+// ============================================================
+let trialOn = false, trialTimer = null, trialWarned = false;
+const TRIAL_OUT = 'aivoTrialOut';       // вышел на экран входа, пока проба ещё идёт
+
+function minutes(ms) { return Math.max(1, Math.ceil(ms / 60000)); }
+
+function paintTrialEntry() {
+  const btn = document.getElementById('trialBtn'), note = document.getElementById('trialNote');
+  if (!btn || isNative()) return;
+  const t = trialState();
+  btn.hidden = t.state === 'over';
+  note.hidden = false;
+  btn.textContent = t.state === 'active' ? 'Продолжить пробу' : 'Попробовать ' + TRIAL_MIN + ' минут';
+  note.textContent = t.state === 'over' ? 'Проба на этом устройстве уже использована.'
+    : t.state === 'active' ? 'Осталось ' + minutes(t.left) + ' мин.' : 'Без регистрации, со своим файлом Базиса. Один раз на устройство.';
+}
+
+async function beginTrial() {
+  const btn = document.getElementById('trialBtn');
+  btn.disabled = true;
+  try { sessionStorage.removeItem(TRIAL_OUT); } catch (e) {}
+  if (trialState().state === 'new') {
+    let now = null;
+    try { now = await fetchServerTime(); } catch (e) {}
+    startTrial(now);
+  }
+  btn.disabled = false;
+  if (!enterTrial()) paintTrialEntry();
+}
+
+function enterTrial() {
+  if (isNative() || trialState().state !== 'active') return false;
+  trialOn = true;
+  openApp();
+  let chip = document.getElementById('trialChip');
+  if (!chip) {
+    chip = document.createElement('a');
+    chip.id = 'trialChip';
+    chip.className = 'trial-chip';
+    chip.href = 'buy.html';
+    chip.target = '_blank';
+    chip.rel = 'noopener';
+    document.getElementById('mainApp').appendChild(chip);
+  }
+  const box = document.getElementById('accountInfo');
+  if (box) {
+    box.querySelector('.account-email').textContent = 'Пробный доступ';
+    document.getElementById('logoutBtn').textContent = 'Войти';
+    box.style.display = '';
+  }
+  clearInterval(trialTimer);
+  trialTimer = setInterval(tickTrial, 5000);
+  tickTrial();
+  return true;
+}
+
+function tickTrial() {
+  if (!trialOn) return;
+  const t = trialState();
+  if (t.state !== 'active') { endTrial(); return; }
+  touchTrial();
+  const m = minutes(t.left), chip = document.getElementById('trialChip');
+  chip.textContent = 'Проба: ' + m + ' мин';
+  chip.setAttribute('aria-label', 'Пробный доступ, осталось ' + m + ' мин. Открыть тарифы');
+  chip.classList.toggle('low', m <= 5);
+  const meta = document.querySelector('#accountInfo .account-meta');
+  if (meta) meta.textContent = 'осталось ' + m + ' мин';
+  if (m <= 5 && !trialWarned) { trialWarned = true; showToast('Проба закончится через ' + m + ' мин'); }
+}
+
+function endTrial() {
+  trialOn = false;
+  clearInterval(trialTimer);
+  touchTrial();
+  try { sessionStorage.setItem('aivoLoginMsg', 'Пробные ' + TRIAL_MIN + ' минут закончились. Чтобы работать дальше, выберите тариф ниже. Открытый проект сохранён на этом устройстве.'); } catch (e) {}
+  location.reload();
+}
+
 // === Onboarding ===
 let onboardStep = 0;
 let onboardSteps, onboardDots, onboardBtn;
@@ -453,8 +534,13 @@ export function initAuth() {
       currentUser = null;
       clearInterval(watchTimer);
       hideGate();
+      if (trialOn) return;
       if (mainShown) { location.reload(); return; }
+      let out = false;
+      try { out = sessionStorage.getItem(TRIAL_OUT) === '1'; } catch (e) {}
+      if (!out && enterTrial()) return;
       showLoginPage();
+      paintTrialEntry();
     }
   });
 
@@ -465,7 +551,15 @@ export function initAuth() {
   });
 
   const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) logoutBtn.addEventListener('click', askLogout);
+  if (logoutBtn) logoutBtn.addEventListener('click', () => {
+    if (!trialOn) { askLogout(); return; }
+    try { sessionStorage.setItem(TRIAL_OUT, '1'); } catch (e) {}
+    location.reload();
+  });
+  const trialBtn = document.getElementById('trialBtn');
+  if (trialBtn) trialBtn.addEventListener('click', beginTrial);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tickTrial(); });
+  window.addEventListener('pageshow', tickTrial);
   const deleteBtn = document.getElementById('deleteAccountBtn');
   if (deleteBtn) deleteBtn.addEventListener('click', askDeleteAccount);
 
