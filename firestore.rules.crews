@@ -1,0 +1,64 @@
+// ДОБАВИТЬ внутрь `match /databases/{database}/documents { ... }` в правилах проекта aivo-scan.
+// Остальные правила не трогать (isAdmin() там уже есть). Нужен вход «Анонимный» в Firebase Authentication.
+
+// Ссылка для сборщиков: один проект, одна ссылка, мест столько, сколько выбрал главный админ (users/{uid}.crewSeats: 5 или 10)
+match /crews/{crewId} {
+  function boss(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+  // у владельца ссылки есть право на ссылки, доступ оплачен и не заморожен
+  function bossOk(uid) {
+    return exists(/databases/$(database)/documents/users/$(uid))
+      && boss(uid).get('crewSeats', 0) > 0
+      && boss(uid).get('frozen', false) != true
+      && (boss(uid).get('expiresAt', null) == null || boss(uid).expiresAt > request.time);
+  }
+  // сборщик занимает место или отмечается: меняет только свою запись, лишний не вписывается
+  function takesOwnSeat() {
+    let me = request.auth.uid;
+    let was = resource.data.seats;
+    let now = request.resource.data.seats;
+    return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seats'])
+      && now.diff(was).affectedKeys().hasOnly([me])
+      && me in now
+      && !(me in resource.data.blocked)
+      && now[me].keys().hasOnly(['n', 'd', 'at'])
+      && now[me].n is string && now[me].n.size() > 0 && now[me].n.size() <= 40
+      && now[me].d is string && now[me].d.size() <= 40
+      && now[me].at == request.time
+      && (me in was || now.size() <= boss(resource.data.ownerUid).crewSeats);
+  }
+
+  // открыть можно только по точному коду из ссылки; список видит владелец (и главный админ)
+  allow get: if request.auth != null;
+  allow list: if request.auth != null && (resource.data.ownerUid == request.auth.uid || isAdmin());
+  allow create: if request.auth != null && request.resource.data.ownerUid == request.auth.uid
+                && bossOk(request.auth.uid)
+                && request.resource.data.keys().hasOnly(['ownerUid', 'projectKey', 'title', 'max', 'revoked', 'seats', 'blocked', 'createdAt'])
+                && request.resource.data.max == boss(request.auth.uid).crewSeats
+                && request.resource.data.seats.size() == 0
+                && request.resource.data.blocked.size() == 0
+                && request.resource.data.revoked == false
+                && request.resource.data.title is string && request.resource.data.title.size() <= 200
+                && request.resource.data.createdAt == request.time;
+  allow update: if request.auth != null && resource.data.revoked == false
+                && bossOk(resource.data.ownerUid) && takesOwnSeat();
+  // владелец: убрать человека, закрыть ссылку; вписать кого-то сам не может
+  allow update: if request.auth != null && resource.data.ownerUid == request.auth.uid
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seats', 'blocked', 'revoked', 'max'])
+                && request.resource.data.seats.diff(resource.data.seats).affectedKeys()
+                     .hasOnly(request.resource.data.seats.diff(resource.data.seats).removedKeys())
+                && (resource.data.revoked == false || request.resource.data.revoked == true);
+  allow update, delete: if isAdmin();
+
+  // сама модель (зашифрована, ключ только в ссылке): владельцу и тем, кто занял место
+  match /model/{part} {
+    function crew() { return get(/databases/$(database)/documents/crews/$(crewId)).data; }
+    allow get: if request.auth != null
+               && (crew().ownerUid == request.auth.uid
+                   || (crew().revoked == false && request.auth.uid in crew().seats && bossOk(crew().ownerUid)));
+    allow create: if request.auth != null && part == 'data'
+                  && getAfter(/databases/$(database)/documents/crews/$(crewId)).data.ownerUid == request.auth.uid
+                  && request.resource.data.keys().hasOnly(['b'])
+                  && request.resource.data.b is bytes && request.resource.data.b.size() < 1000000;
+    allow delete: if isAdmin() || (request.auth != null && crew().ownerUid == request.auth.uid);
+  }
+}

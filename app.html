@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap&subset=cyrillic">
   <link rel="stylesheet" href="styles.css?v=27">
-<link rel="stylesheet" href="v2.css?v=77">
+<link rel="stylesheet" href="v2.css?v=79">
 </head>
 <body>
 
@@ -228,6 +228,7 @@
       <div id="projectsList" class="projects-list"></div>
     </div>
     <button class="upload-btn" id="uploadBtn" aria-label="Загрузить проект"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Загрузить проект</button>
+    <button type="button" class="upload-btn crew-btn" id="crewBtn">Ссылка для сборщиков</button>
     <button type="button" class="demo-btn" id="demoBtn">Открыть пример — шкаф</button>
     <div class="drawer-section-title">Инструменты</div>
     <div class="id-mode-toggle" id="idModeToggle">
@@ -394,7 +395,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=43"></script>
+<script type="module" src="app.js?v=44"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {

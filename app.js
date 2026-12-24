@@ -2,6 +2,7 @@ import { findPartByScan } from './src/scanmatch.js';
 import { parseB3D, isB3DName } from './src/b3d.js';
 import { parseSkpProject, isSkpName } from './src/skp.js';
 import { openShare } from './src/share.js';
+import { openCrewAdmin } from './src/crewadmin.js';
 import {
   init as initMaterials,
   createPartMaterial,
@@ -9,7 +10,7 @@ import {
   bakeUV
 } from './src/materials.js';
 import { applyPockets as csgApplyPockets, buildPocketDecals, clearPocketCache } from './src/csg.js';
-import { handleLogin, initAuth } from './src/auth.js';
+import { handleLogin, initAuth, getCrewSeats } from './src/auth.js';
 import { initQR, wireQRListeners, openScanner, closeScanner } from './src/qr.js';
 import { initNative } from './src/native.js';
 import { fastenerSummary, grooveSummary, holeSummary, materialSummary, massKg } from './src/stats.js';
@@ -2090,6 +2091,7 @@ function showStats() {
   document.getElementById("statsModal").classList.remove("hidden");
 }
 function printSpecification() {
+  if (document.body.classList.contains("crew-mode")) return;
   if (parts.length === 0) {
     showToast("📁 Сначала загрузите проект");
     return;
@@ -2390,6 +2392,7 @@ initEvents({
   toggleTheme, toggleVisibility, showAllParts, toggleXray, toggleExplode,
   toggleCSGVisibility, toggleDims, toggleRuler, resetProgress, showStats, printSpecification,
   selectPart, buildModuleMap, centerCamera, handleFileLoad: function(file) {
+    if (document.body.classList.contains("crew-mode")) return; // сборщик по ссылке: только присланный проект
     if (isSkpName(file.name)) {
       // SketchUp: только панели корпуса и только для просмотра (кодов деталей в файле нет)
       showToast("Читаю файл SketchUp…");
@@ -2436,6 +2439,16 @@ document.addEventListener("click", function(e) {
   openShare({ db: db, auth: auth, getText: function() { return c.text; }, title: c.title, projectKey: c.key, toast: showToast });
 });
 
+// Мини-админ: ссылка на этот проект для сборщиков
+document.getElementById("crewBtn").addEventListener("click", function() {
+  var c = window.__shareCtx;
+  openCrewAdmin({ db: db, uid: auth.currentUser.uid, seats: getCrewSeats(), toast: showToast, project: c ? { text: c.text, title: c.title, key: c.key } : null });
+});
+// Сборщик открыл проект по ссылке: ждём, пока поднимется 3D
+window.openCrewProject = function(text, title, id) {
+  (function go() { if (_3dInitialized) openProjectText(text, title, id); else setTimeout(go, 50); })();
+};
+
 // Открыть проект из текста JSON (из файла или из «Моих проектов») и запомнить его в «Моих проектах».
 function openProjectText(text, title, id) {
   document.getElementById("loadingOverlay").classList.add("show");
@@ -2470,7 +2483,7 @@ function openProjectText(text, title, id) {
   }
   // Проект из SketchUp — только просмотр: без скана, прогресса и чеклиста
   document.body.classList.toggle("view-only", !!data.viewOnly);
-  window.__shareCtx = { text: text, title: title || data.projectName || "Проект", key: id };
+  if (String(id).indexOf("crew_") !== 0) window.__shareCtx = { text: text, title: title || data.projectName || "Проект", key: id };
   setParts(loadedParts);
   setFastenerData(data.fasteners || []);
   setDimsData(data.dims || []);
@@ -2677,6 +2690,7 @@ function openSavedProject(id) {
   });
 }
 window._openLastProject = function() {
+  if (document.body.classList.contains("crew-mode")) return;
   // Файл прислали через «Поделиться → Aivo Scan» до входа — открываем его.
   if (window._pendingShared) {
     var sh = window._pendingShared;

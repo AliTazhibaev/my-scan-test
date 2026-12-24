@@ -281,6 +281,14 @@
     <h2>Новый аккаунт</h2>
     <div class="field"><label>Email (логин цеха)</label><input type="email" id="createEmail" placeholder="workshop@example.com"></div>
     <div class="field"><label>Пароль</label><input type="text" id="createPass" placeholder="Минимум 6 символов"></div>
+    <div class="field">
+      <label>Вид доступа</label>
+      <select id="createKind">
+        <option value="0">По логину, как обычно</option>
+        <option value="5">По ссылке: до 5 человек на проект</option>
+        <option value="10">По ссылке: до 10 человек на проект</option>
+      </select>
+    </div>
     <div class="field"><label>Лимит устройств</label><input type="number" id="createLimit" value="5" min="1" max="100"></div>
     <div class="field">
       <label>Срок действия</label>
@@ -320,6 +328,26 @@
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal('deadlineModal')">Отмена</button>
       <button class="btn btn-primary" onclick="doDeadline()">Продлить</button>
+    </div>
+  </div>
+</div>
+
+<!-- KIND MODAL -->
+<div class="modal-bg" id="kindModal">
+  <div class="modal">
+    <h2>Вид доступа</h2>
+    <div class="field"><label>Email</label><input type="email" id="kindEmail" readonly style="opacity:0.5"></div>
+    <div class="field">
+      <label>Вид доступа</label>
+      <select id="kindValue">
+        <option value="0">По логину, как обычно</option>
+        <option value="5">По ссылке: до 5 человек на проект</option>
+        <option value="10">По ссылке: до 10 человек на проект</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('kindModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="doKind()">Сохранить</button>
     </div>
   </div>
 </div>
@@ -534,6 +562,8 @@ async function doCreate() {
     if (data.error) { showError('createError', data.error.message); return; }
     const uid = data.localId;
     const userData = { email, deviceLimit: limit };
+    const seats = parseInt(document.getElementById('createKind').value) || 0;
+    if (seats) userData.crewSeats = seats;
     if (deadline) userData.expiresAt = firebase.firestore.Timestamp.fromDate(deadline);
     await db.collection('users').doc(uid).set(userData);
     closeModal('createModal');
@@ -541,6 +571,8 @@ async function doCreate() {
     document.getElementById('createEmail').value = '';
     document.getElementById('createPass').value = '';
     document.getElementById('createDeadline').value = '';
+    document.getElementById('createKind').value = '0';
+    document.getElementById('createLimit').value = 5;
     loadUsers();
   } catch (e) {
     showError('createError', e.message);
@@ -568,6 +600,36 @@ async function doDeadline() {
     await db.collection('users').doc(uid).set(update, { merge: true });
     closeModal('deadlineModal');
     toast('✅ Срок обновлён');
+    loadUsers();
+  } catch (e) {
+    toast('❌ ' + e.message);
+  }
+}
+
+// === ВИД ДОСТУПА: обычный логин или мини-админ со ссылками (crewSeats = сколько человек на проект) ===
+// Мини-админ это один человек: телефон и компьютер, поэтому 2 устройства.
+document.getElementById('createKind').addEventListener('change', e => {
+  document.getElementById('createLimit').value = e.target.value === '0' ? 5 : 2;
+});
+function openKind(email, seats) {
+  document.getElementById('kindEmail').value = email;
+  document.getElementById('kindValue').value = String(seats);
+  openModal('kindModal');
+}
+async function doKind() {
+  const email = document.getElementById('kindEmail').value;
+  const seats = parseInt(document.getElementById('kindValue').value) || 0;
+  try {
+    const snap = await db.collection('users').where('email', '==', email).get();
+    if (snap.empty) { toast('❌ Аккаунт не найден'); return; }
+    await snap.docs[0].ref.set({ crewSeats: seats || firebase.firestore.FieldValue.delete() }, { merge: true });
+    // уже созданные ссылки сразу узнают новое число мест
+    if (seats) {
+      const crews = await db.collection('crews').where('ownerUid', '==', snap.docs[0].id).get();
+      for (const c of crews.docs) if (!c.data().revoked) await c.ref.update({ max: seats });
+    }
+    closeModal('kindModal');
+    toast(seats ? '✅ По ссылке: до ' + seats + ' человек на проект' : '✅ Обычный логин');
     loadUsers();
   } catch (e) {
     toast('❌ ' + e.message);
@@ -636,6 +698,10 @@ async function doReset() {
 // По метке приложение выходит из аккаунта и удаляет вход. Без метки удалённый аккаунт
 // мог бы войти снова и работать «бессрочно».
 async function eraseAccount(uid, email) {
+  try {
+    const crews = await db.collection('crews').where('ownerUid', '==', uid).get();
+    for (const c of crews.docs) { await c.ref.collection('model').doc('data').delete(); await c.ref.delete(); }
+  } catch (e) { console.warn('crews', e); }
   const devicesSnap = await db.collection('users').doc(uid).collection('devices').get();
   const batch = db.batch();
   for (const d of devicesSnap.docs) batch.delete(d.ref);
@@ -773,10 +839,12 @@ async function loadUsers() {
       html += '</div>';
       html += '<div class="user-meta">';
       html += '<span>📱 ' + devCount + ' / ' + limit + ' устройств</span>';
+      if (data.crewSeats) html += '<span>🔗 По ссылке, до ' + (+data.crewSeats) + ' человек на проект</span>';
       html += '</div>';
       html += devHtml;
       html += '<div class="user-actions">';
       html += '<button class="btn btn-ghost btn-sm" onclick="openDeadline(\'' + email + '\')">📅 Срок</button>';
+      if (!isAdmin) html += '<button class="btn btn-ghost btn-sm" onclick="openKind(\'' + email + '\',' + (+data.crewSeats || 0) + ')">🔗 Вид</button>';
       html += '<button class="btn btn-ghost btn-sm" onclick="openFreeze(\'' + email + '\',' + frozen + ')">' + (frozen ? '🔓 Разморозить' : '🔒 Заморозить') + '</button>';
       html += '<button class="btn btn-ghost btn-sm" onclick="openReset(\'' + email + '\')">🔄 Сбросить</button>';
       if (!isAdmin) {

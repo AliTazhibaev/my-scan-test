@@ -7,9 +7,13 @@ import { readPass, makePass, clearPass, evaluatePass, passNow, touchPass, daysLe
 import { showToast } from './ui.js';
 import { askConfirm, askPassword } from './dialog.js';
 import { isNative } from './native.js';
+import { crewLink, startCrew } from './crew.js';
+import { syncSeats } from './crewadmin.js';
 import { TRIAL_MIN, trialState, startTrial, touchTrial } from './trial.js';
 
 let currentUser = null;
+let crewSeats = 0;            // мест по ссылке для сборщиков (мини-админ), 0 = обычный логин
+export function getCrewSeats() { return crewSeats; }
 let userDeviceLimit = 5;
 let loginPromise = null;      // идёт вход: проверка доступа ждёт регистрации устройства
 let mainShown = false;
@@ -198,6 +202,9 @@ async function refreshPass(user) {
   const deviceNow = Date.now();
   const data = doc.exists ? doc.data() : {};
   userDeviceLimit = data.deviceLimit || 5;
+  crewSeats = data.crewSeats || 0;
+  document.body.classList.toggle('crew-admin', crewSeats > 0);
+  if (crewSeats) syncSeats(db, user.uid, crewSeats).catch(() => {});
   let exp = null;
   if (data.expiresAt) exp = (data.expiresAt.toDate ? data.expiresAt.toDate() : new Date(data.expiresAt)).getTime();
   const pass = makePass(user.uid, { expiresAt: exp, frozen: data.frozen === true }, serverNow || deviceNow, deviceNow);
@@ -525,6 +532,17 @@ export function initAuth() {
       onboardStep = 0;
     });
   }
+
+  // Сборщик пришёл по ссылке: свой вход, обычный логин на этом устройстве не трогаем.
+  if (crewLink()) {
+    startCrew({
+      deviceName: getDeviceName(),
+      showApp: () => { mainShown = true; showMainApp(); },
+      openText: (text, title, id) => window.openCrewProject(text, title, id)
+    });
+    return;
+  }
+  window.addEventListener('hashchange', () => { if (crewLink()) location.reload(); });
 
   auth.onAuthStateChanged(authUser => {
     if (authUser) {

@@ -59,7 +59,11 @@ export function projectId(fileName, text) {
   return 'p_' + h.toString(36) + '_' + text.length.toString(36) + '_' + encodeURIComponent(fileName).length.toString(36);
 }
 
+// Проекты по ссылке (id «crew_…») в «Мои проекты» не попадают: на телефоне сборщика остаются только его отметки.
+function isCrew(id) { return String(id).indexOf('crew_') === 0; }
+
 export function saveProject(id, title, text, partsCount) {
+  if (isCrew(id)) return Promise.resolve();
   var now = Date.now();
   return tx(['meta', 'files'], 'readwrite', function (t) {
     var metaStore = t.objectStore('meta');
@@ -112,6 +116,10 @@ export function deleteProject(id) {
 
 export function saveProjectProgress(id, scanned, hidden) {
   if (!id) return Promise.resolve();
+  if (isCrew(id)) {
+    try { localStorage.setItem('aivo_' + id, JSON.stringify({ scanned: scanned, hidden: hidden })); } catch (e) {}
+    return Promise.resolve();
+  }
   return tx(['meta'], 'readwrite', function (t) {
     var store = t.objectStore('meta');
     var r = store.get(id);
@@ -128,6 +136,11 @@ export function saveProjectProgress(id, scanned, hidden) {
 // Прогресс проекта. Для старых проектов (до «Моих проектов») один раз забираем
 // общий прогресс из localStorage, если он был от этого же проекта.
 export function loadProjectProgress(id, title) {
+  if (isCrew(id)) {
+    var own = {};
+    try { own = JSON.parse(localStorage.getItem('aivo_' + id) || '{}'); } catch (e) {}
+    return Promise.resolve({ scanned: own.scanned || [], hidden: own.hidden || [] });
+  }
   return getProjectMeta(id).then(function (meta) {
     var scanned = (meta && meta.scanned) || [];
     var hidden = (meta && meta.hidden) || [];

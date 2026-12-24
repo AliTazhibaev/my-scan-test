@@ -762,3 +762,30 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
 .trial-chip { position: fixed; z-index: 60; left: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); padding: 10px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 13px/16px 'Inter', system-ui, sans-serif; text-decoration: none; }
 .trial-chip.low { background: #F5C542; color: #241a00; }
 @media (min-width: 900px) { .trial-chip { left: auto; right: 16px; bottom: 16px; } }
+
+/* Ссылка для сборщиков: кнопка мини-админа, окно, режим сборщика */
+.crew-btn { display: none !important; }
+.crew-admin .crew-btn { display: flex !important; }
+.crew-box { max-width: 460px; width: 92%; max-height: 86vh; overflow-y: auto; text-align: left; }
+.crew-seats { list-style: none; margin: 0 0 16px; padding: 0; }
+.crew-seats li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.crew-seats b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.crew-seats small { font-size: 13px; line-height: 18px; color: var(--text-secondary); }
+.crew-kick { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--danger); font: 500 14px/20px 'Inter', system-ui, sans-serif; cursor: pointer; }
+.crew-rest { margin-top: 24px !important; }
+.crew-card { margin-bottom: 8px; padding: 0 12px; border-radius: var(--r-ctl); background: var(--s-raised); }
+.crew-card[open] { padding-bottom: 12px; }
+.crew-card summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text-primary); }
+.crew-card summary b { font-weight: 600; overflow-wrap: anywhere; }
+.crew-card summary span { flex: none; color: var(--text-secondary); }
+.crew-logo { border-radius: 14px; margin-bottom: 16px; }
+.crew-gate { background: #0A0C10; }
+.crew-form { text-align: left; }
+.crew-form label { display: block; margin-bottom: 8px; font-size: 14px; line-height: 20px; }
+.crew-form input { display: block; width: 100%; height: 50px; padding: 0 14px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,.24); border-radius: 12px; background: #14181f; color: #f2f5f4; font: 400 16px/22px 'Inter', system-ui, sans-serif; }
+.crew-form input:focus { outline: none; border-color: #00D4AA; box-shadow: 0 0 0 3px rgba(0,212,170,.2); }
+.crew-form .gate-btn { width: 100%; }
+.crew-mode #uploadBtn, .crew-mode #demoBtn, .crew-mode #projectsBlock, .crew-mode #shareBtn, .crew-mode #printBtn, .crew-mode #emptyState, .crew-mode #dropOverlay { display: none !important; }
+.crew-mark { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: grid; grid-template-columns: 1fr 1fr; place-items: center; overflow: hidden; }
+.crew-mark span { max-width: 45vw; overflow: hidden; white-space: nowrap; transform: rotate(-24deg); font: 600 20px/1.2 'Inter', system-ui, sans-serif; color: #fff; opacity: .13; }
+.crew-mode .drawer-content > .drawer-section-title:first-child { display: none; }
