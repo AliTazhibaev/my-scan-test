@@ -16,11 +16,13 @@ import { densityOf } from './stats.js';
 
 // Dependencies injected via initUI()
 let _selectPart, _startSmoothZoom, _toggleVisibility, _isolateModule, _applyXray;
+let _moduleHardware = null;
 let _centerCamera, _exitIsolation, _animateExplodeTo;
 
 export function initUI(deps) {
   _selectPart = deps.selectPart;
   _startSmoothZoom = deps.startSmoothZoom;
+  _moduleHardware = deps.moduleHardware || null;
   _toggleVisibility = deps.toggleVisibility;
   _isolateModule = deps.isolateModule;
   _applyXray = deps.applyXray;
@@ -222,12 +224,14 @@ function _doRenderPartsList() {
       '<span class="module-count">' + scannedCount + '/' + moduleParts.length + '</span>' +
       '<span class="module-arrow' + (isExpanded ? ' open' : '') + '">▶</span>' +
       '</div>' +
-      '<div class="module-parts' + (isExpanded ? '' : ' collapsed') + '" data-module-parts="' + moduleKey + '"></div>';
+      '<div class="module-parts' + (isExpanded ? '' : ' collapsed') + '" data-module-parts="' + moduleKey + '"></div><div class="module-hw"></div>';
+    if (isExpanded) fillHardware(groupEl.querySelector('.module-hw'), moduleParts);
     const headerEl = groupEl.querySelector('.module-header');
     var isolateBtn = document.createElement('button');
     isolateBtn.className = 'module-isolate-btn';
-    isolateBtn.textContent = '\u2299';
-    isolateBtn.title = 'Изолировать модуль';
+    isolateBtn.textContent = 'Отдельно';
+    isolateBtn.title = 'Показать в 3D только этот модуль';
+    isolateBtn.setAttribute('aria-label', 'Показать в 3D только модуль ' + displayName);
     isolateBtn.addEventListener('click', function(e) { e.stopPropagation(); if (_isolateModule) _isolateModule(moduleKey); });
     var arrowEl = headerEl.querySelector('.module-arrow');
     if (arrowEl) headerEl.insertBefore(isolateBtn, arrowEl);
@@ -239,6 +243,7 @@ function _doRenderPartsList() {
       headerEl.querySelector('.module-arrow').classList.toggle('open');
       if (nowExpanded) {
         _expandedModules.add(moduleKey);
+        fillHardware(groupEl.querySelector('.module-hw'), moduleParts);
         if (!partsContainer.hasChildNodes()) {
           partsContainer.dataset.pending = 'true';
           _getPartsObserver().observe(partsContainer);
@@ -259,6 +264,17 @@ function _doRenderPartsList() {
   });
   container.innerHTML = '';
   container.appendChild(fragment);
+}
+
+// «Фурнитура модуля» под списком его деталей.
+function fillHardware(box, moduleParts) {
+  if (!box || box.hasChildNodes() || !_moduleHardware || !fastenerData.length) return;
+  const hw = _moduleHardware(moduleParts);
+  const rows = list => list.map(h => '<div class="hw-row"><span>' + escapeHtml(h.name) + '</span><b>' + h.count + ' шт.</b></div>').join('');
+  let html = '';
+  if (hw.inside.length) html += '<div class="hw-title">Фурнитура внутри модуля</div>' + rows(hw.inside);
+  if (hw.outside.length) html += '<div class="hw-title">Соединяет с другими модулями</div>' + rows(hw.outside);
+  box.innerHTML = html;
 }
 
 function getColor(materialStr, partData) {

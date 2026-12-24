@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aivo-scan-v87';
+const CACHE_NAME = 'aivo-scan-v88';
 // Всё, что нужно приложению для работы без интернета (после первого открытия).
 const STATIC_ASSETS = [
   '/',
@@ -13,6 +13,7 @@ const STATIC_ASSETS = [
   '/bg-dark.png',
   '/bg-light.png',
   '/src/assembly.js',
+  '/src/order.js',
   '/src/auth.js',
   '/src/camera.js',
   '/src/csg.js',

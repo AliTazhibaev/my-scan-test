@@ -847,3 +847,20 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
 }
 @media (max-width: 600px) { .assembly-overlay { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); } }
 @media (min-width: 1100px) { .assembly-overlay { height: 56px; } .assembly-nav button span { display: none; } }
+
+/* Чеклист, фурнитура модуля, крепёж шага */
+.checklist-left { flex: none; margin: 12px 12px 0; min-height: 44px; border-radius: var(--r-ctl); background: var(--s-raised); border: 1px solid var(--line); color: var(--text-primary); font: 500 14px/1.2 'Inter', system-ui, sans-serif; cursor: pointer; }
+.checklist-left:hover { background: var(--s-hover); }
+.checklist-left[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--sel-line); color: var(--accent-text); }
+.checklist-left:disabled { display: none; }
+.module-isolate-btn { width: auto !important; padding: 0 8px !important; font: 500 12px/1 'Inter', system-ui, sans-serif !important; }
+.isolation-action#isolationExitBtn { width: auto !important; padding: 0 12px; font: 600 13px/1 'Inter', system-ui, sans-serif; white-space: nowrap; }
+.module-hw { padding: 4px 12px 12px; }
+.module-hw:empty, .module-parts.collapsed + .module-hw { display: none; }
+.hw-title { margin: 8px 0 4px; font-size: 12px; line-height: 16px; color: var(--text-tertiary); }
+.hw-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 20px; color: var(--text-secondary); }
+.hw-row b { flex: none; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.assembly-info .assembly-hw { color: var(--accent-text); white-space: normal; }
+.assembly-info .assembly-hw[hidden] { display: none; }
+@media (min-width: 1100px) { .assembly-overlay.active { height: auto; min-height: 56px; padding-top: 8px; padding-bottom: 8px; } .assembly-step { white-space: nowrap; } }
+@media (max-width: 1099px) { .assembly-info .assembly-hw { margin-top: 4px; min-height: 18px; } }

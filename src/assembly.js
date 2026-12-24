@@ -11,6 +11,7 @@ import {
   parts, moduleMap, meshMap, isolatedModule,
   isDarkTheme, setAutoRotate, setNeedsRender
 } from './state.js';
+import { STAGES, hardwareBySteps } from './order.js';
 
 let _startSmoothZoom = null;
 let _updateSheet = null;
@@ -24,6 +25,10 @@ let _hideEdgePart = null;
 let _showEdgePart = null;
 let _isHidden = null;
 let _onStart = null;
+let _plan = null;
+let _links = null;
+let stageOf = new Map();     // id детали -> этап
+let hardwareAt = new Map();  // id детали -> крепёж этого шага
 let _onStop = null;
 
 export function initAssembly(deps) {
@@ -38,6 +43,8 @@ export function initAssembly(deps) {
   _hideEdgePart = deps.hideEdgePart || function(){};
   _showEdgePart = deps.showEdgePart || function(){};
   _isHidden = deps.isHidden || function(){ return false; };
+  _plan = deps.plan;
+  _links = deps.links || (() => []);
   _onStart = deps.onStart || function(){};
   _onStop = deps.onStop || function(){};
 }
@@ -71,14 +78,11 @@ export function toggleAssembly() {
 }
 
 function buildAssemblyOrder() {
-  const sortedKeys = isolatedModule && moduleMap.has(isolatedModule) ? [isolatedModule] : Array.from(moduleMap.keys()).sort();
-  const order = [];
-  sortedKeys.forEach(key => {
-    const moduleParts = moduleMap.get(key);
-    if (moduleParts) moduleParts.forEach(part => order.push(part));
-  });
-  if (order.length === 0) parts.forEach(p => order.push(p));
-  setAssemblyOrder(order);
+  const list = isolatedModule && moduleMap.has(isolatedModule) ? moduleMap.get(isolatedModule) : parts;
+  const byId = new Map(list.map(p => [p.id, p])), plan = _plan(list);
+  stageOf = new Map(plan.map(s => [s.id, STAGES[s.stage]]));
+  hardwareAt = hardwareBySteps(plan.map(s => s.id), _links());
+  setAssemblyOrder(plan.map(s => byId.get(s.id)));
 }
 
 function dress(part, state) {
@@ -100,10 +104,13 @@ export function updateAssemblyStep() {
   const currentPart = assemblyOrder[assemblyIndex];
   if (!currentPart) return;
   const last = assemblyIndex >= assemblyOrder.length - 1;
-  document.getElementById('assemblyStepLabel').textContent = 'Шаг ' + (assemblyIndex + 1) + ' из ' + assemblyOrder.length;
+  document.getElementById('assemblyStepLabel').textContent = 'Шаг ' + (assemblyIndex + 1) + ' из ' + assemblyOrder.length + ' · ' + (stageOf.get(currentPart.id) || STAGES[0]);
   document.getElementById('assemblyName').textContent = currentPart.name || currentPart.code || 'Деталь';
   document.getElementById('assemblyCode').textContent = [currentPart.code, currentPart.position ? 'поз. ' + currentPart.position : '',
     [currentPart.L, currentPart.W, currentPart.T].filter(Boolean).map(v => Math.round(v * 10) / 10).join('×')].filter(Boolean).join(' · ');
+  const hw = hardwareAt.get(currentPart.id) || [], hwEl = document.getElementById('assemblyHardware');
+  hwEl.textContent = hw.map(h => h.name + ' — ' + h.count + ' шт.').join(', ');
+  hwEl.hidden = !hw.length;
   document.getElementById('asmPrev').disabled = assemblyIndex === 0;
   document.getElementById('asmNextText').textContent = last ? 'Готово' : 'Дальше';
 

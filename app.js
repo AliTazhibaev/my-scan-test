@@ -20,6 +20,7 @@ import {
   startRulerMode, stopRulerMode
 } from './src/camera.js';
 import { initAssembly } from './src/assembly.js';
+import { assemblyPlan, fastenerLinks, hardwareOf, neighborsOf } from './src/order.js';
 import {
   initUI, showToast, escapeHtml, updateStats, updateSummary,
   renderPartsList, renderPartsListDeferred, openSheet, closeSheet,
@@ -1414,6 +1415,27 @@ function _explodedBox() {
   });
 }
 var EXPLODE_K = 0.8;
+// Место детали в собранной модели, в миллиметрах.
+function _boxMm(p) {
+  var b = _homeBox([p]);
+  return b.isEmpty() ? null : { min: b.min.toArray().map(function(v) { return v / sc; }), max: b.max.toArray().map(function(v) { return v / sc; }) };
+}
+// Какие детали соединяет каждый крепёж; считаем один раз на проект.
+var _links = null, _linksFor = null;
+function getLinks() {
+  if (_links && _linksFor === fastenerData && _links.meshes === meshMap.size) return _links;
+  var boxes = new Map();
+  parts.forEach(function(p) { var b = _boxMm(p); if (b) boxes.set(p.id, b); });
+  _links = fastenerLinks(fastenerData, boxes);
+  _links.meshes = meshMap.size;
+  _linksFor = fastenerData;
+  return _links;
+}
+function planAssembly(list) {
+  var items = [], rest = [];
+  list.forEach(function(p) { var b = _boxMm(p); if (b) items.push({ id: p.id, name: p.name, min: b.min, max: b.max }); else rest.push({ id: p.id, stage: 0 }); });
+  return assemblyPlan(items).concat(rest);
+}
 
 // === Подсветка: одно «нормальное» состояние панели и сброс подсветки блока ===
 // Раньше после режима блоков вся модель оставалась полупрозрачной и без рёбер,
@@ -1613,22 +1635,13 @@ function _notchEdgeSegments(poly, panelT, sc) {
   }
   return any ? out : null;
 }
+// Детали, с которыми эта скреплена фурнитурой.
 function findNeighbors(part) {
   if (!fastenerData.length || !part) return [];
-  var neighbors = [];
-  var seen = new Set();
-  var code = part.code || "";
-  fastenerData.forEach(function(f) {
-    if (f.ownerCode && f.ownerCode === code && f.neighborCode && !seen.has(f.neighborCode)) {
-      seen.add(f.neighborCode);
-      neighbors.push(f.neighborCode);
-    }
-  });
-  return neighbors;
+  return neighborsOf(part.id, getLinks()).map(function(id) { return parts.find(function(p) { return p.id === id; }); }).filter(Boolean);
 }
-function navigateToNeighbor(code) {
-  var found = parts.find(function(p) { return p.code === code; });
-  if (found) { selectPart(found.id); startSmoothZoom(found.id); }
+function navigateToNeighbor(id) {
+  if (parts.some(function(p) { return p.id === id; })) { selectPart(id); startSmoothZoom(id, true); }
 }
 var sheetCollapsed = false;
 var _currentSheetPartId = null;
@@ -1706,8 +1719,7 @@ function updateSheet(part) {
     _h.push('<div class="pp-nb-title">Соседи</div>');
     _h.push('<div class="pp-nb-list">');
     neighbors.forEach(function(nb) {
-      var safeNbAttr = JSON.stringify(nb || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      _h.push('<span class="pp-nb" onclick="navigateToNeighbor(' + safeNbAttr + ')">' + escapeHtml(nb) + '</span>');
+      _h.push('<span class="pp-nb" onclick="navigateToNeighbor(' + Number(nb.id) + ')">' + escapeHtml(nb.code || nb.name || '—') + '</span>');
     });
     _h.push('</div></div>');
   }
@@ -1840,6 +1852,7 @@ function isolateModule(moduleKey) {
   if (!moduleMap.has(moduleKey)) return;
   clearModuleHighlight();
   setIsolatedModule(moduleKey);
+  if (window.innerWidth < 1100) closeDrawer();
   var moduleParts = moduleMap.get(moduleKey);
   var moduleIds = new Set(moduleParts.map(p => p.id));
   meshMap.forEach((m, id) => {
@@ -1880,7 +1893,7 @@ function isolateModule(moduleKey) {
   bar.style.display = "flex";
   centerCameraOnParts(moduleParts);
   renderPartsList();
-  showToast("Изолирован: " + displayName);
+  showToast("Показан только модуль " + displayName);
 
   setNeedsRender(true);
 }
@@ -1917,7 +1930,7 @@ function exitIsolation() {
   if (xrayActive) applyXray();
   centerCamera('keep');
   renderPartsList();
-  showToast("Изоляция снята");
+  showToast("Показан весь проект");
 
   setNeedsRender(true);
 }
@@ -2267,8 +2280,16 @@ function renderChecklist() {
   document.getElementById("checklistTotal").textContent = total;
   document.getElementById("checklistBarFill").style.width = (total > 0 ? Math.round(scanned / total * 100) : 0) + "%";
   document.getElementById("checklistDone").style.display = (scanned >= total && total > 0) ? "block" : "none";
+  var left = total - scanned;
+  var leftBtn = document.getElementById("checklistLeftBtn");
+  if (left <= 0) _clOnlyLeft = false;
+  leftBtn.disabled = left <= 0;
+  leftBtn.setAttribute("aria-pressed", String(_clOnlyLeft));
+  leftBtn.textContent = _clOnlyLeft ? "Показать все детали" : "Только оставшиеся: " + left;
+  var openAll = _clOnlyLeft && left <= 30; // осталось немного — сразу показываем строки, без открывания модулей
   var frag = document.createDocumentFragment();
   function addRow(part, target) {
+    if (_clOnlyLeft && scannedSet.has(part.id)) return;
     var displayCode = idMode === "position" ? part.position || part.code || "—" : part.code || "—";
     var isChecked = scannedSet.has(part.id);
     var row = document.createElement("div");
@@ -2293,7 +2314,8 @@ function renderChecklist() {
       var done = 0;
       list.forEach(function(p) { if (scannedSet.has(p.id)) done++; });
       var full = done >= list.length;
-      var open = _clOpenModules.has(name);
+      if (_clOnlyLeft && full) return;
+      var open = openAll || _clOpenModules.has(name);
       var group = document.createElement("div");
       group.className = "cl-group" + (open ? " open" : "") + (full ? " full" : "");
       var head = document.createElement("button");
@@ -2326,6 +2348,12 @@ function renderChecklist() {
   _clJustOpened = null;
 }
 var _clJustChecked = null, _clJustOpened = null;
+var _clOnlyLeft = false; // показывать только неотмеченные детали
+document.getElementById("checklistLeftBtn").addEventListener("click", function() {
+  _clOnlyLeft = !_clOnlyLeft;
+  renderChecklist();
+  document.getElementById("checklistBody").scrollTop = 0;
+});
 // Модули, открытые в чеклисте (остальные свёрнуты).
 var _clOpenModules = new Set();
 function openChecklistModuleOf(partId) {
@@ -2894,6 +2922,8 @@ initCamera({
 initAssembly({
   startSmoothZoom: startSmoothZoom,
   showEdgePart: _showEdgePart,
+  plan: planAssembly,
+  links: getLinks,
   isHidden: function(id) { return hiddenSet.has(id); },
   onStart: function() { closeDrawer(); if (explodeActive) toggleExplode(); deselectPart(); closeSheet(); },
   onStop: function() {
@@ -2914,6 +2944,7 @@ initAssembly({
 
 // UI — wire dependencies for parts list click handlers and module isolate buttons
 initUI({
+  moduleHardware: function(list) { return hardwareOf(list.map(function(p) { return p.id; }), getLinks()); },
   selectPart: selectPart,
   startSmoothZoom: startSmoothZoom,
   toggleVisibility: toggleVisibility,
