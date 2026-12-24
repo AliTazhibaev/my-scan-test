@@ -29,9 +29,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap&subset=cyrillic">
-  <link rel="stylesheet" href="styles.css?v=27">
-<link rel="stylesheet" href="v2.css?v=88">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic">
+  <link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="v2.css?v=89">
 </head>
 <body>
 
@@ -114,6 +114,7 @@
 <!-- TOP PANEL -->
 <div class="top-panel">
   <div class="top-left">
+    <img class="top-mark" src="logo.svg" alt="" width="24" height="24">
     <span class="project-title" id="projectTitle">Aivo Scan</span>
   </div>
   <div class="progress-container">
@@ -153,7 +154,7 @@
 <div id="bottomSheet" class="bottom-sheet" role="dialog" aria-modal="false" aria-label="Информация о детали">
   <div class="sheet-preview" id="sheetPreview">
     <span class="sheet-preview-code" id="sheetPreviewCode">—</span>
-    <span class="sheet-preview-expand">▲</span>
+    <span class="sheet-preview-expand" aria-hidden="true"></span>
   </div>
   <div class="sheet-handle" aria-hidden="true"></div>
   <div class="sheet-header">
@@ -161,7 +162,7 @@
     <button class="sheet-close" id="closeSheetBtn" aria-label="Закрыть панель детали">✕</button>
   </div>
   <div id="sheetContent" class="sheet-content">
-    <div style="text-align:center;color:var(--text-secondary);padding:10px;font-size:11px;">👆 Нажмите на деталь в 3D или списке</div>
+    <div style="text-align:center;color:var(--text-secondary);padding:10px;font-size:11px;">Нажмите на деталь в 3D или списке</div>
   </div>
 </div>
 
@@ -239,10 +240,10 @@
     <div class="drawer-section-title">Инструменты</div>
     <div id="viewTogglesMenu"></div>
     <div class="id-mode-toggle" id="idModeToggle">
-      <span class="id-mode-label">Идентификатор:</span>
+      <span class="id-mode-label">Подписывать детали</span>
       <div class="id-mode-switch">
-        <button class="id-mode-btn" data-mode="designation">Обозначение</button>
-        <button class="id-mode-btn" data-mode="position">Позиция</button>
+        <button class="id-mode-btn" data-mode="designation">Кодом</button>
+        <button class="id-mode-btn" data-mode="position">Номером</button>
       </div>
     </div>
     <div class="drawer-actions">
@@ -290,7 +291,7 @@
       <button class="checklist-scan-btn" id="checklistScanBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Сканировать</button>
       <button class="checklist-reset-btn" id="checklistResetBtn" title="Сбросить">↻</button>
     </div>
-    <div class="checklist-done" id="checklistDone" style="display:none">🎉 Все детали проверены!</div>
+    <div class="checklist-done" id="checklistDone" style="display:none">Все детали проверены</div>
   </div>
   <button type="button" class="checklist-left" id="checklistLeftBtn" aria-pressed="false">Только оставшиеся</button>
   <div class="checklist-body" id="checklistBody"></div>
@@ -316,7 +317,7 @@
     </div>
     <canvas id="qrCanvas" hidden></canvas>
     <input type="text" id="manualCode" placeholder="Или введите артикул вручную" class="input-field" aria-label="Артикул детали">
-    <button id="manualSubmit" class="modal-btn">✓ Проверить</button>
+    <button id="manualSubmit" class="modal-btn">Проверить</button>
     <button id="closeScannerBtn" class="modal-btn secondary">Закрыть</button>
   </div>
 </div>
@@ -344,7 +345,7 @@
           <div class="onb-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
           <div>
             <div style="font-size:13px;font-weight:600;margin-bottom:4px">Загрузите проект</div>
-            <div style="font-size:11px;color:var(--text-secondary);line-height:1.5">Нажмите ☰ → 📂 Загрузить проект и выберите файл Базиса (.b3d), SketchUp (.skp) или .json</div>
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.5">Откройте меню, нажмите «Загрузить проект» и выберите файл Базиса (.b3d), SketchUp (.skp) или .json</div>
           </div>
         </div>
       </div>
@@ -353,7 +354,7 @@
           <div class="onb-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></div>
           <div>
             <div style="font-size:13px;font-weight:600;margin-bottom:4px">Сканируйте QR</div>
-            <div style="font-size:11px;color:var(--text-secondary);line-height:1.5">Нажмите 📷 и наведите камеру на QR-код детали — она подсветится в 3D</div>
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.5">Нажмите «Скан» и наведите камеру на QR-код детали — она подсветится в 3D</div>
           </div>
         </div>
       </div>
@@ -371,7 +372,7 @@
           <div class="onb-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
           <div>
             <div style="font-size:13px;font-weight:600;margin-bottom:4px">Режим взрыва</div>
-            <div style="font-size:11px;color:var(--text-secondary);line-height:1.5">Нажмите 💥 чтобы визуально разнести все детали — увидите как они соединяются</div>
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.5">Нажмите «Взрыв», чтобы визуально разнести все детали — увидите как они соединяются</div>
           </div>
         </div>
       </div>
@@ -403,7 +404,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=49"></script>
+<script type="module" src="app.js?v=50"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {

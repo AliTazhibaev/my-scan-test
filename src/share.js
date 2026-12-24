@@ -82,7 +82,7 @@ export async function openShare(opts) {
       localStorage.setItem(LS, JSON.stringify(map));
       showLink(body, opts, rec);
     } catch (e) {
-      body.innerHTML = '<p class="share-text">❌ ' + esc(e && e.message ? e.message : 'Не получилось создать ссылку') + '</p>';
+      body.innerHTML = '<p class="share-text">' + esc(e && e.message ? e.message : 'Не получилось создать ссылку') + '</p>';
     }
   };
 }

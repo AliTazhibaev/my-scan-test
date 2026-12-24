@@ -9,7 +9,7 @@
 
 /* ---------- токены ---------- */
 :root, body:not(.light-theme) {
-  --bg-primary: #0a0c10;
+  --bg-primary: #0e1013;
   --bg-secondary: #101318;
   --bg-tertiary: #1a1e25;
   --bg-card: #14171c;
@@ -29,14 +29,14 @@
   --danger: #f0605d;
   --code-color: #d6dbe2;
   --display: 'Unbounded', 'Inter', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --mono: 'Inter', system-ui, sans-serif; /* коды и размеры — тем же шрифтом, цифры одной ширины */
 
   --s-page: #0a0c10;
-  --s-panel: #111419;
-  --s-raised: #181c22;
-  --s-hover: #1f242b;
-  --s-active: #262c35;
-  --s-sunken: #0d0f13;
+  --s-panel: #15181d;
+  --s-raised: #1d2127;
+  --s-hover: #252a31;
+  --s-active: #2d333b;
+  --s-sunken: #101317;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.14);
   --sel-bg: rgba(0, 212, 170, 0.10);
@@ -663,8 +663,8 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
   .bottom-sheet { overflow-y: auto; }
 
   /* плавающий док снизу по центру */
-  .bottom-toolbar { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%);
-    width: auto; height: 64px; padding: 6px; gap: 2px; border-radius: var(--r-panel) !important; justify-content: center; }
+  .bottom-toolbar { left: 0; right: 0; margin: 0 auto; bottom: 16px; transform: none;
+    width: max-content; height: 64px; padding: 6px; gap: 2px; border-radius: var(--r-panel) !important; justify-content: center; }
   .toolbar-btn { width: 64px; height: 52px; gap: 4px !important; }
   #scanBtn { width: 88px; }
   .toolbar-divider { margin: 0 6px; }
@@ -738,7 +738,7 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
 }
 @keyframes aivoFromLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 @keyframes aivoFromRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-@keyframes aivoFromBottom { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes aivoFromBottom { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
 @keyframes aivoFromTop { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
 
 /* стрелка модуля поворачивается */
@@ -864,3 +864,65 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
 .assembly-info .assembly-hw[hidden] { display: none; }
 @media (min-width: 1100px) { .assembly-overlay.active { height: auto; min-height: 56px; padding-top: 8px; padding-bottom: 8px; } .assembly-step { white-space: nowrap; } }
 @media (max-width: 1099px) { .assembly-info .assembly-hw { margin-top: 4px; min-height: 18px; } }
+
+/* ============================================================
+   «Спокойная мастерская» (24.12.2026): графит, один изумруд, один шрифт
+   ============================================================ */
+.pp-code, .part-code, .part-dims, .pp-nb, .cl-code, .cl-group-name, .sheet-preview-code, .assembly-step, #manualInput, .id-value { font-variant-numeric: tabular-nums; }
+.checklist-row .cl-code, .cl-group-name, .assembly-step { font-family: 'Inter', system-ui, sans-serif !important; }
+.assembly-step { font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+.pp-name::first-letter, .part-name::first-letter, .cl-name::first-letter, #assemblyName::first-letter { text-transform: uppercase; }
+
+/* шапка: знак, проект и ход работы рядом */
+.top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.top-mark { display: block; flex: none; width: 24px; height: 24px; border-radius: 6px; }
+.stat-value { white-space: nowrap; }
+@media (min-width: 1100px) {
+  .top-panel { padding-left: 14px; justify-content: flex-start; }
+  .project-title { max-width: 320px; }
+  .progress-container { flex: 0 1 220px; margin-left: 20px; }
+  .stats-bar { min-width: 0; margin-right: auto; }
+  .stat-value::before { content: 'Собрано '; color: var(--text-tertiary); }
+}
+@media (max-width: 600px) { .project-title { max-width: 150px; } }
+
+/* модуль: кольцо показывает, сколько собрано */
+.module-ring { position: relative; flex: none; width: 16px; height: 16px; border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--p, 0%), var(--line-strong) 0); }
+.module-ring::before { content: ''; position: absolute; inset: 2.5px; border-radius: 50%; background: var(--s-panel); }
+.module-ring.done { background: var(--accent); }
+.module-ring.done::before { inset: auto; left: 5.5px; top: 3px; width: 3.5px; height: 6.5px; border-radius: 0; background: none; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.module-arrow, .sheet-preview-expand { position: relative; width: 24px; height: 24px; flex: none; font-size: 0 !important; }
+.module-arrow::before, .sheet-preview-expand::before { content: ''; position: absolute; left: 7px; top: 8px; width: 7px; height: 7px; border: solid var(--text-tertiary); border-width: 0 1.75px 1.75px 0; transform: rotate(-45deg); }
+.sheet-preview-expand::before { transform: rotate(-135deg); top: 10px; left: 8px; }
+.module-isolate-btn { width: calc(100% - 24px) !important; height: 40px; margin: 4px 12px 6px; justify-content: center; border: 1px solid var(--line-strong) !important;
+  border-radius: var(--r-ctl) !important; background: var(--s-raised) !important; color: var(--text-primary) !important; font: 500 13px/1 'Inter', system-ui, sans-serif !important; cursor: pointer; }
+.module-isolate-btn[hidden] { display: none; }
+.module-isolate-btn:hover { background: var(--s-hover) !important; }
+
+/* сообщения */
+.toast { display: flex; align-items: center; gap: 10px; white-space: normal; text-align: left; line-height: 18px; width: max-content; max-width: min(92vw, 440px); }
+.toast.bad::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+
+/* карточка детали: чертёж читается с вытянутой руки */
+.pp-draw { padding: 4px; }
+.pp-draw path { stroke: var(--accent-text); fill: var(--sel-bg); }
+.pp-draw .pp-dim .ln { stroke: var(--text-tertiary); fill: none; }
+.pp-draw .pp-dim text { font: 600 15px 'Inter', system-ui, sans-serif; fill: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pp-dims b { font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.02em; }
+.pp-dims i { margin-top: 2px; }
+.drawer-title svg, .checklist-title svg { display: none; }
+
+/* проба — спокойная метка, а не вторая главная кнопка */
+.trial-chip { background: var(--s-panel); color: var(--text-primary); border: 1px solid var(--line-strong); box-shadow: var(--float); font-weight: 500; }
+.trial-chip::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--accent); }
+.trial-chip.low { background: #F5C542; color: #241a00; border-color: transparent; }
+.trial-chip.low::before { background: #241a00; }
+
+/* ПК: кнопки детали всегда под рукой, внизу карточки */
+@media (min-width: 1100px) {
+  .sheet-content { padding-bottom: 0 !important; }
+  .detail-card .action-buttons { position: sticky; bottom: 0; z-index: 2; margin: 12px -20px 0 !important; padding: 12px 20px 16px; background: var(--s-panel); border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 1099px) { .module-isolate-btn { height: 44px !important; } }

@@ -130,88 +130,41 @@ function toggleTheme() {
   localStorage.setItem("aivoTheme", isDarkTheme ? "dark" : "light");
   applyTheme();
 }
-// Gradient sky background (DetalQR pattern): vertical gradient zenith→horizon→ground
-// plus a soft radial "sun halo" near the top. Flat Color() looked like a boxed-in void —
-// the gradient reads as an environment, and its horizon stop doubles as the fog color.
 var _dimBaseMat = new THREE.LineBasicMaterial({ color: 0xdfe6ee });
+// Фон поля: спокойный графит (или светлая бумага) и мягкий свет за моделью. Без сетки и цветных пятен:
+// единственное яркое на экране — выбранная деталь.
 var _bgTexDark = null, _bgTexLight = null;
-var FOG_COLOR_DARK = 0x050b20;  // horizon-zone stop of the dark gradient (кино-стиль главной)
-var FOG_COLOR_LIGHT = 0xc8d2da; // horizon-zone stop of the light gradient
-function _buildBgTexture(stops, haloAlpha, haloRGB) {
-  haloRGB = haloRGB || '255,255,255';
-  var cv = document.createElement('canvas');
-  cv.width = 512; cv.height = 512;
-  var x = cv.getContext('2d');
-  var g = x.createLinearGradient(0, 0, 0, 512);
-  stops.forEach(function(s) { g.addColorStop(s[0], s[1]); });
-  x.fillStyle = g;
-  x.fillRect(0, 0, 512, 512);
-  var h = x.createRadialGradient(256, 30, 0, 256, 30, 320);
-  h.addColorStop(0, 'rgba(' + haloRGB + ',' + haloAlpha + ')');
-  h.addColorStop(0.35, 'rgba(' + haloRGB + ',' + (haloAlpha * 0.35) + ')');
-  h.addColorStop(1, 'rgba(' + haloRGB + ',0)');
-  x.fillStyle = h;
-  x.fillRect(0, 0, 512, 512);
-  var tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace || undefined;
-  return tex;
-}
-function _darkBgTexture() {
-  // Фон рисуется по настоящему размеру поля, чтобы на ПК (широкий экран) ничего не растягивалось:
-  // стиль «Полночь» как на сайте — сине-чёрный градиент, изумрудное/синее/циан свечение, сетка 64 px.
-  var sz = (typeof _canvasSize === 'function') ? _canvasSize() : { w: 800, h: 1200 };
-  var k = Math.min(1, 1800 / Math.max(sz.w, sz.h));
+var FOG_COLOR_DARK = 0x15181d, FOG_COLOR_LIGHT = 0xdfe3e7;
+function _studioTexture(center, middle, edge) {
+  var sz = _canvasSize(), k = Math.min(1, 900 / Math.max(sz.w, sz.h));
   var W = Math.max(64, Math.round(sz.w * k)), H = Math.max(64, Math.round(sz.h * k));
-  if (_bgTexDark && _bgTexDark._w === W && _bgTexDark._h === H) return _bgTexDark;
-  var narrow = sz.w < 700; // телефон: прежний тёмный спокойный фон; ПК и планшет: как на сайте
   var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   var x = cv.getContext('2d');
-  var g = x.createLinearGradient(0, 0, 0, H);
-  if (narrow) { g.addColorStop(0, '#01030b'); g.addColorStop(0.55, '#010208'); g.addColorStop(1, '#000104'); }
-  else { g.addColorStop(0, '#050b20'); g.addColorStop(0.55, '#030714'); g.addColorStop(1, '#02040c'); }
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  var R = Math.max(W, H);
-  var glow = function(cx, cy, rx, ry, c) {
-    x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
-    var q = x.createRadialGradient(0, 0, 0, 0, 0, rx);
-    q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = q; x.fillRect(-cx * 2, -cy * 2 - H, W * 4, H * 4); x.restore();
-  };
-  glow(W * 0.7, 0, R * 0.42, Math.min(H * 0.55, R * 0.42), (narrow ? 'rgba(0,212,170,.07)' : 'rgba(0,212,170,.12)'));
-  glow(W, H * 0.6, R * 0.4, H * 0.5, (narrow ? 'rgba(40,90,220,.07)' : 'rgba(40,90,220,.11)'));
-  glow(0, H * 0.88, R * 0.38, H * 0.4, (narrow ? 'rgba(0,160,200,.05)' : 'rgba(0,160,200,.09)'));
-  // сетка 64 px, видна в середине и тает к краям
-  var gl = document.createElement('canvas'); gl.width = W; gl.height = H;
-  var gx = gl.getContext('2d');
-  var cell = narrow ? 32 : 64;
-  gx.strokeStyle = narrow ? 'rgba(255,255,255,.015)' : 'rgba(255,255,255,.035)'; gx.lineWidth = 1;
-  for (var kx = 0; kx <= W; kx += cell) { gx.beginPath(); gx.moveTo(kx + 0.5, 0); gx.lineTo(kx + 0.5, H); gx.stroke(); }
-  for (var my = 0; my <= H; my += cell) { gx.beginPath(); gx.moveTo(0, my + 0.5); gx.lineTo(W, my + 0.5); gx.stroke(); }
-  gx.globalCompositeOperation = 'destination-in';
-  gx.save(); gx.translate(W * 0.6, H * 0.35); gx.scale(1, (H * 0.7) / (W * 0.8));
-  var mk = gx.createRadialGradient(0, 0, 0, 0, 0, W * 0.8);
-  mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(0.4, 'rgba(0,0,0,1)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
-  gx.fillStyle = mk; gx.fillRect(-W * 2, -W * 2, W * 4, W * 4); gx.restore();
-  x.drawImage(gl, 0, 0);
+  x.fillStyle = edge; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(W / 2, H * 0.44); x.scale(1, Math.max(0.6, Math.min(1.6, H / W)));
+  var g = x.createRadialGradient(0, 0, 0, 0, 0, W * 0.72);
+  g.addColorStop(0, center); g.addColorStop(0.5, middle); g.addColorStop(1, edge);
+  x.fillStyle = g; x.fillRect(-W, -H * 2, W * 2, H * 4); x.restore();
+  // едва заметное зерно, чтобы на тёмном переходе не было полос
+  var im = x.getImageData(0, 0, W, H), d = im.data;
+  for (var i = 0; i < d.length; i += 4) { var n = (Math.random() - 0.5) * 3; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  x.putImageData(im, 0, 0);
+  var tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding; // иначе цвета выходили намного светлее задуманных
+  tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  tex._key = W + 'x' + H;
+  return tex;
+}
+function _bgKey() { var sz = _canvasSize(), k = Math.min(1, 900 / Math.max(sz.w, sz.h)); return Math.max(64, Math.round(sz.w * k)) + 'x' + Math.max(64, Math.round(sz.h * k)); }
+function _darkBgTexture() {
+  if (_bgTexDark && _bgTexDark._key === _bgKey()) return _bgTexDark;
   if (_bgTexDark) _bgTexDark.dispose();
-  _bgTexDark = new THREE.CanvasTexture(cv);
-  _bgTexDark._w = W; _bgTexDark._h = H;
-  _bgTexDark.colorSpace = THREE.SRGBColorSpace || undefined;
-  _bgTexDark.minFilter = THREE.LinearFilter; _bgTexDark.generateMipmaps = false;
-  return _bgTexDark;
+  return (_bgTexDark = _studioTexture('#343a43', '#22262d', '#121419'));
 }
 function _lightBgTexture() {
-  if (!_bgTexLight) {
-    _bgTexLight = _buildBgTexture([
-      [0, '#dbe4ea'],
-      [0.28, '#d2dce3'],
-      [0.46, '#c8d2da'], // = FOG_COLOR_LIGHT
-      [0.64, '#ccd4da'],
-      [0.84, '#d6dce1'],
-      [1, '#e3e7ea']
-    ], 0.5);
-  }
-  return _bgTexLight;
+  if (_bgTexLight && _bgTexLight._key === _bgKey()) return _bgTexLight;
+  if (_bgTexLight) _bgTexLight.dispose();
+  return (_bgTexLight = _studioTexture('#fbfcfd', '#eef1f4', '#d5dae0'));
 }
 function applyTheme() {
   if (isDarkTheme) {
@@ -1293,7 +1246,7 @@ async function buildSceneAsync() {
     var mergedGeo = new THREE.BufferGeometry();
     mergedGeo.setAttribute('position', new THREE.Float32BufferAttribute(_edgePositions, 3));
     mergedGeo.setAttribute('color', new THREE.Float32BufferAttribute(_edgeColors, 3));
-    var mergedMat = new THREE.LineBasicMaterial({ vertexColors: true });
+    var mergedMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.72 });
     _mergedEdgeLine = new THREE.LineSegments(mergedGeo, mergedMat);
     _mergedEdgeLine.frustumCulled = false;
     scene.add(_mergedEdgeLine);
@@ -1450,8 +1403,8 @@ function _setNormalMaterial(mesh) {
   mesh.material.needsUpdate = true;
 }
 function _setSelectedMaterial(mesh, strong) {
-  mesh.material.emissive.setHex(0x00D4AA);
-  mesh.material.emissiveIntensity = strong ? 0.6 : 0.42; // ярче, чтобы выбранная деталь была хорошо видна среди одинаковых
+  mesh.material.emissive.setHex(0x00B48C);
+  mesh.material.emissiveIntensity = strong ? 0.5 : 0.36; // ярче, чтобы выбранная деталь была хорошо видна среди одинаковых
   mesh.material.transparent = true;
   mesh.material.opacity = 1;
   mesh.material.depthWrite = true;
@@ -1650,19 +1603,20 @@ function _partDrawing(part) {
   var L = +part.L || 0, W = +part.W || 0;
   if (!(L > 0 && W > 0)) return '';
   var poly = (part.poly && part.poly.length >= 3) ? part.poly : [[0, 0], [L, 0], [L, W], [0, W]];
-  var vw = 300, vh = 120, padX = 26, padY = 22;
-  var sc = Math.min((vw - padX * 2) / L, (vh - padY * 2) / W);
-  var ox = (vw - L * sc) / 2, oy = (vh - W * sc) / 2;
+  var vw = 330, vh = L > W * 2.4 ? 150 : 196, padX = 62, padY = 34;
+  var sc = Math.min((vw - padX * 2) / L, (vh - padY - 18) / W);
+  var ox = (vw - L * sc) / 2, oy = padY + (vh - padY - 18 - W * sc) / 2;
   function pt(q) { return (ox + q[0] * sc).toFixed(1) + ',' + (oy + (W - q[1]) * sc).toFixed(1); }
   var d = 'M' + poly.map(pt).join(' L') + ' Z';
   (part.polyHoles || []).forEach(function(h) { if (h && h.length >= 3) d += ' M' + h.map(pt).join(' L') + ' Z'; });
   var x1 = ox, x2 = ox + L * sc, y1 = oy, y2 = oy + W * sc;
   return '<div class="pp-draw"><svg viewBox="0 0 ' + vw + ' ' + vh + '" role="img" aria-label="Чертёж детали">' +
-    '<path d="' + d + '" fill="rgba(0,212,170,.10)" stroke="#00d4aa" stroke-width="1.6" fill-rule="evenodd"/>' +
-    '<line x1="' + x1 + '" y1="' + (y1 - 9) + '" x2="' + x2 + '" y2="' + (y1 - 9) + '" stroke="currentColor" stroke-opacity=".35"/>' +
-    '<text x="' + ((x1 + x2) / 2) + '" y="' + (y1 - 13) + '" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".65" font-family="JetBrains Mono,monospace">' + L + '</text>' +
-    '<line x1="' + (x2 + 9) + '" y1="' + y1 + '" x2="' + (x2 + 9) + '" y2="' + y2 + '" stroke="currentColor" stroke-opacity=".35"/>' +
-    '<text x="' + (x2 + 13) + '" y="' + ((y1 + y2) / 2 + 3) + '" font-size="9" fill="currentColor" fill-opacity=".65" font-family="JetBrains Mono,monospace">' + W + '</text>' +
+    '<path d="' + d + '" stroke-width="1.75" stroke-linejoin="round" fill-rule="evenodd"/>' +
+    '<g class="pp-dim" stroke-width="1">' +
+    '<path class="ln" d="M' + x1 + ' ' + (y1 - 4) + 'V' + (y1 - 17) + 'M' + x2 + ' ' + (y1 - 4) + 'V' + (y1 - 17) + 'M' + x1 + ' ' + (y1 - 12) + 'H' + x2 + '"/>' +
+    '<path class="ln" d="M' + (x2 + 4) + ' ' + y1 + 'H' + (x2 + 17) + 'M' + (x2 + 4) + ' ' + y2 + 'H' + (x2 + 17) + 'M' + (x2 + 12) + ' ' + y1 + 'V' + y2 + '"/>' +
+    '<text x="' + ((x1 + x2) / 2) + '" y="' + (y1 - 19) + '" text-anchor="middle">' + L + '</text>' +
+    '<text x="' + (x2 + 20) + '" y="' + ((y1 + y2) / 2 + 5) + '">' + W + '</text></g>' +
     '</svg></div>';
 }
 
@@ -1688,7 +1642,7 @@ function updateSheet(part) {
   var neighbors = findNeighbors(part);
   if (previewCodeEl) {
     var dims = (part.L || '?') + '×' + (part.W || '?') + '×' + (part.T || '?');
-    previewCodeEl.textContent = (displayCode || '—') + '  ' + dims + '  ' + (part.name || '') + (part.notes ? '  ✎' : '');
+    previewCodeEl.textContent = (displayCode || '—') + '  ' + dims + '  ' + (part.name || '') + (part.notes ? '  · есть заметка' : '');
   }
   var _h = ['<div class="detail-card">'];
   var pk = escapeHtml;
@@ -1698,7 +1652,7 @@ function updateSheet(part) {
   var partIndex0 = modParts0.indexOf(part) + 1;
   _h.push('<div class="pp-top"><span class="pp-code">' + pk(displayCode || '—') + '</span><span class="status-badge ' + (isScanned ? 'scanned' : 'waiting') + '">' + (isScanned ? 'Собрано' : 'Осталось') + '</span></div>');
   _h.push('<div class="pp-name">' + pk(part.name || '—') + '</div>');
-  _h.push('<div class="pp-sub">' + pk(modName || '') + (partIndex0 > 0 ? ' · деталь ' + partIndex0 + ' из ' + modParts0.length : '') + (displayCode2 ? ' · ' + pk(displayCode2) : '') + '</div>');
+  _h.push('<div class="pp-sub">' + pk(modName || '') + (partIndex0 > 0 ? ' · деталь ' + partIndex0 + ' из ' + modParts0.length : '') + (displayCode2 ? ' · ' + (/^\d+$/.test(displayCode2) ? 'поз. ' : '') + pk(displayCode2) : '') + '</div>');
   _h.push('<div class="pp-dims"><div><b>' + (part.L || '—') + '</b><i>длина, мм</i></div><div><b>' + (part.W || '—') + '</b><i>ширина, мм</i></div><div><b>' + (part.T || '—') + '</b><i>толщина, мм</i></div></div>');
   _h.push(_partDrawing(part));
   _h.push('<div class="pp-rows">');
@@ -2136,7 +2090,7 @@ function printSpecification() {
       lastModule = modKey;
       printHtml += "<tr><td colspan=\"7\" class=\"mod\">" + escapeHtml(getModuleName(modKey === "HARDWARE" ? "D-000" : modKey + "_0")) + "</td></tr>";
     }
-    const statusIcon = scannedSet.has(part.id) ? "✅" : "○";
+    const statusIcon = scannedSet.has(part.id) ? "✓" : "—";
     const dims = part.gab ? part.gab.w + "×" + part.gab.h + "×" + part.gab.d : (part.L || "—") + "×" + (part.W || "—") + "×" + (part.T || "—");
     printHtml += "<tr><td>" + (idx + 1) + "</td><td>" + escapeHtml(part.code || "") + "</td><td>" + escapeHtml(part.position || "") + "</td><td>" + escapeHtml(part.name || "") + "</td><td>" + escapeHtml(part.material || "") + "</td><td>" + dims + "</td><td>" + statusIcon + "</td></tr>";
   });
@@ -2173,8 +2127,8 @@ function printSpecification() {
 // QR scanner handled by src/qr.js
 function scanToast(found) {
   var name = found.part.name || found.part.code || "Деталь";
-  if (found.allDone) return "ℹ️ " + name + ": все " + found.copies + " шт. уже отмечены";
-  return "✅ " + name + (found.copies > 1 ? " (" + found.copiesDone + " из " + found.copies + ") — подсвечены все " + found.copies : "");
+  if (found.allDone) return name + ": все " + found.copies + " шт. уже отмечены";
+  return name + " — отмечено" + (found.copies > 1 ? " (" + found.copiesDone + " из " + found.copies + ") — подсвечены все " + found.copies : "");
 }
 // Вспышка при скане: изумрудное кольцо по краям экрана, плашка «найдено», лёгкая вибрация.
 function scanPulse(ok, title, sub) {
@@ -2559,7 +2513,7 @@ function openProjectText(text, title, id) {
     }).catch(function(buildErr) {
       showToast("❌ Ошибка 3D: " + buildErr.message);
       if (loadText) {
-        loadText.innerHTML = '<div class="error-container"><div class="error-icon">⚠️</div><div class="error-message">Ошибка построения 3D</div><div class="error-detail">' + escapeHtml(buildErr.message) + '</div><button class="retry-btn" onclick="this.closest(\'#loadingOverlay\').classList.remove(\'show\')">🔄 Попробовать снова</button></div>';
+        loadText.innerHTML = '<div class="error-container"><div class="error-message">Ошибка построения 3D</div><div class="error-detail">' + escapeHtml(buildErr.message) + '</div><button class="retry-btn" onclick="this.closest(\'#loadingOverlay\').classList.remove(\'show\')">🔄 Попробовать снова</button></div>';
       }
     }).finally(function() {
       clearTimeout(_loadSafetyTimer);
@@ -2855,7 +2809,7 @@ function _scheduleFit() {
     if (!renderer || !camera) return; // 3D ещё не создан (экран входа)
     _fitRenderer(renderer, camera);
     layoutChanged(true);
-    if (scene && isDarkTheme) scene.background = _darkBgTexture();
+    if (scene) scene.background = isDarkTheme ? _darkBgTexture() : _lightBgTexture();
     setNeedsRender(true);
   }, 100);
 }
@@ -2883,7 +2837,7 @@ function init3D() {
     if (overlay) {
       overlay.classList.add("show");
       overlay.querySelector(".spinner").style.display = "none";
-      overlay.querySelector(".load-text").innerHTML = '<div class="error-container"><div class="error-icon">🖥️</div><div class="error-message">Ошибка инициализации 3D</div><div class="error-detail">' + escapeHtml(e.message) + '</div><button class="retry-btn" onclick="this.closest(\'#loadingOverlay\').classList.remove(\'show\');location.reload()">🔄 Перезагрузить</button></div>';
+      overlay.querySelector(".load-text").innerHTML = '<div class="error-container"><div class="error-message">Ошибка инициализации 3D</div><div class="error-detail">' + escapeHtml(e.message) + '</div><button class="retry-btn" onclick="this.closest(\'#loadingOverlay\').classList.remove(\'show\');location.reload()">🔄 Перезагрузить</button></div>';
     }
   }
   updateStats();

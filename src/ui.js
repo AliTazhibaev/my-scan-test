@@ -44,7 +44,10 @@ export function showToast(message) {
     toastEl.className = 'toast';
     document.body.appendChild(toastEl);
   }
-  toastEl.textContent = message;
+  // Значок по смыслу рисуется в стилях: ошибка — красная точка. Смайлики из текста убираем.
+  const text = String(message);
+  toastEl.classList.toggle('bad', /^❌/.test(text));
+  toastEl.textContent = text.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '');
   toastEl.classList.add('show');
   clearTimeout(toastEl._timer);
   toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2000);
@@ -185,14 +188,14 @@ function _doRenderPartsList() {
   }
   const searchVal = document.getElementById('searchInput')?.value.toLowerCase() || '';
   if (parts.length === 0) {
-    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:11px">📁 Загрузите проект для начала</div>';
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:11px">Загрузите проект для начала</div>';
     return;
   }
   const fragment = document.createDocumentFragment();
   if (searchVal) {
     var filteredParts = parts.filter(p => (p.name || '').toLowerCase().includes(searchVal) || (p.code || '').toLowerCase().includes(searchVal) || (p.position || '').toLowerCase().includes(searchVal));
     if (filteredParts.length === 0) {
-      container.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-secondary);font-size:11px">🔍 Ничего не найдено</div>';
+      container.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-secondary);font-size:11px">Ничего не найдено</div>';
       return;
     }
     filteredParts.forEach(part => fragment.appendChild(createPartItem(part)));
@@ -213,33 +216,34 @@ function _doRenderPartsList() {
     const moduleParts = moduleMap.get(moduleKey);
     if (!moduleParts) return;
     const displayName = (moduleParts[0] && moduleParts[0].groupName) ? moduleParts[0].groupName : getModuleName(moduleKey === 'HARDWARE' ? 'D-000' : moduleKey + '_00');
-    const dotColor = moduleKey === 'HARDWARE' ? '#94a3b8' : getModuleColor(moduleKey + '_00');
     const scannedCount = moduleParts.filter(p => scannedSet.has(p.id)).length;
     const isExpanded = _expandedModules.has(moduleKey);
     const groupEl = document.createElement('div');
     groupEl.className = 'module-group';
     groupEl.innerHTML = '<div class="module-header" data-module="' + moduleKey + '">' +
-      '<div class="module-dot" style="background:' + dotColor + '"></div>' +
+      '<div class="module-ring' + (scannedCount >= moduleParts.length ? ' done' : '') + '" style="--p:' + Math.round(scannedCount / moduleParts.length * 100) + '%" aria-hidden="true"></div>' +
       '<span class="module-name">' + escapeHtml(displayName) + '</span>' +
       '<span class="module-count">' + scannedCount + '/' + moduleParts.length + '</span>' +
-      '<span class="module-arrow' + (isExpanded ? ' open' : '') + '">▶</span>' +
+      '<span class="module-arrow' + (isExpanded ? ' open' : '') + '" aria-hidden="true"></span>' +
       '</div>' +
       '<div class="module-parts' + (isExpanded ? '' : ' collapsed') + '" data-module-parts="' + moduleKey + '"></div><div class="module-hw"></div>';
     if (isExpanded) fillHardware(groupEl.querySelector('.module-hw'), moduleParts);
     const headerEl = groupEl.querySelector('.module-header');
     var isolateBtn = document.createElement('button');
     isolateBtn.className = 'module-isolate-btn';
-    isolateBtn.textContent = 'Отдельно';
+    isolateBtn.textContent = 'Показать только этот модуль';
     isolateBtn.title = 'Показать в 3D только этот модуль';
     isolateBtn.setAttribute('aria-label', 'Показать в 3D только модуль ' + displayName);
     isolateBtn.addEventListener('click', function(e) { e.stopPropagation(); if (_isolateModule) _isolateModule(moduleKey); });
-    var arrowEl = headerEl.querySelector('.module-arrow');
-    if (arrowEl) headerEl.insertBefore(isolateBtn, arrowEl);
+    // Кнопка — внутри раскрытого модуля: в списке из 20 модулей она повторялась в каждой строке.
     const partsContainer = groupEl.querySelector('.module-parts');
+    headerEl.after(isolateBtn);
+    isolateBtn.hidden = !isExpanded;
     headerEl.addEventListener('click', (e) => {
       if (e.target.closest('.module-isolate-btn')) return;
       const nowExpanded = partsContainer.classList.contains('collapsed');
       partsContainer.classList.toggle('collapsed');
+      isolateBtn.hidden = !nowExpanded;
       headerEl.querySelector('.module-arrow').classList.toggle('open');
       if (nowExpanded) {
         _expandedModules.add(moduleKey);
@@ -290,12 +294,11 @@ function createPartItem(part) {
   itemEl.className = 'part-item ' + (selectedId === part.id ? 'active' : '');
   itemEl.style.opacity = isHidden ? '0.4' : '1';
   const displayId = idMode === 'position' ? part.position || part.code || '—' : part.code || '—';
-  const moduleColor = getModuleColor(idMode === 'position' ? part.position || part.code || '' : part.code || '');
-  itemEl.innerHTML = '<div class="part-swatch" style="background:' + getColor(part.material, part) + ';border-left:3px solid ' + moduleColor + '"></div>' +
+  itemEl.innerHTML = '<div class="part-swatch" style="background:' + getColor(part.material, part) + '"></div>' +
     '<div class="part-info"><div class="part-name">' + escapeHtml(part.name || '—') + '</div>' +
     '<div class="part-code">' + escapeHtml(displayId) + '</div>' +
     '<div class="part-dims">' + (part.gab ? part.gab.w + '×' + part.gab.h + '×' + part.gab.d + ' мм' : '') + '</div></div>' +
-    '<div class="check ' + (isScanned ? 'done' : '') + '">' + (isScanned ? '✅' : '○') + '</div>';
+    '<div class="check ' + (isScanned ? 'done' : '') + '">' + '</div>';
   itemEl.dataset.partId = part.id;
   return itemEl;
 }

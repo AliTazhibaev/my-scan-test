@@ -260,7 +260,7 @@ function warnOffline(verdict) {
   const days = daysLeft(verdict.offlineLeftMs);
   if (days <= 2 && Date.now() - lastRefresh > 60000) {
     warnedOffline = true;
-    showToast('📶 Без интернета осталось ' + days + ' дн. Подключитесь, чтобы проверить подписку');
+    showToast('Без интернета осталось ' + days + ' дн. Подключитесь, чтобы проверить подписку');
   }
 }
 
@@ -342,18 +342,18 @@ function gateContent(reason, v) {
   const retry = { label: 'Проверить снова', action: 'retry' };
   const wa = { label: 'Написать в WhatsApp', href: 'https://wa.me/' + WA_NUMBER };
   switch (reason) {
-    case 'checking': return { icon: '⏳', title: 'Проверяем доступ…', text: 'Это займёт пару секунд.', buttons: [] };
-    case 'first': return { icon: '📶', title: 'Нужен интернет', text: 'Для первого запуска на этом устройстве подключитесь к интернету. Потом приложение будет работать и без него до ' + OFFLINE_DAYS + ' дней.', buttons: [Object.assign({}, retry, { primary: true })] };
-    case 'offline': return { icon: '📶', title: 'Подключитесь к интернету', text: 'Без интернета Aivo Scan работает до ' + OFFLINE_DAYS + ' дней. Этот срок прошёл: подключитесь на минуту, чтобы проверить подписку. Проекты и отметки сохранены.', buttons: [Object.assign({}, retry, { primary: true })] };
-    case 'clock': return { icon: '🕒', title: 'Проверьте дату и время', text: 'Похоже, часы на устройстве переведены назад. Включите автоматическую дату и время и подключитесь к интернету.', buttons: [Object.assign({}, retry, { primary: true })] };
+    case 'checking': return { icon: '', title: 'Проверяем доступ…', text: 'Это займёт пару секунд.', buttons: [] };
+    case 'first': return { icon: '', title: 'Нужен интернет', text: 'Для первого запуска на этом устройстве подключитесь к интернету. Потом приложение будет работать и без него до ' + OFFLINE_DAYS + ' дней.', buttons: [Object.assign({}, retry, { primary: true })] };
+    case 'offline': return { icon: '', title: 'Подключитесь к интернету', text: 'Без интернета Aivo Scan работает до ' + OFFLINE_DAYS + ' дней. Этот срок прошёл: подключитесь на минуту, чтобы проверить подписку. Проекты и отметки сохранены.', buttons: [Object.assign({}, retry, { primary: true })] };
+    case 'clock': return { icon: '', title: 'Проверьте дату и время', text: 'Похоже, часы на устройстве переведены назад. Включите автоматическую дату и время и подключитесь к интернету.', buttons: [Object.assign({}, retry, { primary: true })] };
     case 'expired':
       // В приложении из магазинов ссылок на оплату быть не должно (правила Google/Apple).
-      if (isNative()) return { icon: '🔒', title: 'Срок доступа закончился', text: 'Доступ был до ' + fmtDate(v.expiresAt) + '. Чтобы продлить, обратитесь к администратору вашего аккаунта. Когда доступ продлят, нажмите «Проверить снова».', buttons: [Object.assign({}, retry, { primary: true })] };
-      return { icon: '🔒', title: 'Срок доступа закончился', text: 'Доступ был оплачен до ' + fmtDate(v.expiresAt) + '. Продлите его на сайте. Если уже оплатили, нажмите «Проверить снова» после подтверждения.', buttons: [buy, retry] };
-    case 'frozen': return { icon: '⏸', title: 'Доступ приостановлен', text: 'Свяжитесь с нами, чтобы возобновить доступ.', buttons: [Object.assign({}, wa, { primary: true }), retry] };
-    case 'limit': return { icon: '📱', title: 'Лимит устройств', text: 'На этом аккаунте уже занято ' + userDeviceLimit + ' из ' + userDeviceLimit + ' устройств. Выйдите из аккаунта на старом телефоне или попросите администратора отвязать его.', buttons: [retry] };
+      if (isNative()) return { icon: '', title: 'Срок доступа закончился', text: 'Доступ был до ' + fmtDate(v.expiresAt) + '. Чтобы продлить, обратитесь к администратору вашего аккаунта. Когда доступ продлят, нажмите «Проверить снова».', buttons: [Object.assign({}, retry, { primary: true })] };
+      return { icon: '', title: 'Срок доступа закончился', text: 'Доступ был оплачен до ' + fmtDate(v.expiresAt) + '. Продлите его на сайте. Если уже оплатили, нажмите «Проверить снова» после подтверждения.', buttons: [buy, retry] };
+    case 'frozen': return { icon: '', title: 'Доступ приостановлен', text: 'Свяжитесь с нами, чтобы возобновить доступ.', buttons: [Object.assign({}, wa, { primary: true }), retry] };
+    case 'limit': return { icon: '', title: 'Лимит устройств', text: 'На этом аккаунте уже занято ' + userDeviceLimit + ' из ' + userDeviceLimit + ' устройств. Выйдите из аккаунта на старом телефоне или попросите администратора отвязать его.', buttons: [retry] };
   }
-  return { icon: '🔒', title: 'Нет доступа', text: '', buttons: [retry] };
+  return { icon: '', title: 'Нет доступа', text: '', buttons: [retry] };
 }
 
 function showGate(reason, v) {
@@ -371,7 +371,7 @@ function showGate(reason, v) {
     });
   }
   const c = gateContent(reason, v || {});
-  let html = '<div class="gate-box"><div class="gate-icon">' + c.icon + '</div><h2 class="gate-title">' + c.title + '</h2><p class="gate-text">' + c.text + '</p><div class="gate-actions">';
+  let html = '<div class="gate-box"><h2 class="gate-title">' + c.title + '</h2><p class="gate-text">' + c.text + '</p><div class="gate-actions">';
   c.buttons.forEach(b => {
     const cls = 'gate-btn' + (b.primary ? ' primary' : '');
     html += b.href
