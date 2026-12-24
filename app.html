@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic">
   <link rel="stylesheet" href="styles.css?v=28">
-<link rel="stylesheet" href="v2.css?v=89">
+<link rel="stylesheet" href="v2.css?v=90">
 </head>
 <body>
 
@@ -221,10 +221,6 @@
     <span class="drawer-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Меню</span>
     <button class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть панель деталей">✕</button>
   </div>
-  <div class="drawer-tabs" role="tablist">
-    <button type="button" role="tab" class="drawer-tab" data-tab="parts">Детали</button>
-    <button type="button" role="tab" class="drawer-tab" data-tab="tools">Инструменты и проекты</button>
-  </div>
   <div class="drawer-search">
     <svg class="drawer-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <input type="text" id="searchInput" class="search-input" placeholder="Поиск по артикулу или названию..." aria-label="Поиск по артикулу или названию">
@@ -239,13 +235,6 @@
     <button type="button" class="demo-btn" id="demoBtn">Открыть пример — шкаф</button>
     <div class="drawer-section-title">Инструменты</div>
     <div id="viewTogglesMenu"></div>
-    <div class="id-mode-toggle" id="idModeToggle">
-      <span class="id-mode-label">Подписывать детали</span>
-      <div class="id-mode-switch">
-        <button class="id-mode-btn" data-mode="designation">Кодом</button>
-        <button class="id-mode-btn" data-mode="position">Номером</button>
-      </div>
-    </div>
     <div class="drawer-actions">
       <button class="drawer-action-btn" id="assembleBtn" title="Пошаговая сборка"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Сборка</button>
       <button class="drawer-action-btn" id="rotateBtn" title="Авто-вращение"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Вращение</button>
@@ -262,6 +251,13 @@
       <button class="drawer-action-btn share-only" id="shareBtn" title="Ссылка для клиента"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg> Клиенту</button>
     </div>
     <div class="drawer-section-title" id="modulesTitle">Модули</div>
+    <div class="id-mode-toggle" id="idModeToggle">
+      <span class="id-mode-label">Подписывать детали</span>
+      <div class="id-mode-switch">
+        <button class="id-mode-btn" data-mode="designation">Кодом</button>
+        <button class="id-mode-btn" data-mode="position">Номером</button>
+      </div>
+    </div>
     <div id="partsList"></div>
     <div id="materialSummary" class="material-summary" style="display:none">
       <div class="summary-title">Сводка</div>
@@ -404,7 +400,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=50"></script>
+<script type="module" src="app.js?v=51"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {

@@ -5,13 +5,11 @@ import {
   camera, targetPosition, zoomTarget,
   setTheta, setPhi, setCamDist, setIsDragging, setPrevMouse,
   setAutoRotate, setIsSmoothZoom, setNeedsRender,
-  setTouchStartPos, setIsPinching, setPinchStartDist, setPinchStartCamDist,
-  setIsPanning, setPanStartMid, setPanStartTarget,
+  setTouchStartPos, setIsPinching, setPinchStartDist,
   setMouseStartPos, setMouseMovedDistance, setIsPanningMouse, setPanStartMouse,
   theta, phi, camDist, isDragging, prevMouse,
   autoRotate, isSmoothZoom, needsRender,
-  touchStartPos, isPinching, pinchStartDist, pinchStartCamDist,
-  isPanning, panStartMid, panStartTarget,
+  touchStartPos, isPinching, pinchStartDist,
   mouseStartPos, mouseMovedDistance, isPanningMouse, panStartMouse,
   parts, selectedId, setSelectedId,
   meshMap, edgeLineMap, isDarkTheme,
@@ -242,10 +240,12 @@ export function startSmoothZoomMany(ids, around) {
   const list = parts.filter(p => ids.indexOf(p.id) >= 0);
   if (!list.length) return;
   const box = boxOf(list);
-  const whole = boxOf(parts.filter(p => { const m = meshMap.get(p.id); return m && m.visible; }));
+  const whole = visibleBox();
+  // around — показать, где деталь в шкафу: шкаф целиком. К совсем мелкой детали подлетаем, иначе её не найти.
+  if (around && !whole.isEmpty() && fitAt(box, theta, phi) * 8 >= fitAt(whole, theta, phi)) { flyToBox(whole); return; }
   flyToBox(box, { dist: (th, ph) => {
     const near = fitAt(box, th, ph), all = whole.isEmpty() ? near : fitAt(whole, th, ph);
-    return around ? Math.max(near * 1.35, all * 0.6) : Math.max(near * 1.15, all * 0.22);
+    return around ? near * 6 : Math.max(near * 1.15, all * 0.42);
   } });
 }
 
@@ -494,22 +494,114 @@ export function onTouchStart(touchEvent) {
     setIsDragging(true);
     setPrevMouse({ x: touches[0].clientX, y: touches[0].clientY });
     setAutoRotate(false);
+    startTurn();
   } else if (touches.length === 2) {
     setIsPinching(true);
     setIsDragging(false);
-    setIsPanning(false);
     const dx = touches[0].clientX - touches[1].clientX;
     const dy = touches[0].clientY - touches[1].clientY;
     setPinchStartDist(Math.hypot(dx, dy));
-    setPinchStartCamDist(camDist);
-    setPanStartMid({ x: (touches[0].clientX + touches[1].clientX) / 2, y: (touches[0].clientY + touches[1].clientY) / 2 });
-    setPanStartTarget(targetPosition.clone());
+    startGrip((touches[0].clientX + touches[1].clientX) / 2, (touches[0].clientY + touches[1].clientY) / 2);
   }
 }
 
+// === За что держится камера ===
+// Поворот идёт вокруг места, на которое человек смотрит, а сдвиг и приближение держат точку под пальцами.
+// Раньше поворот шёл вокруг невидимой точки: после сдвига она оставалась в стороне, и модель улетала с экрана.
+let pivot = null; // поворот: { point, x, y, z } — точка модели и где от неё стоит центр взгляда
+let grip = null;  // сдвиг/приближение: { point, depth }
+const _pickRay = new THREE.Raycaster(), _pickAt = new THREE.Vector2();
+
+function axes() {
+  const d = new THREE.Vector3(Math.sin(phi) * Math.sin(theta), Math.cos(phi), Math.sin(phi) * Math.cos(theta));
+  const right = new THREE.Vector3(Math.cos(theta), 0, -Math.sin(theta));
+  return { d, right, up: new THREE.Vector3().crossVectors(d, right) };
+}
+const viewW = () => (_canvas && _canvas.clientWidth) || 1, viewH = () => (_canvas && _canvas.clientHeight) || 1;
+const viewCenter = () => ({ x: viewW() / 2 + offset.x, y: viewH() / 2 + offset.y });
+const pixelAt = depth => 2 * Math.tan((camera.fov || 50) * Math.PI / 360) * depth / viewH(); // размер пикселя на этой глубине
+const solidMeshes = () => {
+  const all = Array.from(meshMap.values()).filter(m => m.visible), solid = all.filter(m => m.material.opacity > 0.25);
+  return solid.length ? solid : all;
+};
+function pickPoint(x, y, meshes) {
+  _pickAt.set(x / viewW() * 2 - 1, 1 - y / viewH() * 2);
+  _pickRay.setFromCamera(_pickAt, camera);
+  const hit = _pickRay.intersectObjects(meshes, false)[0];
+  return hit ? hit.point.clone() : null;
+}
+const visibleBox = () => boxOf(parts.filter(p => { const m = meshMap.get(p.id); return m && m.visible; }));
+// Сколько коробки видно в свободном поле: w и h — видимый кусок, part — его доля. null — камера внутри модели.
+function onScreen(box) {
+  camera.updateMatrixWorld();
+  const a = freeArea(), v = new THREE.Vector3(), d = axes().d;
+  let x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9;
+  for (let i = 0; i < 8; i++) {
+    v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+    if (camera.position.clone().sub(v).dot(d) <= 0) return null;
+    v.project(camera);
+    const x = (v.x + 1) / 2 * a.W, y = (1 - v.y) / 2 * a.H;
+    x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y);
+  }
+  const w = Math.min(a.r, x2) - Math.max(a.l, x1), h = Math.min(a.b, y2) - Math.max(a.t, y1);
+  return { w, h, part: Math.max(0, w) * Math.max(0, h) / Math.max(1, (x2 - x1) * (y2 - y1)),
+    zoomed: x2 - x1 > (a.r - a.l) * 1.25 || y2 - y1 > (a.b - a.t) * 1.25 };
+}
+function startTurn() {
+  pivot = null;
+  if (fit || !meshMap.size) return; // модель или деталь стоит по центру — крутим вокруг её середины
+  const whole = visibleBox();
+  if (whole.isEmpty()) return;
+  const seen = onScreen(whole);
+  // Модель не приближали и её видно — вокруг её середины; приблизили — вокруг того места, на которое смотрят.
+  let point = seen && !seen.zoomed && seen.part > 0.3 ? whole.getCenter(new THREE.Vector3()) : null;
+  camera.updateMatrixWorld();
+  const meshes = solidMeshes(), a = freeArea(), c = viewCenter();
+  const stepX = (a.r - a.l) / 9, stepY = (a.b - a.t) / 9;
+  for (let ring = 0; ring <= 4 && !point; ring++) { // от центра экрана наружу: ближайшее к центру место модели
+    for (let i = -ring; i <= ring && !point; i++) for (let j = -ring; j <= ring && !point; j++) {
+      if (Math.max(Math.abs(i), Math.abs(j)) === ring) point = pickPoint(c.x + i * stepX, c.y + j * stepY, meshes);
+    }
+  }
+  if (!point) point = whole.getCenter(new THREE.Vector3());
+  const v = targetPosition.clone().sub(point), b = axes();
+  pivot = { point, x: v.dot(b.right), y: v.dot(b.up), z: v.dot(b.d) };
+}
 function turned() {
   if (goal) { goal.theta = null; goal.phi = null; }
+  if (pivot) {
+    const b = axes();
+    targetPosition.copy(pivot.point).addScaledVector(b.right, pivot.x).addScaledVector(b.up, pivot.y).addScaledVector(b.d, pivot.z);
+  }
   place();
+}
+function startGrip(clientX, clientY) {
+  const r = _canvas.getBoundingClientRect(), x = clientX - r.left, y = clientY - r.top;
+  camera.updateMatrixWorld();
+  const b = axes(), c = viewCenter();
+  let point = meshMap.size ? pickPoint(x, y, solidMeshes()) : null;
+  let depth = point ? camera.position.clone().sub(point).dot(b.d) : 0;
+  if (!(depth > 0)) {
+    depth = camDist;
+    point = targetPosition.clone().addScaledVector(b.right, (x - c.x) * pixelAt(depth)).addScaledVector(b.up, -(y - c.y) * pixelAt(depth));
+  }
+  grip = { point, depth };
+}
+function moveGrip(clientX, clientY, scale) {
+  if (!grip) return;
+  const r = _canvas.getBoundingClientRect(), b = axes(), c = viewCenter();
+  const depth = Math.max(Math.min(grip.depth, 0.3), Math.min(80, grip.depth / scale));
+  const k = pixelAt(depth);
+  fit = null;
+  setCamDist(depth);
+  targetPosition.copy(grip.point).addScaledVector(b.right, -(clientX - r.left - c.x) * k).addScaledVector(b.up, (clientY - r.top - c.y) * k);
+  updateCamera();
+}
+// Увели модель за край экрана — возвращаем её целиком, угол не меняем.
+function keepInSight() {
+  if (fit || !meshMap.size) return;
+  const whole = visibleBox(), s = whole.isEmpty() ? null : onScreen(whole);
+  if (s && (s.w < 40 || s.h < 40)) flyToBox(whole, { home: true });
 }
 
 export function onTouchMove(moveEvent) {
@@ -524,23 +616,8 @@ export function onTouchMove(moveEvent) {
     const pinchDx = moveTouches[0].clientX - moveTouches[1].clientX;
     const pinchDy = moveTouches[0].clientY - moveTouches[1].clientY;
     const currentDist = Math.hypot(pinchDx, pinchDy);
-    const distRatio = currentDist / pinchStartDist;
-    const midX = (moveTouches[0].clientX + moveTouches[1].clientX) / 2;
-    const midY = (moveTouches[0].clientY + moveTouches[1].clientY) / 2;
-    const midDx = midX - panStartMid.x;
-    const midDy = midY - panStartMid.y;
-    fit = null;
-    setCamDist(Math.max(0.5, Math.min(80, pinchStartCamDist / distRatio)));
-    if (panStartTarget) {
-      const panSpeed = camDist * 0.0012;
-      const right = new THREE.Vector3();
-      const up = new THREE.Vector3(0, 1, 0);
-      right.crossVectors(camera.getWorldDirection(new THREE.Vector3()), up).normalize();
-      targetPosition.copy(panStartTarget);
-      targetPosition.addScaledVector(right, -midDx * panSpeed);
-      targetPosition.addScaledVector(up, midDy * panSpeed);
-    }
-    updateCamera();
+    moveGrip((moveTouches[0].clientX + moveTouches[1].clientX) / 2, (moveTouches[0].clientY + moveTouches[1].clientY) / 2,
+      pinchStartDist > 0 ? currentDist / pinchStartDist : 1);
   }
 }
 
@@ -556,12 +633,11 @@ export function onTouchEnd(endEvent) {
       }
     }
   }
+  if (isPinching) keepInSight();
   setIsDragging(false);
   setIsPinching(false);
-  setIsPanning(false);
-  setPanStartMid(null);
-  setPanStartTarget(null);
   setTouchStartPos(null);
+  grip = null; pivot = null;
 }
 
 // === Mouse Controls ===
@@ -572,28 +648,16 @@ export function onMouseDown(mouseEvent) {
     setIsDragging(true);
     setPrevMouse({ x: mouseEvent.clientX, y: mouseEvent.clientY });
     setAutoRotate(false);
+    startTurn();
   } else if (mouseEvent.button === 2) {
     setIsPanningMouse(true);
     setPanStartMouse({ x: mouseEvent.clientX, y: mouseEvent.clientY });
-    setPanStartTarget(targetPosition.clone());
+    startGrip(mouseEvent.clientX, mouseEvent.clientY);
   }
 }
 
 export function onMouseMove(moveEvt) {
-  if (isPanningMouse && panStartMouse && panStartTarget) {
-    fit = null;
-    const midDx = moveEvt.clientX - panStartMouse.x;
-    const midDy = moveEvt.clientY - panStartMouse.y;
-    const panSpeed = camDist * 0.0012;
-    const right = new THREE.Vector3();
-    const up = new THREE.Vector3(0, 1, 0);
-    right.crossVectors(camera.getWorldDirection(new THREE.Vector3()), up).normalize();
-    targetPosition.copy(panStartTarget);
-    targetPosition.addScaledVector(right, -midDx * panSpeed);
-    targetPosition.addScaledVector(up, midDy * panSpeed);
-    updateCamera();
-    return;
-  }
+  if (isPanningMouse && grip) { moveGrip(moveEvt.clientX, moveEvt.clientY, 1); return; }
   if (!isDragging) return;
   const deltaX = moveEvt.clientX - prevMouse.x;
   const deltaY = moveEvt.clientY - prevMouse.y;
@@ -613,6 +677,8 @@ export function onMouseUp() {
       handleRaycast(mouseStartPos.x, mouseStartPos.y, canvasRect);
     }
   }
+  if (isPanningMouse) keepInSight();
+  grip = null; pivot = null;
   setIsDragging(false);
   setIsPanningMouse(false);
   setPanStartMouse(null);
@@ -622,9 +688,10 @@ export function onMouseUp() {
 
 export function onWheel(wheelEvent) {
   wheelEvent.preventDefault();
-  fit = null;
-  setCamDist(Math.max(0.5, Math.min(80, camDist + camDist * wheelEvent.deltaY * 0.001)));
-  updateCamera();
+  // Приближаем то, на что показывает курсор.
+  startGrip(wheelEvent.clientX, wheelEvent.clientY);
+  moveGrip(wheelEvent.clientX, wheelEvent.clientY, Math.exp(-Math.max(-300, Math.min(300, wheelEvent.deltaY)) * 0.001));
+  if (!isPanningMouse) grip = null; if (isDragging) startTurn();
 }
 
 export function setupCameraControls(canvasEl) {

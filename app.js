@@ -2737,7 +2737,7 @@ initNative({
 // Стартовый экран (проект не открыт): те же действия, что в меню.
 document.getElementById("emptyUploadBtn").addEventListener("click", function() { document.getElementById("fileInput").click(); });
 document.getElementById("emptyDemoBtn").addEventListener("click", function() { document.getElementById("demoBtn").click(); });
-document.getElementById("emptyProjectsBtn").addEventListener("click", function() { openDrawer("tools"); });
+document.getElementById("emptyProjectsBtn").addEventListener("click", function() { openDrawer(); });
 document.getElementById("demoBtn").addEventListener("click", function() {
   showToast("Открываем пример…");
   fetch("demo/primer-shkaf.json")

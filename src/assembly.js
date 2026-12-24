@@ -92,7 +92,7 @@ function dress(part, state) {
   mat.emissive.setHex(now ? 0x00D4AA : 0);
   mat.emissiveIntensity = now ? 0.42 : 0;
   mat.transparent = true;
-  mat.opacity = later ? 0.1 : 1;
+  mat.opacity = later ? 0.17 : 1;
   mat.depthWrite = !later;
   mat.needsUpdate = true;
   if (later || _isHidden(part.id)) _hideEdgePart(part.id);

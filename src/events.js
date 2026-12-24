@@ -8,7 +8,7 @@ import {
   hiddenSet, scannedSet, blockMode, setBlockMode,
   assemblyMode
 } from './state.js';
-import { renderPartsList, showToast, closeDrawer, closeSheet, openDrawer, setDrawerTab } from './ui.js';
+import { renderPartsList, showToast, closeDrawer, closeSheet, openDrawer } from './ui.js';
 import { startSmoothZoom } from './camera.js';
 import { toggleAssembly, toggleAssemblyPlay, updateAssemblyStep, openAssemblyCard } from './assembly.js';
 
@@ -218,11 +218,9 @@ export function initEvents(deps) {
   });
 }
 
-// Меню: вкладки «Детали» / «Инструменты и проекты» на телефоне; там же живут «Размеры», «Фурнитура», «Блоки»
+// Меню — одна страница. На телефоне в нём живут «Размеры», «Фурнитура», «Блоки»
 // (на компьютере они стоят в верхней полосе с подписями).
 function wireMenu() {
-  document.querySelectorAll('.drawer-tab').forEach(b => b.addEventListener('click', () => setDrawerTab(b.dataset.tab)));
-  setDrawerTab('parts');
   const wide = window.matchMedia('(min-width: 1100px)');
   const group = document.getElementById('viewToggles'), topPlace = group.parentNode, menuPlace = document.getElementById('viewTogglesMenu');
   const settle = () => {

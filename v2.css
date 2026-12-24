@@ -674,7 +674,8 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
 /* ПК: сначала модули и детали, инструменты и проекты — ниже */
 @media (min-width: 1100px) {
   .drawer-content { display: flex; flex-direction: column; }
-  #modulesTitle { order: -5; }
+  .drawer-content > * { flex-shrink: 0; }
+  #modulesTitle, #idModeToggle { order: -5; }
   #partsList { order: -4; }
   #materialSummary { order: -3; }
 }
@@ -824,14 +825,8 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
 /* Меню и сборка на телефоне */
 .view-toggles { display: flex; gap: 4px; }
 .view-toggles .top-btn { width: auto; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1 'Inter', system-ui, sans-serif; }
-.drawer-tabs { display: none; }
 .drawer-action-btn { height: 60px !important; flex-direction: column !important; justify-content: center !important; gap: 4px !important; padding: 0 4px !important; font-size: 12px !important; line-height: 14px !important; white-space: normal !important; text-align: center; }
 @media (max-width: 1099px) {
-  .drawer-tabs { display: flex; gap: 4px; margin: 0 12px 12px; padding: 4px; border-radius: var(--r-ctl); background: var(--s-raised); border: 1px solid var(--line); }
-  .drawer-tab { flex: 1 1 auto; height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text-secondary); font: 500 13px/1 'Inter', system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
-  .drawer-tab[aria-selected="true"] { background: var(--sel-bg); color: var(--accent-text); font-weight: 600; }
-  .drawer[data-tab="tools"] .drawer-search, .drawer[data-tab="tools"] #modulesTitle, .drawer[data-tab="tools"] #partsList, .drawer[data-tab="tools"] #materialSummary,
-  .drawer[data-tab="parts"] .drawer-content > :not(#crewBtn):not(#modulesTitle):not(#partsList):not(#materialSummary) { display: none !important; }
   .assembly-overlay { top: auto; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 12px 16px; gap: 10px;
     border-width: 1px 0 0 !important; border-radius: 16px 16px 0 0 !important; }
   .assembly-overlay.active { display: grid; grid-template-columns: 1fr 56px 1.4fr; align-items: center; }
@@ -926,3 +921,9 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
 }
 
 @media (max-width: 1099px) { .module-isolate-btn { height: 44px !important; } }
+
+/* Меню одной страницей: инструменты компактно, чтобы список деталей был ближе */
+.id-mode-toggle { margin: 0 0 8px !important; }
+@media (max-width: 1099px) {
+  .drawer-action-btn { height: 48px !important; gap: 3px !important; line-height: 13px !important; }
+}

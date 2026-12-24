@@ -431,6 +431,7 @@ async function beginTrial() {
   btn.disabled = true;
   try { sessionStorage.removeItem(TRIAL_OUT); } catch (e) {}
   if (trialState().state === 'new') {
+    btn.textContent = 'Открываем…';
     let now = null;
     try { now = await fetchServerTime(); } catch (e) {}
     startTrial(now);

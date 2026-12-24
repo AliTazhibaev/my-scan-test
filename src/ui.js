@@ -53,15 +53,7 @@ export function showToast(message) {
   toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2000);
 }
 
-export function setDrawerTab(tab) {
-  const d = document.getElementById('drawer');
-  if (d.dataset.tab === tab) return;
-  d.dataset.tab = tab;
-  document.querySelectorAll('.drawer-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-  d.querySelector('.drawer-content').scrollTop = 0;
-}
-export function openDrawer(tab) {
-  if (tab || !parts.length) setDrawerTab(tab || 'tools');
+export function openDrawer() {
   document.getElementById('drawer').classList.add('open');
   document.getElementById('drawerBackdrop').style.display = 'block';
 }
