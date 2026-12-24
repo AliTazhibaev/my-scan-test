@@ -68,7 +68,7 @@ export function initEvents(deps) {
     setIsSmoothZoom(false);
     setAutoRotate(false);
     centerCamera();
-    showToast('🎯 Вид сброшен');
+    showToast('Показана вся модель');
   });
   document.getElementById('focusBtn').addEventListener('click', () => {
     if (selectedId !== null) startSmoothZoom(selectedId);
@@ -182,7 +182,7 @@ export function initEvents(deps) {
         }
         break;
       case 'r': case 'R':
-        if (!e.ctrlKey && !e.metaKey) { setIsSmoothZoom(false); setAutoRotate(false); centerCamera(); showToast('🎯 Вид сброшен'); }
+        if (!e.ctrlKey && !e.metaKey) { setIsSmoothZoom(false); setAutoRotate(false); centerCamera(); showToast('Показана вся модель'); }
         break;
       case 'x': case 'X': if (!e.ctrlKey && !e.metaKey) toggleXray(); break;
       case 'e': case 'E': if (!e.ctrlKey && !e.metaKey) toggleExplode(); break;

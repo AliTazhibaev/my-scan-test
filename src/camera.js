@@ -17,6 +17,7 @@ import {
   meshMap, edgeLineMap, isDarkTheme,
   xrayActive, fastenerMeshes, fastenerData, detailMeshes,
   rulerMode, rulerPoints, rulerLine, setRulerLine, setRulerMode
+
 } from './state.js';
 
 // Dependencies injected via init()
@@ -38,65 +39,212 @@ export function initCamera(deps) {
   _showToast = deps.showToast;
   _canvas = deps.canvas;
   _dimEdgePart = deps.dimEdgePart || null;
+  watchLayout();
 }
 
-export function updateCamera() {
-  if (isSmoothZoom) return;
+// Поставить камеру по углам и расстоянию (без проверок).
+function place() {
   camera.position.x = targetPosition.x + camDist * Math.sin(phi) * Math.sin(theta);
   camera.position.y = targetPosition.y + camDist * Math.cos(phi);
   camera.position.z = targetPosition.z + camDist * Math.sin(phi) * Math.cos(theta);
   camera.lookAt(targetPosition);
   setNeedsRender(true);
 }
-
-let zoomPartCenter = null;
-export function startSmoothZoom(partId) {
-  const part = parts.find(p => p.id === partId);
-  if (!part || !part._pos) return;
-  zoomPartCenter = new THREE.Vector3(part._pos.x, part._pos.y, part._pos.z);
-  const size = Math.max(part._size.x, part._size.y, part._size.z);
-  const dist = Math.max(size * 2.5, 0.8);
-  const dir = camera.position.clone().sub(zoomPartCenter).normalize();
-  zoomTarget.set(part._pos.x + dir.x * dist, part._pos.y + dir.y * dist, part._pos.z + dir.z * dist);
-  setIsSmoothZoom(true);
-  setAutoRotate(false);
+// Камеру двигает человек (или вращение): плавный полёт прекращается.
+export function updateCamera() {
+  goal = null;
+  setIsSmoothZoom(false);
+  place();
 }
 
-// Плавно показать сразу несколько деталей (одинаковые панели при скане).
-export function startSmoothZoomMany(ids) {
-  const list = parts.filter(p => ids.indexOf(p.id) >= 0 && p._pos && p._size);
-  if (!list.length) return;
-  if (list.length === 1) { startSmoothZoom(list[0].id); return; }
-  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-  list.forEach(p => {
-    minX = Math.min(minX, p._pos.x - p._size.x / 2); maxX = Math.max(maxX, p._pos.x + p._size.x / 2);
-    minY = Math.min(minY, p._pos.y - p._size.y / 2); maxY = Math.max(maxY, p._pos.y + p._size.y / 2);
-    minZ = Math.min(minZ, p._pos.z - p._size.z / 2); maxZ = Math.max(maxZ, p._pos.z + p._size.z / 2);
-  });
-  zoomPartCenter = new THREE.Vector3((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
-  // Все копии должны влезть в экран и на телефоне стоя (узкий кадр).
-  const r = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) / 2;
-  const vHalf = (camera.fov || 50) * Math.PI / 360;
-  const hHalf = Math.atan(Math.tan(vHalf) * (camera.aspect || 1));
-  const dist = Math.max(r / Math.sin(Math.min(vHalf, hHalf)) * 1.05, 0.8);
-  const dir = camera.position.clone().sub(zoomPartCenter).normalize();
-  zoomTarget.set(zoomPartCenter.x + dir.x * dist, zoomPartCenter.y + dir.y * dist, zoomPartCenter.z + dir.z * dist);
-  setIsSmoothZoom(true);
-  setAutoRotate(false);
+// === Свободное поле: часть экрана, не закрытая панелями ===
+const el = id => document.getElementById(id);
+const WIDE = 1100; // шире — список слева и карточка справа закреплены
+function freeArea() {
+  const W = (_canvas && _canvas.clientWidth) || window.innerWidth || 1;
+  const H = (_canvas && _canvas.clientHeight) || window.innerHeight || 1;
+  const a = { W, H, l: 0, r: W, t: 0, b: H };
+  const bottomOf = e => { if (e && e.offsetHeight) a.t = Math.max(a.t, e.offsetTop + e.offsetHeight); };
+  bottomOf(document.querySelector('.top-panel'));
+  bottomOf(el('assemblyOverlay'));
+  bottomOf(el('isolationBar'));
+  const bar = document.querySelector('.bottom-toolbar');
+  if (bar && bar.offsetHeight) a.b = Math.min(a.b, bar.offsetTop);
+  const sheet = el('bottomSheet'), open = sheet && sheet.classList.contains('open') && sheet.offsetHeight;
+  if (window.innerWidth >= WIDE) {
+    const d = el('drawer'), list = el('checklistPanel');
+    if (d && d.offsetWidth) a.l = d.offsetLeft + d.offsetWidth;
+    if (open) a.r = Math.min(a.r, sheet.offsetLeft);
+    if (list && list.offsetWidth) a.r = Math.min(a.r, list.offsetLeft);
+  } else if (open) a.b = Math.min(a.b, sheet.offsetTop);
+  if (a.r - a.l < 160) { a.l = 0; a.r = W; }
+  if (a.b - a.t < 120) { a.t = 0; a.b = H; }
+  return a;
 }
 
-export function animateSmoothZoom() {
-  if (!isSmoothZoom) return;
-  const lerpFactor = 0.12;
-  camera.position.lerp(zoomTarget, lerpFactor);
-  if (zoomPartCenter) targetPosition.lerp(zoomPartCenter, lerpFactor);
-  camera.lookAt(targetPosition);
-  if (camera.position.distanceTo(zoomTarget) < 0.15) {
-    setIsSmoothZoom(false);
-    if (zoomPartCenter) targetPosition.copy(zoomPartCenter);
-    setCamDist(camera.position.distanceTo(targetPosition));
-    zoomPartCenter = null;
+// Расстояние, с которого коробка целиком видна в свободном поле под данным углом.
+function fitAt(box, th, ph, balanced) {
+  const a = freeArea();
+  const k = Math.tan((camera.fov || 50) * Math.PI / 360);
+  const tanV = k * (a.b - a.t) / a.H, tanH = k * (a.r - a.l) / a.H;
+  const d = new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
+  const right = new THREE.Vector3(Math.cos(th), 0, -Math.sin(th));
+  const up = new THREE.Vector3().crossVectors(d, right);
+  const half = box.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+  let dist = 0, r1 = -1e9, r2 = -1e9, u1 = -1e9, u2 = -1e9;
+  for (let i = 0; i < 8; i++) {
+    const v = new THREE.Vector3(i & 1 ? half.x : -half.x, i & 2 ? half.y : -half.y, i & 4 ? half.z : -half.z);
+    const z = v.dot(d), x = v.dot(right) / tanH, y = v.dot(up) / tanV;
+    dist = Math.max(dist, Math.abs(x) + z, Math.abs(y) + z);
+    r1 = Math.max(r1, z + x); r2 = Math.max(r2, z - x); u1 = Math.max(u1, z + y); u2 = Math.max(u2, z - y);
   }
+  if (!balanced) return dist * 1.08;
+  // Ближний край из-за перспективы крупнее: сдвигаем центр, чтобы поля слева и справа были равны.
+  return {
+    dist: Math.max((r1 + r2) / 2, (u1 + u2) / 2) * 1.06,
+    target: box.getCenter(new THREE.Vector3()).addScaledVector(right, (r1 - r2) / 2 * tanH).addScaledVector(up, (u1 - u2) / 2 * tanV)
+  };
+}
+function fitSpin(box, ph) { // при вращении модель не должна вылезать ни с одной стороны
+  let d = 0;
+  for (let i = 0; i < 16; i++) d = Math.max(d, fitAt(box, i * Math.PI / 8, ph));
+  return d;
+}
+
+// Коробка вокруг деталей по самой 3D-модели (координаты в файле указывают на угол детали, а не на центр).
+// at(id, mesh) — где деталь стоит; без него берётся текущее место (во «Взрыве» детали сдвинуты).
+export function boxOf(list, at) {
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  list.forEach(p => {
+    const m = p && meshMap.get(p.id);
+    if (!m) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox, pos = (at && at(p.id, m)) || m.position;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z);
+      box.expandByPoint(v.multiply(m.scale).applyQuaternion(m.quaternion).add(pos));
+    }
+  });
+  return box;
+}
+
+// === Плавный полёт камеры ===
+let goal = null;  // куда летим: { target, dist, theta, phi }
+let fit = null;   // что сейчас вписано в экран: { box, dist(th, ph), home }; сбрасывается, когда человек сам приблизил
+let offset = { x: 0, y: 0 }, offsetGoal = { x: 0, y: 0 };
+let lastTick = 0, wasRotating = false;
+const calm = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+// Куда смотреть и с какого расстояния, чтобы вписать текущую коробку.
+function aim(th, ph) {
+  const a = fit.dist ? { dist: fit.dist(th, ph), target: fit.box.getCenter(new THREE.Vector3()) } : fitAt(fit.box, th, ph, true);
+  return { target: a.target, dist: Math.max(0.5, Math.min(80, a.dist)) };
+}
+
+export const isHomeView = () => !!(fit && fit.home);
+export function flyToBox(box, o = {}) {
+  if (!camera || !box || box.isEmpty()) return;
+  fit = { box: box.clone(), dist: o.dist || null, home: !!o.home };
+  const th = o.theta === undefined ? theta : o.theta, ph = o.phi === undefined ? phi : o.phi;
+  goal = {
+    ...aim(th, ph),
+    theta: o.theta === undefined ? null : theta + Math.atan2(Math.sin(th - theta), Math.cos(th - theta)),
+    phi: o.phi === undefined ? null : ph
+  };
+  measureOffset();
+  if (!o.keepRotation) setAutoRotate(false);
+  if (o.jump || calm()) arrive(); else setIsSmoothZoom(true);
+}
+function arrive() {
+  if (goal) {
+    targetPosition.copy(goal.target);
+    setCamDist(goal.dist);
+    if (goal.theta !== null) setTheta(goal.theta);
+    if (goal.phi !== null) setPhi(goal.phi);
+  }
+  offset = { x: offsetGoal.x, y: offsetGoal.y };
+  goal = null;
+  setIsSmoothZoom(false);
+  applyOffset();
+  place();
+}
+function measureOffset() {
+  const a = freeArea();
+  offsetGoal = { x: (a.l + a.r) / 2 - a.W / 2, y: (a.t + a.b) / 2 - a.H / 2 };
+}
+function applyOffset() {
+  const a = { W: (_canvas && _canvas.clientWidth) || 1, H: (_canvas && _canvas.clientHeight) || 1 };
+  camera.setViewOffset(a.W, a.H, -offset.x, -offset.y, a.W, a.H);
+  setNeedsRender(true);
+}
+// Панель открылась, закрылась или поменяла размер — модель сдвигается в свободное место.
+export function layoutChanged(jump) {
+  if (!camera) return;
+  measureOffset();
+  if (fit) {
+    const g = goal || {};
+    const th = typeof g.theta === 'number' ? g.theta : theta, ph = typeof g.phi === 'number' ? g.phi : phi;
+    goal = { ...aim(th, ph),
+      theta: typeof g.theta === 'number' ? g.theta : null, phi: typeof g.phi === 'number' ? g.phi : null };
+    setIsSmoothZoom(true);
+  }
+  if (jump || calm()) arrive();
+}
+function watchLayout() {
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; layoutChanged(false); }); };
+  const list = ['drawer', 'bottomSheet', 'checklistPanel', 'assemblyOverlay', 'isolationBar'].map(el).filter(Boolean);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(later); list.forEach(e => ro.observe(e)); }
+  if (window.MutationObserver) {
+    const s = el('bottomSheet');
+    if (s) new MutationObserver(later).observe(s, { attributes: true, attributeFilter: ['class', 'data-state'] });
+  }
+}
+// Один шаг плавного движения; вызывается каждый кадр.
+export function animateSmoothZoom(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
+  lastTick = now;
+  if (!camera) return;
+  if (autoRotate !== wasRotating) {
+    wasRotating = autoRotate;
+    if (autoRotate && fit) { const b = fit.box; flyToBox(b, { dist: (th, ph) => fitSpin(b, ph), home: fit.home, keepRotation: true }); }
+  }
+  const k = 1 - Math.exp(-dt * 7);
+  const dx = offsetGoal.x - offset.x, dy = offsetGoal.y - offset.y;
+  if (dx || dy) {
+    if (Math.abs(dx) + Math.abs(dy) < 0.5) offset = { x: offsetGoal.x, y: offsetGoal.y };
+    else offset = { x: offset.x + dx * k, y: offset.y + dy * k };
+    applyOffset();
+  }
+  if (!goal) return;
+  targetPosition.lerp(goal.target, k);
+  setCamDist(camDist + (goal.dist - camDist) * k);
+  if (goal.theta !== null) setTheta(theta + (goal.theta - theta) * k);
+  if (goal.phi !== null) setPhi(phi + (goal.phi - phi) * k);
+  const left = targetPosition.distanceTo(goal.target) + Math.abs(goal.dist - camDist) +
+    (goal.theta !== null ? Math.abs(goal.theta - theta) * camDist : 0) + (goal.phi !== null ? Math.abs(goal.phi - phi) * camDist : 0);
+  if (left < camDist * 0.002) {
+    targetPosition.copy(goal.target); setCamDist(goal.dist);
+    if (goal.theta !== null) setTheta(goal.theta);
+    if (goal.phi !== null) setPhi(goal.phi);
+    goal = null; setIsSmoothZoom(false);
+  }
+  place();
+}
+
+// Подлететь к детали. around = true — показать её вместе с соседями, чтобы было видно, где она в шкафу.
+export function startSmoothZoom(partId, around) {
+  startSmoothZoomMany([partId], around === true);
+}
+export function startSmoothZoomMany(ids, around) {
+  const list = parts.filter(p => ids.indexOf(p.id) >= 0);
+  if (!list.length) return;
+  const box = boxOf(list);
+  const whole = boxOf(parts.filter(p => { const m = meshMap.get(p.id); return m && m.visible; }));
+  flyToBox(box, { dist: (th, ph) => {
+    const near = fitAt(box, th, ph), all = whole.isEmpty() ? near : fitAt(whole, th, ph);
+    return around ? Math.max(near * 1.35, all * 0.6) : Math.max(near * 1.15, all * 0.22);
+  } });
 }
 
 // === Raycasting ===
@@ -357,6 +505,11 @@ export function onTouchStart(touchEvent) {
   }
 }
 
+function turned() {
+  if (goal) { goal.theta = null; goal.phi = null; }
+  place();
+}
+
 export function onTouchMove(moveEvent) {
   moveEvent.preventDefault();
   const moveTouches = moveEvent.touches;
@@ -364,7 +517,7 @@ export function onTouchMove(moveEvent) {
     setTheta(theta - (moveTouches[0].clientX - prevMouse.x) * 0.008);
     setPhi(Math.max(0.2, Math.min(Math.PI - 0.2, phi - (moveTouches[0].clientY - prevMouse.y) * 0.008)));
     setPrevMouse({ x: moveTouches[0].clientX, y: moveTouches[0].clientY });
-    updateCamera();
+    turned();
   } else if (moveTouches.length === 2 && isPinching) {
     const pinchDx = moveTouches[0].clientX - moveTouches[1].clientX;
     const pinchDy = moveTouches[0].clientY - moveTouches[1].clientY;
@@ -374,10 +527,9 @@ export function onTouchMove(moveEvent) {
     const midY = (moveTouches[0].clientY + moveTouches[1].clientY) / 2;
     const midDx = midX - panStartMid.x;
     const midDy = midY - panStartMid.y;
-    const midMove = Math.hypot(midDx, midDy);
-    const distChange = Math.abs(distRatio - 1);
-    if (!isPanning && midMove > 8 && distChange < 0.08) setIsPanning(true);
-    if (isPanning && panStartTarget) {
+    fit = null;
+    setCamDist(Math.max(0.5, Math.min(80, pinchStartCamDist / distRatio)));
+    if (panStartTarget) {
       const panSpeed = camDist * 0.0012;
       const right = new THREE.Vector3();
       const up = new THREE.Vector3(0, 1, 0);
@@ -385,8 +537,6 @@ export function onTouchMove(moveEvent) {
       targetPosition.copy(panStartTarget);
       targetPosition.addScaledVector(right, -midDx * panSpeed);
       targetPosition.addScaledVector(up, midDy * panSpeed);
-    } else {
-      setCamDist(Math.max(0.5, Math.min(80, pinchStartCamDist / distRatio)));
     }
     updateCamera();
   }
@@ -429,6 +579,7 @@ export function onMouseDown(mouseEvent) {
 
 export function onMouseMove(moveEvt) {
   if (isPanningMouse && panStartMouse && panStartTarget) {
+    fit = null;
     const midDx = moveEvt.clientX - panStartMouse.x;
     const midDy = moveEvt.clientY - panStartMouse.y;
     const panSpeed = camDist * 0.0012;
@@ -448,7 +599,7 @@ export function onMouseMove(moveEvt) {
   setTheta(theta - deltaX * 0.005);
   setPhi(Math.max(0.2, Math.min(Math.PI - 0.2, phi - deltaY * 0.005)));
   setPrevMouse({ x: moveEvt.clientX, y: moveEvt.clientY });
-  updateCamera();
+  turned();
 }
 
 export function onMouseUp() {
@@ -469,6 +620,7 @@ export function onMouseUp() {
 
 export function onWheel(wheelEvent) {
   wheelEvent.preventDefault();
+  fit = null;
   setCamDist(Math.max(0.5, Math.min(80, camDist + camDist * wheelEvent.deltaY * 0.001)));
   updateCamera();
 }

@@ -8,7 +8,7 @@ import {
   assemblyOrder, setAssemblyOrder,
   assemblyPlaying, setAssemblyPlaying,
   assemblyTimer, setAssemblyTimer,
-  parts, moduleMap, meshMap,
+  parts, moduleMap, meshMap, isolatedModule,
   isDarkTheme, setAutoRotate, setNeedsRender
 } from './state.js';
 
@@ -21,6 +21,10 @@ let _resetAllEdges = null;
 let _setEdgeHex = null;
 let _dimEdgePart = null;
 let _hideEdgePart = null;
+let _showEdgePart = null;
+let _isHidden = null;
+let _onStart = null;
+let _onStop = null;
 
 export function initAssembly(deps) {
   _startSmoothZoom = deps.startSmoothZoom;
@@ -32,6 +36,10 @@ export function initAssembly(deps) {
   _setEdgeHex = deps.setEdgeHex || function(){};
   _dimEdgePart = deps.dimEdgePart || function(){};
   _hideEdgePart = deps.hideEdgePart || function(){};
+  _showEdgePart = deps.showEdgePart || function(){};
+  _isHidden = deps.isHidden || function(){ return false; };
+  _onStart = deps.onStart || function(){};
+  _onStop = deps.onStop || function(){};
 }
 
 export function toggleAssembly() {
@@ -39,6 +47,7 @@ export function toggleAssembly() {
   document.getElementById('assembleBtn').classList.toggle('active', assemblyMode);
   document.getElementById('assemblyOverlay').classList.toggle('active', assemblyMode);
   if (assemblyMode) {
+    _onStart();
     buildAssemblyOrder();
     setAssemblyIndex(0);
     setAssemblyPrevIndex(-1);
@@ -56,12 +65,13 @@ export function toggleAssembly() {
       m.material.needsUpdate = true;
     });
     _resetAllEdges();
+    _onStop();
     setNeedsRender(true);
   }
 }
 
 function buildAssemblyOrder() {
-  const sortedKeys = Array.from(moduleMap.keys()).sort();
+  const sortedKeys = isolatedModule && moduleMap.has(isolatedModule) ? [isolatedModule] : Array.from(moduleMap.keys()).sort();
   const order = [];
   sortedKeys.forEach(key => {
     const moduleParts = moduleMap.get(key);
@@ -69,6 +79,20 @@ function buildAssemblyOrder() {
   });
   if (order.length === 0) parts.forEach(p => order.push(p));
   setAssemblyOrder(order);
+}
+
+function dress(part, state) {
+  const mesh = part && meshMap.get(part.id);
+  if (!mesh) return;
+  const mat = mesh.material, later = state === 'later', now = state === 'now';
+  mat.emissive.setHex(now ? 0x00D4AA : 0);
+  mat.emissiveIntensity = now ? 0.42 : 0;
+  mat.transparent = true;
+  mat.opacity = later ? 0.1 : 1;
+  mat.depthWrite = !later;
+  mat.needsUpdate = true;
+  if (later || _isHidden(part.id)) _hideEdgePart(part.id);
+  else { _showEdgePart(part.id); _setEdgeHex(part.id, now ? 0x00D4AA : 0x000000); }
 }
 
 export function updateAssemblyStep() {
@@ -79,51 +103,18 @@ export function updateAssemblyStep() {
   const partLabel = currentPart.position ? currentPart.code + ' / ' + currentPart.position : currentPart.code;
   document.getElementById('assemblyInfo').textContent = partLabel + ' — ' + (currentPart.name || '—');
 
-  // Only reset previous step (not all meshes — saves O(N) per step)
-  if (assemblyPrevIndex >= 0 && assemblyPrevIndex !== assemblyIndex) {
-    var prevPart = assemblyOrder[assemblyPrevIndex];
-    if (prevPart) {
-      var prevAsmMesh = meshMap.get(prevPart.id);
-      if (prevAsmMesh) {
-        prevAsmMesh.material.emissive.setHex(0);
-        prevAsmMesh.material.emissiveIntensity = 0;
-        prevAsmMesh.material.transparent = true;
-        prevAsmMesh.material.opacity = 0.15;
-        prevAsmMesh.material.depthWrite = false;
-        prevAsmMesh.material.needsUpdate = true;
-      }
-      _dimEdgePart(prevPart.id);
-    }
-  } else if (assemblyPrevIndex === -1) {
-    // First step — dim all meshes once
-    meshMap.forEach(asmMesh => {
-      asmMesh.material.emissive.setHex(0);
-      asmMesh.material.emissiveIntensity = 0;
-      asmMesh.material.transparent = true;
-      asmMesh.material.opacity = 0.15;
-      asmMesh.material.depthWrite = false;
-      asmMesh.material.needsUpdate = true;
-    });
-    // First step — dim all edges
-    _setEdgeHex(null, isDarkTheme ? 0x444444 : 0x888888);
+  // Поставленные детали — обычные, текущая — зелёная, будущие — едва видны.
+  if (assemblyPrevIndex < 0) assemblyOrder.forEach((p, i) => dress(p, i < assemblyIndex ? 'done' : 'later'));
+  else {
+    const from = Math.min(assemblyPrevIndex, assemblyIndex), to = Math.max(assemblyPrevIndex, assemblyIndex);
+    for (let i = from; i <= to; i++) dress(assemblyOrder[i], i < assemblyIndex ? 'done' : 'later');
   }
   setAssemblyPrevIndex(assemblyIndex);
-
-  const highlightMesh = meshMap.get(currentPart.id);
-  if (highlightMesh) {
-    highlightMesh.material.emissive.setHex(0x00D4AA);
-    highlightMesh.material.emissiveIntensity = 0.25;
-    highlightMesh.material.transparent = true;
-    highlightMesh.material.opacity = 1;
-    highlightMesh.material.depthWrite = true;
-    highlightMesh.material.needsUpdate = true;
-  }
-  _setEdgeHex(currentPart.id, 0x00D4AA);
-  if (_startSmoothZoom) _startSmoothZoom(currentPart.id);
+  dress(currentPart, 'now');
+  if (_startSmoothZoom) _startSmoothZoom(currentPart.id, true);
   if (_updateSheet) _updateSheet(currentPart);
   if (_openSheet) _openSheet();
   if (_renderPartsListDeferred) _renderPartsListDeferred();
-  if (_showToast) _showToast('🔧 Шаг ' + (assemblyIndex + 1) + '/' + assemblyOrder.length + ': ' + (currentPart.name || currentPart.code));
   setNeedsRender(true);
 }
 
@@ -141,7 +132,8 @@ export function toggleAssemblyPlay() {
     setAssemblyPlaying(true);
     document.getElementById('asmPlay').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
     setAssemblyTimer(setInterval(() => {
-      setAssemblyIndex((assemblyIndex + 1) % assemblyOrder.length);
+      if (assemblyIndex >= assemblyOrder.length - 1) { stopAssemblyPlay(); return; } // дошли до конца — остановились
+      setAssemblyIndex(assemblyIndex + 1);
       updateAssemblyStep();
     }, 1500));
   }

@@ -16,7 +16,7 @@ import { initNative } from './src/native.js';
 import { fastenerSummary, grooveSummary, holeSummary, materialSummary, massKg } from './src/stats.js';
 import {
   initCamera, setupCameraControls, updateCamera,
-  startSmoothZoom, startSmoothZoomMany, animateSmoothZoom, invalidateVisibleCache,
+  startSmoothZoom, startSmoothZoomMany, animateSmoothZoom, deselectPart, flyToBox, boxOf, layoutChanged, isHomeView, invalidateVisibleCache,
   startRulerMode, stopRulerMode
 } from './src/camera.js';
 import { initAssembly } from './src/assembly.js';
@@ -132,6 +132,7 @@ function toggleTheme() {
 // Gradient sky background (DetalQR pattern): vertical gradient zenith→horizon→ground
 // plus a soft radial "sun halo" near the top. Flat Color() looked like a boxed-in void —
 // the gradient reads as an environment, and its horizon stop doubles as the fog color.
+var _dimBaseMat = new THREE.LineBasicMaterial({ color: 0xdfe6ee });
 var _bgTexDark = null, _bgTexLight = null;
 var FOG_COLOR_DARK = 0x050b20;  // horizon-zone stop of the dark gradient (кино-стиль главной)
 var FOG_COLOR_LIGHT = 0xc8d2da; // horizon-zone stop of the light gradient
@@ -234,6 +235,11 @@ function applyTheme() {
     }
 
   }
+  if (scene) {
+    if (selectedId !== null) _setEdgeHex(selectedId, 0x00D4AA);
+    _dimBaseMat.color.setHex(isDarkTheme ? 0xdfe6ee : 0x111111);
+    setNeedsRender(true); // иначе фон менялся только после поворота модели
+  }
 }
 const canvas = document.getElementById("canvas3d");
 function checkWebGL() {
@@ -284,14 +290,14 @@ function initThree() {
   setZoomTarget(new THREE.Vector3());
   // === Lighting — DetalQR pattern: flat, even studio illumination ===
   // HemisphereLight provides ambient fill so NO surface is fully dark
-  var hemiLight = new THREE.HemisphereLight(0xffffff, 0xb4bac2, 0.70);
+  var hemiLight = new THREE.HemisphereLight(0xffffff, 0x9aa1ab, 0.60);
   _scene.add(hemiLight);
   // Main light — moderate, from upper-right-front
-  const mainLight = new THREE.DirectionalLight(0xffffff, 0.72);
-  mainLight.position.set(1, 2, 1.5);
+  const mainLight = new THREE.DirectionalLight(0xffffff, 0.84);
+  mainLight.position.set(0.7, 2, 1.9);
   _scene.add(mainLight);
   // Fill light — softer, from left-back
-  const fillLight = new THREE.DirectionalLight(0xffffff, 0.30);
+  const fillLight = new THREE.DirectionalLight(0xffffff, 0.24);
   fillLight.position.set(-1.5, 0.6, -1);
   _scene.add(fillLight);
   // Bottom fill — prevents dark undersides (DetalQR pattern)
@@ -644,14 +650,15 @@ function buildDimLines() {
   var HW = 0.008;  // полудлина наконечника (м)
   var DIM_MIN_OFF = 0.12; // минимальное смещение от детали (м)
   var V = function(p) { return new THREE.Vector3(p[0] * sc, p[1] * sc, p[2] * sc); };
-  var defaultMat = new THREE.LineBasicMaterial({ color: 0x111111 });
+  var defaultMat = _dimBaseMat;
+  defaultMat.color.setHex(isDarkTheme ? 0xdfe6ee : 0x111111);
   var dimMatCache = {};
   function dimMat(col) {
     if (!col) return defaultMat;
     if (!dimMatCache[col]) {
       var c = new THREE.Color(col);
       var lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-      dimMatCache[col] = (lum > 0.86) ? defaultMat : new THREE.LineBasicMaterial({ color: c });
+      dimMatCache[col] = (lum > 0.86 || lum < 0.02) ? defaultMat : new THREE.LineBasicMaterial({ color: c });
     }
     return dimMatCache[col];
   }
@@ -723,18 +730,25 @@ function makeDimLabel(text, worldSize) {
   var cv = document.createElement('canvas');
   cv.width = 256; cv.height = 128;
   var ctx = cv.getContext('2d');
-  ctx.font = '500 60px system-ui, -apple-system, Arial';
+  // Белая табличка с тёмной цифрой: читается и на тёмном, и на светлом фоне.
+  ctx.font = '600 64px Inter, system-ui, -apple-system, Arial';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#1a1a1a';
-  ctx.fillText(text, 128, 64);
+  var bw = Math.min(252, ctx.measureText(text).width + 44), bx = 128 - bw / 2, r = 22;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(bx + r, 18); ctx.arcTo(bx + bw, 18, bx + bw, 110, r); ctx.arcTo(bx + bw, 110, bx, 110, r);
+  ctx.arcTo(bx, 110, bx, 18, r); ctx.arcTo(bx, 18, bx + bw, 18, r); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#12161c';
+  ctx.fillText(text, 128, 67);
   var tex = new THREE.CanvasTexture(cv);
   tex.minFilter = THREE.LinearFilter;
-  var sh = worldSize * 128 / 46;
+  // Размер на экране постоянный (около 24 px): раньше на большом шкафу цифры превращались в точки.
   var spr = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: tex, depthTest: true, depthWrite: false, transparent: true
+    map: tex, depthTest: false, depthWrite: false, transparent: true, sizeAttenuation: false, toneMapped: false, fog: false
   }));
-  spr.scale.set(sh * 2, sh, 1);
+  spr.renderOrder = 20;
+  spr.scale.set(0.074, 0.037, 1);
   return spr;
 }
 
@@ -744,7 +758,8 @@ function toggleDims() {
   if (dimGroup) dimGroup.visible = dimsVisible;
   var btn = document.getElementById("dimsBtn");
   if (btn) btn.classList.toggle("active", dimsVisible);
-  showToast(dimsVisible ? "📐 Размеры показаны" : "📐 Размеры скрыты");
+  if (isHomeView()) centerCamera('keep');
+  showToast(dimsVisible ? (dimsData && dimsData.length ? "Размеры показаны" : "В этом проекте нет размеров") : "Размеры скрыты");
   setNeedsRender(true);
 }
 function toggleRuler() {
@@ -1300,7 +1315,7 @@ async function buildSceneAsync() {
   } else {
     _accentEdgeOriginalPositions = null;
   }
-  centerCamera();
+  centerCamera('jump');
   setNeedsRender(true);
   updateStats();
   buildModuleMap();
@@ -1364,42 +1379,41 @@ function _updateContactShadow(minX, maxX, minY, minZ, maxZ, cx, cz) {
   _contactShadow.scale.set(w * 1.15 + 0.3, d * 1.3 + 0.3, 1);
   _contactShadow.position.set(cx, minY + 0.001, cz);
 }
-function centerCamera() {
-  if (!parts.length) {
-    return;
+// Показать модель целиком. mode: 'jump' — сразу (открыли проект), 'keep' — плавно, не меняя угла.
+var HOME_THETA = 0.62, HOME_PHI = 1.16;
+function centerCamera(mode) {
+  if (!parts.length) return;
+  var list = isolatedModule && moduleMap.has(isolatedModule) ? moduleMap.get(isolatedModule) : parts;
+  var box = explodeActive ? _explodedBox() : _homeBox(list);
+  if (box.isEmpty()) return;
+  if (list === parts) {
+    var b = _homeBox(parts);
+    _updateContactShadow(b.min.x, b.max.x, b.min.y, b.min.z, b.max.z, (b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2);
+    if (dimsVisible && dimsData) dimsData.forEach(function(d) {
+      [d.a, d.b].forEach(function(p) { box.expandByPoint(new THREE.Vector3(p[0] * sc, p[1] * sc, p[2] * sc)); });
+    });
   }
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY2 = Infinity;
-  let maxY = -Infinity;
-  let minZ = Infinity;
-  let maxZ = -Infinity;
-  parts.forEach(part => {
-    if (!part._pos) {
-      return;
-    }
-    minX = Math.min(minX, part._pos.x - part._size.x / 2);
-    maxX = Math.max(maxX, part._pos.x + part._size.x / 2);
-    minY2 = Math.min(minY2, part._pos.y - part._size.y / 2);
-    maxY = Math.max(maxY, part._pos.y + part._size.y / 2);
-    minZ = Math.min(minZ, part._pos.z - part._size.z / 2);
-    maxZ = Math.max(maxZ, part._pos.z + part._size.z / 2);
+  if (list === parts && dimsVisible) box.expandByScalar(box.getSize(new THREE.Vector3()).length() * 0.035); // место для табличек с цифрами
+  var o = { home: true, jump: mode === 'jump' };
+  if (mode !== 'keep') { o.theta = HOME_THETA; o.phi = HOME_PHI; }
+  flyToBox(box, o);
+}
+// Коробка собранной модели (без сдвигов «Взрыва»).
+function _homeBox(list) {
+  return boxOf(list, function(id) { return originalPositions.get(id); });
+}
+// Коробка полностью разобранной модели: камера отъезжает сразу на нужное расстояние.
+function _explodedBox() {
+  var list = explodeModuleKey && moduleMap.has(explodeModuleKey) ? moduleMap.get(explodeModuleKey) : parts;
+  var center = new THREE.Vector3(), n = 0;
+  list.forEach(function(p) { var o = originalPositions.get(p.id); if (o) { center.add(o); n++; } });
+  if (n) center.divideScalar(n);
+  return boxOf(list, function(id) {
+    var o = originalPositions.get(id);
+    return o && o.clone().sub(center).multiplyScalar(EXPLODE_K).add(o);
   });
-  targetPosition.set((minX + maxX) / 2, (minY2 + maxY) / 2, (minZ + maxZ) / 2);
-  setCamDist(Math.max(fitDistance(maxX - minX, maxY - minY2, maxZ - minZ), 2));
-  _updateContactShadow(minX, maxX, minY2, minZ, maxZ, (minX + maxX) / 2, (minZ + maxZ) / 2);
-  updateCamera();
 }
-
-// Расстояние камеры, чтобы модель целиком влезла в экран — и в широкий (компьютер),
-// и в узкий (телефон стоя: раньше широкий шкаф обрезался по бокам).
-function fitDistance(w, h, d) {
-  var r = Math.sqrt(w * w + h * h + d * d) / 2;
-  var aspect = (camera && camera.aspect) || (window.innerWidth / window.innerHeight) || 1;
-  var vHalf = ((camera && camera.fov) || 50) * Math.PI / 360;
-  var hHalf = Math.atan(Math.tan(vHalf) * aspect);
-  return r / Math.sin(Math.min(vHalf, hHalf)) * 0.78;
-}
+var EXPLODE_K = 0.8;
 
 // === Подсветка: одно «нормальное» состояние панели и сброс подсветки блока ===
 // Раньше после режима блоков вся модель оставалась полупрозрачной и без рёбер,
@@ -1470,7 +1484,7 @@ function _highlightSet(ids, primaryId) {
 function selectCopies(found) {
   if (!found || !found.all || found.all.length < 2) {
     selectPart(found.part.id);
-    startSmoothZoom(found.part.id);
+    startSmoothZoom(found.part.id, true);
     return;
   }
   var ids = found.all.map(function(p) { return p.id; });
@@ -1480,7 +1494,7 @@ function selectCopies(found) {
   updateSheet(found.part);
   renderPartsList();
   openSheet();
-  startSmoothZoomMany(ids);
+  startSmoothZoomMany(ids, true);
 }
 function selectModuleHighlight(moduleKey, clickedId) {
   _currentSheetPartId = null;
@@ -1705,7 +1719,9 @@ function updateSheet(part) {
   _h.push('</div>');
   _h.push('</div>');
   sheetEl.innerHTML = _h.join('');
-  if (isMobileSheet() && !assemblyMode) {
+  if (isMobileSheet() && assemblyMode && bottomSheet.classList.contains('open')) {
+    // шаг сборки: карточка остаётся такой, какой её оставил человек
+  } else if (isMobileSheet()) {
     bottomSheet.setAttribute('data-state', 'collapsed');
     sheetCollapsed = true;
   } else {
@@ -1787,6 +1803,7 @@ function toggleCSGVisibility() {
   showToast(csgEnabled ? "Фурнитура показана" : "Фурнитура скрыта");
 }
 function showAllParts() {
+  var wasPartial = !!isolatedModule || explodeActive;
   hiddenSet.clear();
   setIsolatedModule(null);
   setExplodeModuleKey(null);
@@ -1814,7 +1831,8 @@ function showAllParts() {
     document.getElementById("explodeBtn").classList.remove("active");
   }
   document.getElementById("isolationBar").style.display = "none";
-  showToast("Все модули показаны");
+  if (wasPartial) centerCamera("keep");
+  showToast("Все детали показаны");
 
   setNeedsRender(true);
 }
@@ -1856,6 +1874,7 @@ function isolateModule(moduleKey) {
   var bar = document.getElementById("isolationBar");
   var firstPart = moduleParts[0];
   var displayName = (firstPart && firstPart.groupName) ? firstPart.groupName : getModuleName(moduleKey + "_00");
+  if (xrayActive) applyXray();
   var modColor = getModuleColor(moduleKey + "_00");
   bar.querySelector(".isolation-name").textContent = displayName;
   bar.querySelector(".isolation-name").style.color = modColor;
@@ -1897,29 +1916,15 @@ function exitIsolation() {
     document.getElementById("explodeBtn").classList.remove("active");
   }
   document.getElementById("isolationBar").style.display = "none";
-  centerCamera();
+  if (xrayActive) applyXray();
+  centerCamera('keep');
   renderPartsList();
   showToast("Изоляция снята");
 
   setNeedsRender(true);
 }
 function centerCameraOnParts(partsArr) {
-  if (!partsArr.length) return;
-  var minX = Infinity, maxX = -Infinity;
-  var minY = Infinity, maxY = -Infinity;
-  var minZ = Infinity, maxZ = -Infinity;
-  partsArr.forEach(p => {
-    if (!p._pos) return;
-    minX = Math.min(minX, p._pos.x - p._size.x / 2);
-    maxX = Math.max(maxX, p._pos.x + p._size.x / 2);
-    minY = Math.min(minY, p._pos.y - p._size.y / 2);
-    maxY = Math.max(maxY, p._pos.y + p._size.y / 2);
-    minZ = Math.min(minZ, p._pos.z - p._size.z / 2);
-    maxZ = Math.max(maxZ, p._pos.z + p._size.z / 2);
-  });
-  targetPosition.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
-  setCamDist(Math.max(fitDistance(maxX - minX, maxY - minY, maxZ - minZ) * 1.1, 1.5));
-  updateCamera();
+  if (partsArr.length) flyToBox(boxOf(partsArr), { home: true });
 }
 function explodeIsolatedModule() {
   if (!isolatedModule) return;
@@ -1937,6 +1942,7 @@ function explodeIsolatedModule() {
   });
   setExplodeProgress(0);
   animateExplodeTo(1);
+  centerCamera('keep');
 }
 function applyXray() {
   meshMap.forEach((xrayMesh, xrayId) => {
@@ -1997,6 +2003,7 @@ function toggleExplode() {
     else { setExplodeModuleKey(null); }
     animateExplodeTo(1);
   }
+  centerCamera('keep');
 }
 function animateExplodeTo(target, duration, easeOut) {
   const startVal = explodeProgress;
@@ -2041,7 +2048,7 @@ function applyExplode() {
     _tmpDir.subVectors(origPos, _tmpCenter);
     const dist = _tmpDir.length();
     if (dist > 0.001) _tmpDir.normalize();
-    const offset = explodeProgress * dist * 0.8;
+    const offset = explodeProgress * dist * EXPLODE_K;
     _tmpNewPos.copy(origPos).addScaledVector(_tmpDir, offset);
     explodeMesh.position.copy(_tmpNewPos);
     // Detail meshes are children of panel mesh — they move automatically
@@ -2514,7 +2521,7 @@ function openProjectText(text, title, id) {
       document.getElementById("projectTitle").textContent = title;
       return saveProject(id, title, text, parts.length).then(function() { return loadProgress(id, title); });
     }).then(function() {
-      centerCamera();
+      centerCamera('jump');
       closeDrawer();
       updateStats();
       renderPartsList();
@@ -2770,10 +2777,7 @@ function animate(now) {
     setTheta(theta + 0.0025);
     updateCamera();
   }
-  if (isSmoothZoom) {
-    animateSmoothZoom();
-    setNeedsRender(true);
-  }
+  animateSmoothZoom(now);
   if (needsRender) {
     // Dynamic near/far: tighter frustum = better depth buffer precision
     var _camDistToTarget = camera.position.distanceTo(targetPosition);
@@ -2824,6 +2828,7 @@ function _scheduleFit() {
   _resizeTimer = setTimeout(() => {
     if (!renderer || !camera) return; // 3D ещё не создан (экран входа)
     _fitRenderer(renderer, camera);
+    layoutChanged(true);
     if (scene && isDarkTheme) scene.background = _darkBgTexture();
     setNeedsRender(true);
   }, 100);
@@ -2890,6 +2895,15 @@ initCamera({
 // Assembly mode — wire dependencies
 initAssembly({
   startSmoothZoom: startSmoothZoom,
+  showEdgePart: _showEdgePart,
+  isHidden: function(id) { return hiddenSet.has(id); },
+  onStart: function() { closeDrawer(); if (explodeActive) toggleExplode(); deselectPart(); },
+  onStop: function() {
+    hiddenSet.forEach(function(id) { _hideEdgePart(id); });
+    if (isolatedModule) isolateModule(isolatedModule);
+    else { if (xrayActive) applyXray(); centerCamera('keep'); }
+    closeSheet();
+  },
   updateSheet: updateSheet,
   openSheet: openSheet,
   renderPartsListDeferred: renderPartsListDeferred,
