@@ -49,7 +49,7 @@ export function askConfirm(text, options) {
     function onBackdrop(e) { if (e.target === box) finish(away); }
     function onKey(e) {
       if (e.key === 'Escape') { e.stopPropagation(); finish(away); }
-      if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); finish(true); }
+      if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); finish(document.activeElement !== cancelBtn || !options.cancel); }
     }
     okBtn.addEventListener('click', onOk);
     cancelBtn.addEventListener('click', onCancel);

@@ -494,7 +494,7 @@ export function onTouchStart(touchEvent) {
     setIsDragging(true);
     setPrevMouse({ x: touches[0].clientX, y: touches[0].clientY });
     setAutoRotate(false);
-    startTurn();
+    turnDue = true;
   } else if (touches.length === 2) {
     setIsPinching(true);
     setIsDragging(false);
@@ -547,8 +547,9 @@ function onScreen(box) {
   return { w, h, part: Math.max(0, w) * Math.max(0, h) / Math.max(1, (x2 - x1) * (y2 - y1)),
     zoomed: x2 - x1 > (a.r - a.l) * 1.25 || y2 - y1 > (a.b - a.t) * 1.25 };
 }
+let turnDue = false; // точку поворота ищем при первом движении, чтобы простое нажатие не ждало
 function startTurn() {
-  pivot = null;
+  pivot = null; turnDue = false;
   if (fit || !meshMap.size) return; // модель или деталь стоит по центру — крутим вокруг её середины
   const whole = visibleBox();
   if (whole.isEmpty()) return;
@@ -608,6 +609,7 @@ export function onTouchMove(moveEvent) {
   moveEvent.preventDefault();
   const moveTouches = moveEvent.touches;
   if (moveTouches.length === 1 && isDragging) {
+    if (turnDue) startTurn();
     setTheta(theta - (moveTouches[0].clientX - prevMouse.x) * 0.008);
     setPhi(Math.max(0.2, Math.min(Math.PI - 0.2, phi - (moveTouches[0].clientY - prevMouse.y) * 0.008)));
     setPrevMouse({ x: moveTouches[0].clientX, y: moveTouches[0].clientY });
@@ -637,7 +639,7 @@ export function onTouchEnd(endEvent) {
   setIsDragging(false);
   setIsPinching(false);
   setTouchStartPos(null);
-  grip = null; pivot = null;
+  grip = null; pivot = null; turnDue = false;
 }
 
 // === Mouse Controls ===
@@ -648,7 +650,7 @@ export function onMouseDown(mouseEvent) {
     setIsDragging(true);
     setPrevMouse({ x: mouseEvent.clientX, y: mouseEvent.clientY });
     setAutoRotate(false);
-    startTurn();
+    turnDue = true;
   } else if (mouseEvent.button === 2) {
     setIsPanningMouse(true);
     setPanStartMouse({ x: mouseEvent.clientX, y: mouseEvent.clientY });
@@ -659,6 +661,7 @@ export function onMouseDown(mouseEvent) {
 export function onMouseMove(moveEvt) {
   if (isPanningMouse && grip) { moveGrip(moveEvt.clientX, moveEvt.clientY, 1); return; }
   if (!isDragging) return;
+  if (turnDue) startTurn();
   const deltaX = moveEvt.clientX - prevMouse.x;
   const deltaY = moveEvt.clientY - prevMouse.y;
   setMouseMovedDistance(mouseMovedDistance + Math.abs(deltaX) + Math.abs(deltaY));
@@ -678,7 +681,7 @@ export function onMouseUp() {
     }
   }
   if (isPanningMouse) keepInSight();
-  grip = null; pivot = null;
+  grip = null; pivot = null; turnDue = false;
   setIsDragging(false);
   setIsPanningMouse(false);
   setPanStartMouse(null);
@@ -691,7 +694,7 @@ export function onWheel(wheelEvent) {
   // Приближаем то, на что показывает курсор.
   startGrip(wheelEvent.clientX, wheelEvent.clientY);
   moveGrip(wheelEvent.clientX, wheelEvent.clientY, Math.exp(-Math.max(-300, Math.min(300, wheelEvent.deltaY)) * 0.001));
-  if (!isPanningMouse) grip = null; if (isDragging) startTurn();
+  if (!isPanningMouse) grip = null; if (isDragging) turnDue = true;
 }
 
 export function setupCameraControls(canvasEl) {

@@ -19,7 +19,7 @@ import {
   startSmoothZoom, startSmoothZoomMany, animateSmoothZoom, deselectPart, flyToBox, boxOf, layoutChanged, isHomeView, invalidateVisibleCache,
   startRulerMode, stopRulerMode
 } from './src/camera.js';
-import { initAssembly, resetAssemblyPlace } from './src/assembly.js';
+import { initAssembly, resetAssemblyPlace, toggleAssembly } from './src/assembly.js';
 import { assemblyPlan, fastenerLinks, hardwareOf, neighborsOf } from './src/order.js';
 import {
   initUI, showToast, escapeHtml, updateStats, updateSummary,
@@ -2174,11 +2174,17 @@ var currentProjectId = null;
 var _saveProgressTimer = null;
 function saveProgress() {
   clearTimeout(_saveProgressTimer);
-  var id = currentProjectId;
-  _saveProgressTimer = setTimeout(function() {
-    saveProjectProgress(id, Array.from(scannedSet), Array.from(hiddenSet)).then(renderProjects);
-  }, 500);
+  _saveProgressTimer = setTimeout(flushProgress, 500);
 }
+// Записать отметки сразу: телефон закрыли или открывают другой проект.
+function flushProgress() {
+  if (!_saveProgressTimer) return;
+  clearTimeout(_saveProgressTimer);
+  _saveProgressTimer = null;
+  saveProjectProgress(currentProjectId, Array.from(scannedSet), Array.from(hiddenSet)).then(renderProjects);
+}
+window.addEventListener("pagehide", flushProgress);
+document.addEventListener("visibilitychange", function() { if (document.visibilityState === "hidden") flushProgress(); });
 function loadProgress(id, title) {
   scannedSet.clear();
   hiddenSet.clear();
@@ -2493,6 +2499,10 @@ function openProjectText(text, title, id) {
     hideOverlay();
     return;
   }
+  // Прежний проект закрываем начисто: дописываем его отметки и выходим из сборки.
+  flushProgress();
+  if (assemblyMode) toggleAssembly();
+  if (isolatedModule) exitIsolation();
   // Проект из SketchUp — только просмотр: без скана, прогресса и чеклиста
   document.body.classList.toggle("view-only", !!data.viewOnly);
   if (String(id).indexOf("crew_") !== 0) window.__shareCtx = { text: text, title: title || data.projectName || "Проект", key: id };

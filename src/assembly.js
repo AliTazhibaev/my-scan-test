@@ -56,19 +56,20 @@ export function initAssembly(deps) {
 
 // === Место, где остановились: своё у каждого проекта (и у отдельно показанного модуля) ===
 const KEY = 'aivoAsm:';
+let placeAt = null; // ключ запоминаем при входе: модуль могут показать отдельно уже посреди сборки
 const placeKey = () => { const id = _projectId(); return id ? KEY + id + ':' + (isolatedModule || '') : null; };
 function readPlace() {
-  try { return JSON.parse(localStorage.getItem(placeKey()) || 'null'); } catch (e) { return null; }
+  try { return JSON.parse(localStorage.getItem(placeAt) || 'null'); } catch (e) { return null; }
 }
 function savePlace() {
-  const k = placeKey(), p = assemblyOrder[assemblyIndex];
+  const k = placeAt, p = assemblyOrder[assemblyIndex];
   if (!k || !p) return;
   try {
     if (assemblyIndex === 0) localStorage.removeItem(k);
     else localStorage.setItem(k, JSON.stringify({ part: p.id, marked: [...marked] }));
   } catch (e) {}
 }
-function forgetPlace() { try { localStorage.removeItem(placeKey()); } catch (e) {} }
+function forgetPlace() { try { localStorage.removeItem(placeAt); } catch (e) {} }
 // «Снять отметки»: сборка этого проекта начинается заново.
 export function resetAssemblyPlace(project) {
   const id = project || _projectId();
@@ -81,6 +82,7 @@ export function resetAssemblyPlace(project) {
 export async function openAssembly() {
   if (assemblyMode) { toggleAssembly(); return; }
   buildAssemblyOrder();
+  placeAt = placeKey();
   const place = readPlace(), at = place ? assemblyOrder.findIndex(p => p.id === place.part) : -1;
   marked = new Set();
   if (at > 0) {

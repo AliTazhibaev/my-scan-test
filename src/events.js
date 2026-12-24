@@ -191,13 +191,13 @@ export function initEvents(deps) {
       case 'ArrowLeft':
         if (assemblyMode && assemblyOrder.length > 0) {
           e.preventDefault();
-          assemblyBack();
+          if (!e.repeat) assemblyBack();
         }
         break;
       case 'ArrowRight':
         if (assemblyMode && assemblyOrder.length > 0) {
           e.preventDefault();
-          assemblyNext();
+          if (!e.repeat) assemblyNext(); // удержание клавиши не должно отметить десяток деталей
         }
         break;
       case ' ':
