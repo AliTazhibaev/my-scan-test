@@ -70,7 +70,8 @@
     .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 0 1px var(--accent) inset; }
     .opt-name { font-weight: 600; }
     .opt-note { display: block; font: 600 12px/1.3 var(--mono); color: var(--groove); margin-top: 3px; }
-    .opt-price { font: 700 19px/1 var(--display); white-space: nowrap; }
+    .opt-price { font: 700 24px/1 var(--display); white-space: nowrap; text-align: right; }
+    .opt-som { display: block; margin-top: 6px; font: 500 14px/1.3 var(--body); color: var(--text-2); }
     .opt-price small { font: 500 12px var(--body); color: var(--text-3); }
     .group h3 { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
     .by-link { margin: 48px 0 20px; max-width: 68ch; }
@@ -79,7 +80,7 @@
     .groups-3 { grid-template-columns: repeat(3, 1fr); }
     .groups-3 .group { display: flex; flex-direction: column; }
     .groups-3 .options { margin-top: auto; }
-    @media (min-width: 1001px) { .groups-3 .opt { flex-direction: column; align-items: flex-start; } }
+    @media (min-width: 1001px) { .groups-3 .opt { flex-direction: column; align-items: flex-start; } .groups-3 .opt-price { text-align: left; } }
     @media (max-width: 1000px) { .groups-3 { grid-template-columns: 1fr; } }
     @media (max-width: 760px) { .groups { grid-template-columns: 1fr; } }
 
@@ -88,6 +89,7 @@
     .summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; padding-bottom: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
     .summary-plan { font-weight: 600; }
     .summary-price { font: 700 24px/1 var(--display); color: var(--accent); }
+    .summary-price small, #payAmount small { font: 500 16px/1.3 var(--body); color: var(--text-2); letter-spacing: 0; white-space: nowrap; }
     .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .field { display: grid; gap: 7px; }
     .field.wide { grid-column: 1 / -1; }
@@ -304,7 +306,7 @@
   </div>
 </footer>
 
-<script src="plans.js?v=2"></script>
+<script src="plans.js?v=3"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script>
@@ -345,10 +347,10 @@
     if (p.months === 12) {
       var monthly = null;
       Object.keys(PLANS).forEach(function (k) { if (PLANS[k].group === p.group && PLANS[k].months === 1) monthly = PLANS[k]; });
-      if (monthly && monthly.price * 12 > p.price) note = 'выгода ' + som(monthly.price * 12 - p.price);
+      if (monthly && monthly.usd * 12 > p.usd) note = 'выгода $' + (monthly.usd * 12 - p.usd);
     }
     btn.innerHTML = '<span><span class="opt-name">' + p.short + '</span>' + (note ? '<span class="opt-note">' + note + '</span>' : '') + '</span>' +
-      '<span class="opt-price">' + som(p.price) + ' <small>/ ' + (p.months === 12 ? 'год' : 'мес') + '</small></span>';
+      '<span class="opt-price">$' + p.usd + ' <small>/ ' + (p.months === 12 ? 'год' : 'мес') + '</small><span class="opt-som">' + som(p.price) + '</span></span>';
     btn.addEventListener('click', function () { choosePlan(key, true); });
     box.appendChild(btn);
   });
@@ -359,7 +361,7 @@
     document.querySelectorAll('.opt').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.plan === key)); });
     var p = PLANS[key];
     $('sumPlan').textContent = p.title + (p.crew ? ' · до ' + p.crew + ' человек на проект' : ' · до ' + p.devices + ' устройств');
-    $('sumPrice').textContent = som(p.price);
+    $('sumPrice').innerHTML = '$' + p.usd + ' <small>' + som(p.price) + '</small>';
     var firm = p.group === 'shop' || p.crew > 2;
     $('fNameLabel').textContent = firm ? 'Название цеха' : 'Ваше имя';
     $('fName').setAttribute('autocomplete', firm ? 'organization' : 'name');
@@ -409,7 +411,7 @@
   // ---------- оплата ----------
   function fillPay() {
     var p = PLANS[state.plan];
-    $('payAmount').textContent = som(p.price);
+    $('payAmount').innerHTML = som(p.price) + ' <small>($' + p.usd + ')</small>';
     $('howAmount').textContent = som(p.price);
     $('payCode').textContent = state.code;
     $('howCode').textContent = state.code;
