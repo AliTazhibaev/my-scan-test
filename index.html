@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="Проекты из Базиса и SketchUp в 3D, сборка по QR и ссылка клиенту на согласование">
   <meta name="twitter:image" content="https://aivoscan.work/og-image.png">
   <meta name="twitter:image:alt" content="Aivo Scan — 3D сканер мебели: модель шкафа с текстурой дуба">
-  <meta name="theme-color" content="#030714">
+  <meta name="theme-color" content="#0e1013">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,15 +53,15 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Можно ли не отдавать сборщикам файл Базиса?", "acceptedAnswer": {"@type": "Answer", "text": "Да. В тарифе по ссылке файл остаётся у вас: сборщики открывают только 3D-модель в браузере. Вы видите, кто зашёл, можете убрать человека или закрыть ссылку, когда заказ сдан."}}, {"@type": "Question", "name": "Можно ли попробовать бесплатно?", "acceptedAnswer": {"@type": "Answer", "text": "Да, 30 минут на сайте, без регистрации. Подготовьте файл из Базиса (.b3d) и нажмите «Попробовать 30 минут»: время пойдёт сразу. Проба включается один раз на устройство."}}, {"@type": "Question", "name": "Что нужно, чтобы начать?", "acceptedAnswer": {"@type": "Answer", "text": "Файл проекта из Базиса (.b3d) или SketchUp (.skp). Откройте его в приложении, и все детали появятся в 3D."}}, {"@type": "Question", "name": "Можно ли сканировать проекты из SketchUp?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Файл SketchUp подходит для просмотра и согласования с клиентом: корпус виден в 3D, но кодов деталей в нём нет. Сканирование и сборка по шагам работают с проектами из Базиса."}}, {"@type": "Question", "name": "Нужно ли что-то устанавливать?", "acceptedAnswer": {"@type": "Answer", "text": "Не обязательно: Aivo Scan открывается в браузере. Есть приложение для iPhone в App Store и файл APK для Android. После скачивания APK откройте файл и разрешите установку."}}, {"@type": "Question", "name": "Пойдёт ли на старом телефоне?", "acceptedAnswer": {"@type": "Answer", "text": "Да, на Android 7 и новее. На слабом телефоне приложение само снижает качество 3D, чтобы модель крутилась без рывков."}}, {"@type": "Question", "name": "Как отправить модель клиенту?", "acceptedAnswer": {"@type": "Answer", "text": "Откройте проект и нажмите «Клиенту» в меню. Получится ссылка, отправьте её в WhatsApp."}}, {"@type": "Question", "name": "Как включается доступ после оплаты?", "acceptedAnswer": {"@type": "Answer", "text": "Оплата по QR через M Bank. После проверки оплаты включим доступ или продлим, если аккаунт уже есть."}}]}</script>
   <style>
     :root {
-      --bg: #040914;
-      --bg-2: #070f1e;
-      --bg-3: #0b1530;
-      --line: rgba(190, 210, 255, 0.10);
-      --line-2: rgba(190, 210, 255, 0.18);
-      --line-3: rgba(190, 210, 255, 0.36);
-      --text: #eef3fb;
-      --text-2: #b6c2d8;
-      --text-3: #8c9ab4;
+      --bg: #0e1013;
+      --bg-2: #14171c;
+      --bg-3: #1a1e24;
+      --line: rgba(255, 255, 255, 0.10);
+      --line-2: rgba(255, 255, 255, 0.18);
+      --line-3: rgba(255, 255, 255, 0.36);
+      --text: #eef1f4;
+      --text-2: #b3bac4;
+      --text-3: #8f98a4;
       --accent: #00D4AA;
       --accent-2: #3ee6c4;
       --accent-ink: #02251d;
@@ -108,14 +108,14 @@
     .pf-btn.l { left: -2px; } .pf-btn.r { right: -2px; background: linear-gradient(90deg, #6b6f76, #b4b8bf 40%, #4f535a); }
     .pf-action { top: 17%; height: 4.2%; } .pf-vol1 { top: 24%; height: 7.5%; } .pf-vol2 { top: 33%; height: 7.5%; }
     .pf-side { top: 26%; height: 11%; } .pf-cam { top: 57%; height: 6.5%; background: linear-gradient(90deg, #2a2d31, #6d7178) !important; }
-    .pf-media { position: relative; aspect-ratio: 440 / 956; background: #07131d; }
+    .pf-media { position: relative; aspect-ratio: 440 / 956; background: #14171c; }
     .pf-media img { position: absolute; left: 0; right: 0; bottom: 0; top: 6%; width: 100%; height: 94%; object-fit: cover; object-position: 50% 0; }
 
 .h3{
-  --bg:#040914; --bg-3:#0b1530;
-  --ink:#eef3fb; --ink-2:#b6c2d8; --ink-3:#8c9ab4;
+  --bg:#0e1013; --bg-3:#1a1e24;
+  --ink:#eef1f4; --ink-2:#b3bac4; --ink-3:#8f98a4;
   --em:#00D4AA; --em-hi:#3ee6c4; --em-ink:#02251d;
-  --edge:rgba(190,210,255,.12); --edge-2:rgba(190,210,255,.22);
+  --edge:rgba(255, 255, 255, .12); --edge-2:rgba(255, 255, 255, .22);
   --black:#000;
   --ti-1:#2c3038; --ti-2:#4b5059; --ti-3:#7d838d; --ti-4:#c4c9d1; --ti-5:#e9ecf0;
 
@@ -139,7 +139,7 @@ button{font:inherit;color:inherit}
 .h3-stage{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;overflow:clip;background:var(--bg)}
 /* тонкая сетка 64 px, почти невидимая */
 .h3-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background-image:linear-gradient(rgba(190,210,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(190,210,255,.028) 1px,transparent 1px);
+  background-image:linear-gradient(rgba(255, 255, 255, .028) 1px,transparent 1px),linear-gradient(90deg,rgba(255, 255, 255, .028) 1px,transparent 1px);
   background-size:64px 64px;background-position:center top}
 
 .h3-top{position:relative;z-index:30;display:flex;align-items:center;gap:40px;height:80px;flex:none;
@@ -152,7 +152,7 @@ button{font:inherit;color:inherit}
 .h3-nav a:hover{color:var(--ink)}
 .h3-top-cta{height:40px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;
   color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge-2);transition:box-shadow .2s var(--ease),background-color .2s var(--ease)}
-.h3-top-cta:hover{box-shadow:inset 0 0 0 1px rgba(190,210,255,.4);background-color:rgba(190,210,255,.06)}
+.h3-top-cta:hover{box-shadow:inset 0 0 0 1px rgba(255, 255, 255, .4);background-color:rgba(255, 255, 255, .06)}
 
 .h3-hero{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(40px,4.4vw,72px);align-items:center;
   width:min(100%,1440px);margin:0 auto;padding:24px var(--m) 72px}
@@ -199,7 +199,7 @@ h1 span{display:block;white-space:nowrap}
 .h3-key{position:absolute;width:calc(var(--pw)*.012);border-radius:3px;background:linear-gradient(90deg,var(--ti-1),var(--ti-4) 50%,var(--ti-2));transform:translateZ(-6px)}
 .h3-key.h3-l{left:calc(var(--pw)*-.009)} .h3-key.h3-r{right:calc(var(--pw)*-.009)}
 /* экран: полоса под вырезом камеры, запись приложения ниже неё — заголовок приложения не прячется под вырезом */
-.h3-screen{position:relative;aspect-ratio:1290/2796;border-radius:calc(var(--pw)*.131);overflow:hidden;background:#0f1d25;
+.h3-screen{position:relative;aspect-ratio:1290/2796;border-radius:calc(var(--pw)*.131);overflow:hidden;background:#14171c;
   box-shadow:0 0 0 calc(var(--pw)*.026) var(--black);transform:translateZ(.5px)}
 .h3-screen .h3-media{position:absolute;left:3%;right:3%;bottom:0;top:6%}
 .h3-screen video,.h3-screen .h3-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
@@ -237,7 +237,7 @@ h1 span{display:block;white-space:nowrap}
 .h3-tab{all:unset;cursor:pointer;font-size:14px;line-height:24px;font-weight:500;color:var(--ink-3);transition:color .2s var(--ease)}
 .h3-tab:hover,.h3-tab[aria-selected="true"]{color:var(--ink)}
 .h3-tab:focus-visible{outline:2px solid var(--em);outline-offset:4px;border-radius:4px}
-.h3-track{position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:1px;background:rgba(190,210,255,.1);overflow:hidden}
+.h3-track{position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:1px;background:rgba(255, 255, 255, .1);overflow:hidden}
 .h3-fill{position:absolute;top:0;left:0;height:100%;width:1px;background:var(--em);transform-origin:0 0;transform:translateX(var(--x,0)) scaleX(var(--w,0))}
 
 .h3-next{position:absolute;z-index:40;left:var(--m);bottom:24px;font-size:15px;line-height:24px;color:var(--ink-2);display:inline-flex;align-items:center;gap:10px;transition:color .2s var(--ease)}
@@ -428,7 +428,7 @@ h1 span{display:block;white-space:nowrap}
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .rv { opacity: 1; transform: none; } }
 
     /* ===== Живой шкаф: холст стоит на месте, текст идёт поверх ===== */
-    .live { position: relative; background: radial-gradient(120% 60% at 74% 12%, #0c2a3c 0%, var(--bg) 62%); background-attachment: local; }
+    .live { position: relative; background: radial-gradient(120% 60% at 74% 12%, #343a43 0%, var(--bg) 62%); background-attachment: local; }
     .live-bg { position: absolute; inset: 0; }
     .live-cv { position: sticky; top: 0; z-index: 1; display: block; width: 100%; height: 100vh; height: 100lvh; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .5s; }
     .live.ready .live-cv { opacity: 1; } .live-cv:active { cursor: grabbing; }
@@ -474,7 +474,7 @@ h1 span{display:block;white-space:nowrap}
 
     .pricing .try { margin-top: 20px; font-size: 18px; line-height: 1.5; } .try a { display: inline-block; padding: 8px 0; color: var(--accent); font-weight: 600; text-underline-offset: 5px; }
     .pay { transition: transform .3s var(--ease), background-color .3s; } .doors a { transition: background-color .2s, color .2s, transform .3s var(--ease); }
-    @media (hover: hover) { .pay:hover { transform: translateX(8px); background: #12204a; } .doors a:hover { transform: translateY(-4px); } .faq details { transition: background-color .2s; } .faq details:hover { background: #12204a; } }
+    @media (hover: hover) { .pay:hover { transform: translateX(8px); background: #252a31; } .doors a:hover { transform: translateY(-4px); } .faq details { transition: background-color .2s; } .faq details:hover { background: #252a31; } }
     .faq details[open] p { animation: open .4s var(--ease); } @keyframes open { from { opacity: 0; transform: translateY(-8px); } }
 
     @media (max-width: 1000px) {

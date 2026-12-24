@@ -57,9 +57,9 @@
     gl.setClearColor(0, 0); gl.outputEncoding = T.sRGBEncoding; gl.setPixelRatio(Math.min(devicePixelRatio || 1, weak ? 1.6 : 2));
     gl.shadowMap.enabled = !weak; gl.shadowMap.type = T.PCFSoftShadowMap;
     var scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 100), grp = new T.Group(); scene.add(grp);
-    scene.add(new T.HemisphereLight(0xdfeaff, 0x1b2440, 0.62));
+    scene.add(new T.HemisphereLight(0xf1f3f5, 0x2a2e35, 0.62));
     var sun = new T.DirectionalLight(0xfff1dc, 0.95); sun.position.set(-3.2, 5, 6); scene.add(sun);
-    var rim = new T.DirectionalLight(0x9fd8ff, 0.28); rim.position.set(5, 1, -3); scene.add(rim);
+    var rim = new T.DirectionalLight(0xdfe6ee, 0.28); rim.position.set(5, 1, -3); scene.add(rim);
     if (!weak) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.012; var sc = sun.shadow.camera; sc.left = -5; sc.right = 5; sc.top = 4; sc.bottom = -4; sc.near = 1; sc.far = 18; }
     var tex = new T.TextureLoader().load('img/oak.webp', function () { dirty = true; }); tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
 
