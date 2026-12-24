@@ -400,7 +400,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="plans.js?v=1"></script>
+<script src="plans.js?v=2"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyC1zdM8WU5C29Skn7WUhzsX3VzKUlT7dxo",
@@ -618,6 +618,10 @@ function openKind(email, seats) {
   document.getElementById('kindValue').value = String(seats);
   openModal('kindModal');
 }
+async function setCrewMax(uid, seats) {
+  const crews = await db.collection('crews').where('ownerUid', '==', uid).get();
+  for (const c of crews.docs) if (!c.data().revoked) await c.ref.update({ max: seats });
+}
 async function doKind() {
   const email = document.getElementById('kindEmail').value;
   const seats = parseInt(document.getElementById('kindValue').value) || 0;
@@ -626,10 +630,7 @@ async function doKind() {
     if (snap.empty) { toast('❌ Аккаунт не найден'); return; }
     await snap.docs[0].ref.set({ crewSeats: seats || firebase.firestore.FieldValue.delete() }, { merge: true });
     // уже созданные ссылки сразу узнают новое число мест
-    if (seats) {
-      const crews = await db.collection('crews').where('ownerUid', '==', snap.docs[0].id).get();
-      for (const c of crews.docs) if (!c.data().revoked) await c.ref.update({ max: seats });
-    }
+    if (seats) await setCrewMax(snap.docs[0].id, seats);
     closeModal('kindModal');
     toast(seats ? '✅ По ссылке: до ' + seats + ' человек на проект' : '✅ Обычный логин');
     loadUsers();
@@ -936,19 +937,24 @@ async function confirmOrder(id, btn) {
     let snap = await db.collection('users').where('email', '==', email).get();
     if (snap.empty && o.email !== email) snap = await db.collection('users').where('email', '==', o.email).get();
     const now = new Date();
-    let uid, current = null, newAccount = false, prevLimit = 0;
+    let uid, current = null, newAccount = false, prevLimit = 0, prevCrew = 0;
     if (!snap.empty) {
       uid = snap.docs[0].id;
       const u = snap.docs[0].data();
       if (u.isAdmin || u.admin) { toast('❌ Это email администратора'); return; }
       current = u.expiresAt && u.expiresAt.toDate ? u.expiresAt.toDate() : null;
       prevLimit = u.deviceLimit || 0;
+      prevCrew = u.crewSeats || 0;
     }
     const base = current && current > now ? current : now;
     const until = addMonths(base, plan.months);
+    // тариф по ссылке: логин для одного человека, поэтому устройств ровно по тарифу
+    const limit = plan.crew ? plan.devices : Math.max(prevCrew ? 0 : prevLimit, plan.devices);
+    const kind = n => n ? 'по ссылке, до ' + n + ' человек на проект' : 'по логину';
+    const kindLine = plan.crew || prevCrew ? '\nвид: ' + (snap.empty || prevCrew === (plan.crew || 0) ? '' : kind(prevCrew) + ' → ') + kind(plan.crew) : '';
     const what = snap.empty
-      ? 'Создать НОВЫЙ аккаунт ' + email + '\nдоступ до ' + until.toLocaleDateString('ru-RU') + ', устройств: ' + plan.devices + '\n\nНа email уйдёт письмо для установки пароля.'
-      : 'Продлить аккаунт ' + email + '\nсейчас: ' + (current ? 'до ' + current.toLocaleDateString('ru-RU') : 'бессрочно') + '\nстанет: до ' + until.toLocaleDateString('ru-RU') + ', устройств: ' + Math.max(prevLimit, plan.devices);
+      ? 'Создать НОВЫЙ аккаунт ' + email + '\nдоступ до ' + until.toLocaleDateString('ru-RU') + ', устройств: ' + limit + kindLine + '\n\nНа email уйдёт письмо для установки пароля.'
+      : 'Продлить аккаунт ' + email + '\nсейчас: ' + (current ? 'до ' + current.toLocaleDateString('ru-RU') : 'бессрочно') + '\nстанет: до ' + until.toLocaleDateString('ru-RU') + ', устройств: ' + limit + kindLine;
     if (!confirm('Оплата ' + plan.price + ' сом (' + o.code + ') пришла?\n\n' + what)) return;
     if (btn) { btn.disabled = true; btn.textContent = 'Включаем…'; }
     let tempPass = null;
@@ -971,13 +977,15 @@ async function confirmOrder(id, btn) {
     const userUpdate = {
       email,
       expiresAt: firebase.firestore.Timestamp.fromDate(until),
-      deviceLimit: Math.max(prevLimit, plan.devices),
+      deviceLimit: limit,
+      crewSeats: plan.crew || firebase.firestore.FieldValue.delete(),
       frozen: false,
       plan: o.plan,
       name: o.name || '',
       phone: o.phone || ''
     };
     await db.collection('users').doc(uid).set(userUpdate, { merge: true });
+    if (plan.crew) await setCrewMax(uid, plan.crew).catch(e => console.warn('crews', e));
     await db.collection('orders').doc(id).update({
       status: 'confirmed',
       confirmedAt: firebase.firestore.FieldValue.serverTimestamp(),

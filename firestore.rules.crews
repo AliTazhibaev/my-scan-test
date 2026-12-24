@@ -1,3 +1,7 @@
+// ЕЩЁ: в блоке orders список тарифов заменить на
+//   ['shop_month', 'shop_year', 'solo_month', 'solo_year',
+//           'link2_month', 'link2_year', 'link5_month', 'link5_year', 'link10_month', 'link10_year']
+
 // ДОБАВИТЬ внутрь `match /databases/{database}/documents { ... }` в правилах проекта aivo-scan.
 // Остальные правила не трогать (isAdmin() там уже есть). Нужен вход «Анонимный» в Firebase Authentication.
 

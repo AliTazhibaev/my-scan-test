@@ -72,6 +72,15 @@
     .opt-note { display: block; font: 600 12px/1.3 var(--mono); color: var(--groove); margin-top: 3px; }
     .opt-price { font: 700 19px/1 var(--display); white-space: nowrap; }
     .opt-price small { font: 500 12px var(--body); color: var(--text-3); }
+    .group h3 { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
+    .by-link { margin: 48px 0 20px; max-width: 68ch; }
+    .by-link h2 { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.25; margin-bottom: 10px; }
+    .by-link p { color: var(--text-2); }
+    .groups-3 { grid-template-columns: repeat(3, 1fr); }
+    .groups-3 .group { display: flex; flex-direction: column; }
+    .groups-3 .options { margin-top: auto; }
+    @media (min-width: 1001px) { .groups-3 .opt { flex-direction: column; align-items: flex-start; } }
+    @media (max-width: 1000px) { .groups-3 { grid-template-columns: 1fr; } }
     @media (max-width: 760px) { .groups { grid-template-columns: 1fr; } }
 
     /* ---------- форма ---------- */
@@ -177,6 +186,39 @@
         <div class="options" data-group="solo"></div>
       </div>
     </div>
+    <div class="by-link" id="link">
+      <h2>По ссылке для сборщиков</h2>
+      <p>Файл Базиса остаётся у вас. Вы входите по логину, создаёте ссылку на проект и отправляете её сборщикам. Они открывают 3D-модель в браузере без почты и пароля, а вы видите, кто зашёл, и закрываете ссылку, когда заказ сдан.</p>
+    </div>
+    <div class="groups groups-3">
+      <div class="group">
+        <h3>Сборщик по ссылке</h3>
+        <p class="who">Для себя и пары помощников</p>
+        <ul>
+          <li>до 2 человек на проект по ссылке</li>
+          <li>проектов сколько угодно</li>
+        </ul>
+        <div class="options" data-group="link2"></div>
+      </div>
+      <div class="group">
+        <h3>Цех по ссылке</h3>
+        <p class="who">Для цеха с бригадой</p>
+        <ul>
+          <li>до 5 человек на проект по ссылке</li>
+          <li>проектов сколько угодно</li>
+        </ul>
+        <div class="options" data-group="link5"></div>
+      </div>
+      <div class="group">
+        <h3>Большой цех по ссылке</h3>
+        <p class="who">Для нескольких бригад</p>
+        <ul>
+          <li>до 10 человек на проект по ссылке</li>
+          <li>проектов сколько угодно</li>
+        </ul>
+        <div class="options" data-group="link10"></div>
+      </div>
+    </div>
   </section>
 
   <!-- 2. ДАННЫЕ -->
@@ -262,7 +304,7 @@
   </div>
 </footer>
 
-<script src="plans.js?v=1"></script>
+<script src="plans.js?v=2"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script>
@@ -316,10 +358,11 @@
     state.plan = key;
     document.querySelectorAll('.opt').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.plan === key)); });
     var p = PLANS[key];
-    $('sumPlan').textContent = p.title + ' · до ' + p.devices + ' устройств';
+    $('sumPlan').textContent = p.title + (p.crew ? ' · до ' + p.crew + ' человек на проект' : ' · до ' + p.devices + ' устройств');
     $('sumPrice').textContent = som(p.price);
-    $('fNameLabel').textContent = p.group === 'shop' ? 'Название цеха' : 'Ваше имя';
-    $('fName').setAttribute('autocomplete', p.group === 'shop' ? 'organization' : 'name');
+    var firm = p.group === 'shop' || p.crew > 2;
+    $('fNameLabel').textContent = firm ? 'Название цеха' : 'Ваше имя';
+    $('fName').setAttribute('autocomplete', firm ? 'organization' : 'name');
     show('form');
     if (scroll) $('stepForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
     save();
