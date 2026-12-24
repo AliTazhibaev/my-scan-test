@@ -1714,6 +1714,14 @@ function updateSheet(part) {
   }
 }
 
+// Вернуть всем деталям обычный вид; выбранная (если есть) остаётся подсвеченной.
+function _refreshHighlight() {
+  clearModuleHighlight();
+  meshMap.forEach(function(mesh, id) {
+    if (id === selectedId) { _setSelectedMaterial(mesh, true); _setEdgeHex(id, 0x00D4AA); }
+    else if (mesh.material.emissiveIntensity) { _setNormalMaterial(mesh); _setEdgeHex(id, 0x000000); }
+  });
+}
 function toggleVisibility(partId) {
   const visMesh = meshMap.get(partId);
   if (!visMesh) {
@@ -1729,6 +1737,7 @@ function toggleVisibility(partId) {
     _hideEdgePart(partId);
     if (selectedId === partId) {
       setSelectedId(null);
+      _refreshHighlight(); // иначе деталь вернётся подсвеченной, будто она выбрана
       updateSheet(null);
       closeSheet();
     }
@@ -1789,6 +1798,7 @@ function showAllParts() {
     m.material.roughness = 0.78;
   });
   _resetAllEdges();
+  _refreshHighlight();
   detailMeshes.forEach(arr => {
     arr.forEach(obj => { obj.visible = true; });
   });
@@ -2218,6 +2228,7 @@ function resetProgress() {
     _resetAllEdges();
     invalidateVisibleCache();
     setSelectedId(null);
+    _refreshHighlight();
     updateSheet(null);
     closeSheet();
     updateStats();
