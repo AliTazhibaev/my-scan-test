@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css?v=28">
-<link rel="stylesheet" href="v2.css?v=90">
+<link rel="stylesheet" href="v2.css?v=91">
 </head>
 <body>
 
@@ -178,6 +178,10 @@
 </div>
 
 <!-- ISOLATION BAR -->
+<div id="rulerBar" class="ruler-bar" role="status" hidden>
+  <span class="ruler-text"><b class="ruler-main"></b><span class="ruler-more"></span></span>
+  <button type="button" id="rulerClose">Готово</button>
+</div>
 <div id="isolationBar" class="isolation-bar" style="display:none">
   <span class="isolation-name">—</span>
   <span class="isolation-count">0 деталей</span>
@@ -400,7 +404,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=52"></script>
+<script type="module" src="app.js?v=53"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {

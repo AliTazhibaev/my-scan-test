@@ -2,7 +2,7 @@
 // CAMERA CONTROLS + RAYCASTING (extracted from app.js)
 // ============================================================
 import {
-  camera, targetPosition, zoomTarget,
+  camera, scene, targetPosition, zoomTarget,
   setTheta, setPhi, setCamDist, setIsDragging, setPrevMouse,
   setAutoRotate, setIsSmoothZoom, setNeedsRender,
   setTouchStartPos, setIsPinching, setPinchStartDist,
@@ -64,7 +64,7 @@ function freeArea() {
   const a = { W, H, l: 0, r: W, t: 0, b: H };
   const bottomOf = e => { if (e && e.offsetHeight) a.t = Math.max(a.t, e.offsetTop + e.offsetHeight); };
   bottomOf(document.querySelector('.top-panel'));
-  bottomOf(el('isolationBar'));
+  bottomOf(el('isolationBar')); bottomOf(el('rulerBar'));
   const bar = document.querySelector('.bottom-toolbar');
   if (bar && bar.offsetHeight) a.b = Math.min(a.b, bar.offsetTop);
   const asm = el('assemblyOverlay');
@@ -343,132 +343,154 @@ export function handleRaycast(clickX, clickY, rect) {
   if (_handleRaycast) _handleRaycast(bestId);
 }
 
-// === Ruler / Measurement ===
+// === Линейка ===
+// Точка прилипает к углу или краю детали: пальцем точно в угол не попасть.
+let rulerExtras = []; // цифра на линии
+const _edgeCache = new WeakMap();
+const RULER_COLOR = 0xff8a2a;
+
 function clearRulerVisuals() {
-  const _scene = rulerLine ? rulerLine.parent : null;
-  rulerPoints.forEach(function(p) {
-    if (p.mesh && p.mesh.parent) p.mesh.parent.remove(p.mesh);
-    if (p.mesh && p.mesh.geometry) p.mesh.geometry.dispose();
-    if (p.mesh && p.mesh.material) p.mesh.material.dispose();
-  });
+  const drop = o => {
+    if (!o) return;
+    if (o.parent) o.parent.remove(o);
+    if (o.isMesh) o.geometry.dispose(); // у спрайтов геометрия общая
+    if (o.material.map) o.material.map.dispose();
+    o.material.dispose();
+  };
+  rulerPoints.forEach(p => drop(p.mesh));
   rulerPoints.length = 0;
-  if (rulerLine) {
-    if (rulerLine.parent) rulerLine.parent.remove(rulerLine);
-    if (rulerLine.geometry) rulerLine.geometry.dispose();
-    if (rulerLine.material) rulerLine.material.dispose();
-    setRulerLine(null);
-  }
-  // Remove ruler label sprite (stored on canvas as __rulerLabel)
-  if (_canvas && _canvas.__rulerLabel) {
-    var lbl = _canvas.__rulerLabel;
-    if (lbl.parent) lbl.parent.remove(lbl);
-    if (lbl.material && lbl.material.map) lbl.material.map.dispose();
-    if (lbl.material) lbl.material.dispose();
-    _canvas.__rulerLabel = null;
-  }
-  if (_scene) setNeedsRender(true);
+  drop(rulerLine); setRulerLine(null);
+  rulerExtras.forEach(drop); rulerExtras = [];
+  setNeedsRender(true);
 }
 
-function createRulerLabel(distance) {
-  var cv = document.createElement('canvas');
-  cv.width = 256; cv.height = 128;
-  var ctx = cv.getContext('2d');
-  // Dark background pill
-  ctx.fillStyle = 'rgba(20,20,26,0.85)';
-  roundRect(ctx, 8, 20, 240, 88, 16);
-  ctx.fill();
-  // Orange border
-  ctx.strokeStyle = '#ff8a2a';
-  ctx.lineWidth = 3;
-  roundRect(ctx, 8, 20, 240, 88, 16);
-  ctx.stroke();
-  // Text
-  ctx.font = 'bold 48px system-ui, -apple-system, Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(distance.toFixed(0) + ' mm', 128, 64);
-  var tex = new THREE.CanvasTexture(cv);
-  tex.minFilter = THREE.LinearFilter;
-  var spr = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: tex, depthTest: true, depthWrite: false, transparent: true
-  }));
-  spr.scale.set(0.12, 0.06, 1);
-  return spr;
+// Табличка постоянного размера на экране, поверх модели.
+function rulerSprite(w, h, scale, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'));
+  const tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter; tex.encoding = THREE.sRGBEncoding;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true, sizeAttenuation: false, toneMapped: false, fog: false }));
+  s.scale.set(scale * w / h, scale, 1);
+  return s;
+}
+function rulerDot() {
+  return rulerSprite(64, 64, 0.02, ctx => {
+    ctx.beginPath(); ctx.arc(32, 32, 26, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff8a2a'; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  });
+}
+function rulerLabel(text) {
+  return rulerSprite(320, 112, 0.042, ctx => {
+    ctx.font = '700 60px Inter, system-ui, -apple-system, Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = Math.min(312, ctx.measureText(text).width + 48);
+    roundRect(ctx, 160 - w / 2, 8, w, 96, 24);
+    ctx.fillStyle = '#ff8a2a'; ctx.fill();
+    ctx.fillStyle = '#12161c'; ctx.fillText(text, 160, 59);
+  });
+}
+
+// Линия одной толщины на экране при любом приближении (обычная линия WebGL — волосок в 1 точку).
+function rulerStroke(p1, p2) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8, 1, true),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(RULER_COLOR).convertSRGBToLinear(), depthTest: false, depthWrite: false, transparent: true, toneMapped: false, fog: false }));
+  const len = p1.distanceTo(p2);
+  m.position.copy(p1).add(p2).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+  m.onBeforeRender = (r, s, cam) => {
+    const k = cam.position.distanceTo(m.position) * 0.0016;
+    m.scale.set(k, len, k); m.updateMatrixWorld(true);
+  };
+  m.frustumCulled = false;
+  return m;
+}
+// Цифра стоит над серединой линии, но за край экрана не уходит.
+function keepLabelInView(r, s, cam) {
+  const a = freeArea(), v = this.position.clone().project(cam), P = cam.projectionMatrix.elements;
+  const w = this.scale.x * P[0], h = this.scale.y * P[5]; // размер таблички в долях экрана
+  const fit1 = (x, lo, hi) => lo < hi ? Math.max(lo, Math.min(hi, x)) : x;
+  const x = fit1(v.x, a.l / a.W * 2 - 1 + w / 2, a.r / a.W * 2 - 1 - w / 2), y = fit1(v.y + h * 0.85, 1 - a.b / a.H * 2 + h / 2, 1 - a.t / a.H * 2 - h / 2);
+  this.center.set(0.5 - (x - v.x) / w, 0.5 - (y - v.y) / h);
 }
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
 
-function getRulerHitPoint(clickX, clickY, rect) {
-  _rcMouse.x = (clickX - rect.left) / rect.width * 2 - 1;
-  _rcMouse.y = -((clickY - rect.top) / rect.height) * 2 + 1;
-  _rcRaycaster.setFromCamera(_rcMouse, camera);
-  if (_rcVisibleCacheDirty || !_rcVisibleCache) {
-    _rcVisibleCache = Array.from(meshMap.values()).filter(function(m) { return m.visible === true; });
-    _rcVisibleCacheDirty = false;
-  }
-  var meshes = _rcVisibleCache.slice();
-  detailMeshes.forEach(function(arr) {
-    arr.forEach(function(m) { if (m.visible && m.userData && m.userData.partId) meshes.push(m); });
-  });
-  var hits = _rcRaycaster.intersectObjects(meshes);
-  if (hits.length === 0) return null;
-  return hits[0].point.clone();
+function edgesOf(geometry) {
+  let e = _edgeCache.get(geometry);
+  if (!e) { const g = new THREE.EdgesGeometry(geometry, 30); e = g.attributes.position.array; g.dispose(); _edgeCache.set(geometry, e); }
+  return e;
 }
 
-export function addRulerPoint(clickX, clickY, rect) {
-  var hitPt = getRulerHitPoint(clickX, clickY, rect);
-  if (!hitPt) return;
-
-  // If 2 points already, clear and start over
-  if (rulerPoints.length >= 2) {
-    clearRulerVisuals();
+function getRulerHitPoint(clickX, clickY, rect, touch) {
+  const meshes = Array.from(meshMap.values()).filter(m => m.visible);
+  detailMeshes.forEach(arr => arr.forEach(m => { if (m.visible && m.userData && m.userData.partId) meshes.push(m); }));
+  camera.updateMatrixWorld();
+  const shoot = (x, y) => {
+    _rcMouse.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2);
+    _rcRaycaster.setFromCamera(_rcMouse, camera);
+    return _rcRaycaster.intersectObjects(meshes)[0] || null;
+  };
+  let hit = shoot(clickX, clickY);
+  const miss = touch ? 14 : 7; // чуть мимо края — тоже попали
+  for (let i = 0; i < 8 && !hit; i++) hit = shoot(clickX + Math.cos(i * Math.PI / 4) * miss, clickY + Math.sin(i * Math.PI / 4) * miss);
+  if (!hit) return null;
+  shoot(clickX, clickY); // луч снова туда, куда нажали
+  const ray = _rcRaycaster.ray, e = edgesOf(hit.object.geometry), mw = hit.object.matrixWorld;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), on = new THREE.Vector3(), v = new THREE.Vector3();
+  let corner = null, cs = touch ? 24 : 13, edge = null, es = touch ? 14 : 8;
+  // Расстояние на экране; дальний угол той же детали уступает ближнему.
+  const score = p => {
+    v.copy(p).project(camera);
+    if (v.z > 1) return Infinity;
+    const px = Math.hypot((v.x + 1) / 2 * rect.width + rect.left - clickX, (1 - v.y) / 2 * rect.height + rect.top - clickY);
+    return px + Math.max(0, camera.position.distanceTo(p) - hit.distance) * 60;
+  };
+  for (let i = 0; i < e.length; i += 6) {
+    a.set(e[i], e[i + 1], e[i + 2]).applyMatrix4(mw); b.set(e[i + 3], e[i + 4], e[i + 5]).applyMatrix4(mw);
+    let s = score(a); if (s < cs) { cs = s; corner = a.clone(); }
+    s = score(b); if (s < cs) { cs = s; corner = b.clone(); }
+    ray.distanceSqToSegment(a, b, null, on);
+    s = score(on); if (s < es) { es = s; edge = on.clone(); }
   }
+  return corner || edge || hit.point.clone();
+}
 
-  // Create marker sphere
-  var sphereGeo = new THREE.SphereGeometry(0.005, 12, 12);
-  var sphereMat = new THREE.MeshBasicMaterial({ color: 0xff8a2a });
-  var sphere = new THREE.Mesh(sphereGeo, sphereMat);
-  sphere.position.copy(hitPt);
-  scene.add(sphere);
-  rulerPoints.push({ point: hitPt, mesh: sphere });
+function rulerSay(main, more) {
+  const bar = el('rulerBar');
+  bar.querySelector('.ruler-main').textContent = main;
+  bar.querySelector('.ruler-more').textContent = more || '';
+}
+
+export function addRulerPoint(clickX, clickY, rect, touch) {
+  const point = getRulerHitPoint(clickX, clickY, rect, touch);
+  if (!point) { if (rulerPoints.length !== 2) rulerSay('Мимо', 'Нажмите на саму деталь'); return; }
+  if (rulerPoints.length >= 2) clearRulerVisuals(); // третье нажатие — новый замер
+  if (rulerPoints.length === 1 && rulerPoints[0].point.distanceTo(point) < 0.0005) return;
+
+  const dot = rulerDot(); dot.position.copy(point); dot.renderOrder = 31;
+  scene.add(dot);
+  rulerPoints.push({ point, mesh: dot });
 
   if (rulerPoints.length === 2) {
-    var p1 = rulerPoints[0].point;
-    var p2 = rulerPoints[1].point;
-    // Create line
-    var lineGeo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
-    var lineMat = new THREE.LineBasicMaterial({ color: 0xff8a2a, linewidth: 2 });
-    var line = new THREE.Line(lineGeo, lineMat);
-    scene.add(line);
-    setRulerLine(line);
-    // Distance in mm (model units are meters, scale 0.001)
-    var distM = p1.distanceTo(p2);
-    var distMm = distM * 1000;
-    // Label at midpoint
-    var mid = p1.clone().add(p2).multiplyScalar(0.5);
-    var label = createRulerLabel(distMm);
-    label.position.copy(mid);
-    label.position.y += 0.02;
-    scene.add(label);
-    if (_canvas) _canvas.__rulerLabel = label;
-    // Toast
-    if (_showToast) _showToast('📏 ' + distMm.toFixed(0) + ' мм');
-  } else {
-    if (_showToast) _showToast('📍 Точка 1 — нажмите вторую точку');
-  }
+    const p1 = rulerPoints[0].point, p2 = rulerPoints[1].point;
+    const line = rulerStroke(p1, p2);
+    line.renderOrder = 30;
+    scene.add(line); setRulerLine(line);
+    const text = Math.round(p1.distanceTo(p2) * 1000) + ' мм';
+    const label = rulerLabel(text);
+    label.position.copy(p1).add(p2).multiplyScalar(0.5); label.renderOrder = 32;
+    label.onBeforeRender = keepLabelInView;
+    scene.add(label); rulerExtras.push(label);
+    // Замер наискосок: сразу видно, сколько по каждой стороне.
+    const by = [['ширина', 'x'], ['высота', 'y'], ['глубина', 'z']].map(([n, k]) => [n, Math.round(Math.abs(p1[k] - p2[k]) * 1000)]).filter(x => x[1] > 0);
+    rulerSay(text, by.length > 1 ? by.map(x => x[0] + ' ' + x[1]).join(' · ') : by.length ? 'по стороне «' + by[0][0] + '»' : '');
+  } else rulerSay('Вторая точка', 'Нажмите, докуда мерить');
   setNeedsRender(true);
 }
 
@@ -476,13 +498,15 @@ export function startRulerMode() {
   setRulerMode(true);
   if (_canvas) _canvas.style.cursor = 'crosshair';
   clearRulerVisuals();
-  if (_showToast) _showToast('📏 Режим линейки — нажмите на поверхность');
+  el('rulerBar').hidden = false;
+  rulerSay('Первая точка', 'Нажмите на угол детали. Чтобы попасть точнее, приблизьте');
 }
 
 export function stopRulerMode() {
   setRulerMode(false);
   if (_canvas) _canvas.style.cursor = '';
   clearRulerVisuals();
+  el('rulerBar').hidden = true;
 }
 
 // === Touch Controls ===
@@ -629,7 +653,7 @@ export function onTouchEnd(endEvent) {
     const changedTouch = endEvent.changedTouches[0];
     if (Math.abs(changedTouch.clientX - touchStartPos.x) < 5 && Math.abs(changedTouch.clientY - touchStartPos.y) < 5) {
       if (rulerMode) {
-        addRulerPoint(changedTouch.clientX, changedTouch.clientY, canvasRect);
+        addRulerPoint(changedTouch.clientX, changedTouch.clientY, canvasRect, true);
       } else {
         handleRaycast(changedTouch.clientX, changedTouch.clientY, canvasRect);
       }

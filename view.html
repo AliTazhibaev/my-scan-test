@@ -48,7 +48,7 @@ html,body{height:100%;background:#14171c;color:#eef1f4;font-family:-apple-system
 <body>
 <canvas id="cv"></canvas>
 <div class="top"><b id="ttl">Проект</b><span id="cnt"></span></div>
-<div class="hint">Вращайте пальцем, приближайте двумя пальцами</div>
+<div class="hint">Вращайте одним пальцем, двигайте и приближайте двумя</div>
 <div class="bar">
   <button class="btn no" id="bNo">Есть замечания</button>
   <button class="btn ok" id="bOk">Согласовать</button>
@@ -166,7 +166,7 @@ function build(model){
 
   });
   if(box.isEmpty()){say('В проекте нет деталей');return}
-  box.getCenter(target);
+  bounds=box;box.getCenter(target);
   var sz=box.getSize(new THREE.Vector3());
   var rad=sz.length()/2;
   size();var vf=camera.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*camera.aspect);
@@ -198,20 +198,51 @@ function intro(list,box){
   })(performance.now());
 }
 function size(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true}
+var bounds=null;
+// Оси экрана: вправо, вверх и от модели к глазу
+function axes(){var d=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));return{d:d,r:r,u:new THREE.Vector3().crossVectors(d,r)}}
+function unit(){return 2*Math.tan(camera.fov*Math.PI/360)*dist/innerHeight}
+// Середина куска модели, на который смотрим; null — смотрим мимо
+function through(t){
+  var d=axes().d,a=-dist,b=1e9,k=['x','y','z'];
+  for(var i=0;i<3;i++){var o=t[k[i]],v=-d[k[i]],lo=bounds.min[k[i]]-o,hi=bounds.max[k[i]]-o;
+    if(Math.abs(v)<1e-6){if(lo>0||hi<0)return null;continue}
+    var p=lo/v,q=hi/v;a=Math.max(a,Math.min(p,q));b=Math.min(b,Math.max(p,q))}
+  return a<=b?(a+b)/2:null;
+}
+// Крутим вокруг того места, на которое смотрят: картинка при этом не сдвигается
+function aim(){var s=through(target);if(s===null||dist+s<200)return;target.addScaledVector(axes().d,-s);dist+=s}
+// Точка модели под (x0,y0) переходит под (x1,y1), приближение в z раз
+function grab(x0,y0,x1,y1,z){
+  var A=axes(),was=dist,k=unit(),cx=innerWidth/2,cy=innerHeight/2,t=target.clone();
+  dist=Math.max(200,Math.min(40000,dist/z));var n=unit();
+  t.addScaledVector(A.r,(x0-cx)*k-(x1-cx)*n).addScaledVector(A.u,-(y0-cy)*k+(y1-cy)*n);
+  if(through(t)!==null)target.copy(t); // модель не уводим из середины экрана совсем
+  dirty=true;
+}
 function controls(){
-  var c=$('cv'),ptrs={},lastD=0;
-  c.addEventListener('pointerdown',function(e){c.setPointerCapture(e.pointerId);ptrs[e.pointerId]=[e.clientX,e.clientY]});
-  c.addEventListener('pointerup',function(e){delete ptrs[e.pointerId];lastD=0});
-  c.addEventListener('pointercancel',function(e){delete ptrs[e.pointerId];lastD=0});
+  var c=$('cv'),ptrs={},lastD=0,mid=null;
+  function drop(e){delete ptrs[e.pointerId];lastD=0;mid=null;aim()}
+  c.addEventListener('contextmenu',function(e){e.preventDefault()});
+  c.addEventListener('pointerdown',function(e){try{c.setPointerCapture(e.pointerId)}catch(x){}ptrs[e.pointerId]=[e.clientX,e.clientY];lastD=0;mid=null;aim()});
+  c.addEventListener('pointerup',drop);
+  c.addEventListener('pointercancel',drop);
   c.addEventListener('pointermove',function(e){
     var p=ptrs[e.pointerId];if(!p)return;
     var ks=Object.keys(ptrs);
-    if(ks.length===1){yaw-=(e.clientX-p[0])*0.008;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-p[1])*0.008))}
+    if(ks.length===1){
+      if(e.buttons&2)grab(p[0],p[1],e.clientX,e.clientY,1);
+      else{yaw-=(e.clientX-p[0])*0.008;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-p[1])*0.008))}
+    }
     ptrs[e.pointerId]=[e.clientX,e.clientY];
-    if(ks.length===2){var a=ptrs[ks[0]],b=ptrs[ks[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastD)dist=Math.max(200,Math.min(40000,dist*lastD/d));lastD=d}
+    if(ks.length===2){
+      var a=ptrs[ks[0]],b=ptrs[ks[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      if(lastD&&d)grab(mid[0],mid[1],m[0],m[1],d/lastD);
+      lastD=d;mid=m;
+    }
     dirty=true;
   });
-  c.addEventListener('wheel',function(e){e.preventDefault();dist=Math.max(200,Math.min(40000,dist*(1+e.deltaY*0.001)));dirty=true},{passive:false});
+  c.addEventListener('wheel',function(e){e.preventDefault();grab(e.clientX,e.clientY,e.clientX,e.clientY,Math.exp(-Math.max(-300,Math.min(300,e.deltaY))*0.001))},{passive:false});
 }
 function loop(){
   requestAnimationFrame(loop);if(!dirty)return;dirty=false;

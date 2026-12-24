@@ -84,6 +84,7 @@ export function initEvents(deps) {
   document.getElementById('csgBtn').addEventListener('click', toggleCSGVisibility);
   document.getElementById('dimsBtn').addEventListener('click', toggleDims);
   document.getElementById('rulerBtn').addEventListener('click', toggleRuler);
+  document.getElementById('rulerClose').addEventListener('click', toggleRuler);
   document.getElementById('statsModal').addEventListener('click', function(e) { if (e.target === this) this.classList.add('hidden'); });
   document.getElementById('searchInput').addEventListener('input', renderPartsList);
   // Dismiss mobile keyboard on Enter
@@ -167,6 +168,7 @@ export function initEvents(deps) {
     switch (e.key) {
       case 'Escape':
         closeDrawer(); closeSheet();
+        if (!document.getElementById('rulerBar').hidden) toggleRuler();
         document.getElementById('scannerModal').classList.add('hidden');
         document.getElementById('statsModal').classList.add('hidden');
         var onbModal = document.getElementById('onboardingModal');

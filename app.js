@@ -717,16 +717,14 @@ function toggleDims() {
   setNeedsRender(true);
 }
 function toggleRuler() {
-  if (rulerMode) {
-    stopRulerMode();
-    var btn = document.getElementById("rulerBtn");
-    if (btn) btn.classList.remove("active");
-    showToast("📏 Линейка выключена");
-  } else {
+  if (rulerMode) stopRulerMode();
+  else {
+    if (!parts.length) { showToast("Сначала откройте проект"); return; }
+    if (explodeActive) toggleExplode(); // в разобранном виде размеры были бы неверными
+    closeDrawer(); closeSheet();
     startRulerMode();
-    var btn = document.getElementById("rulerBtn");
-    if (btn) btn.classList.add("active");
   }
+  document.getElementById("rulerBtn").classList.toggle("active", rulerMode);
 }
 
 function buildContourShape(contour, sc) {
@@ -1893,6 +1891,7 @@ function centerCameraOnParts(partsArr) {
 }
 function explodeIsolatedModule() {
   if (!isolatedModule) return;
+  if (rulerMode) toggleRuler();
   setExplodeModuleKey(isolatedModule);
   setExplodeActive(true);
   document.getElementById("explodeBtn").classList.add("active");
@@ -1958,6 +1957,7 @@ function toggleXray() {
 }
 function toggleExplode() {
   _introToken++; // останавливаем анимацию сборки
+  if (rulerMode) toggleRuler();
   setExplodeActive(!explodeActive);
   document.getElementById("explodeBtn").classList.toggle("active", explodeActive);
   if (!explodeActive) {
@@ -2503,6 +2503,7 @@ function openProjectText(text, title, id) {
   flushProgress();
   if (assemblyMode) toggleAssembly();
   if (isolatedModule) exitIsolation();
+  if (rulerMode) toggleRuler();
   // Проект из SketchUp — только просмотр: без скана, прогресса и чеклиста
   document.body.classList.toggle("view-only", !!data.viewOnly);
   if (String(id).indexOf("crew_") !== 0) window.__shareCtx = { text: text, title: title || data.projectName || "Проект", key: id };
@@ -2745,6 +2746,7 @@ function handleBackButton() {
   if (_checklistOpen) { closeChecklist(); return true; }
   if (document.getElementById("drawer").classList.contains("open")) { closeDrawer(); return true; }
   if (document.getElementById("bottomSheet").classList.contains("open")) { closeSheet(); return true; }
+  if (rulerMode) { toggleRuler(); return true; }
   if (document.getElementById("isolationBar").style.display && document.getElementById("isolationBar").style.display !== "none") { exitIsolation(); return true; }
   return false;
 }
