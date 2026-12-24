@@ -2114,10 +2114,12 @@ function printSpecification() {
   });
   printHtml += "</table>";
   if (fastenerData.length) {
-    printHtml += "<h3 style=\"margin-top:20px\">Фурнитура (" + fastenerData.length + ")</h3>";
-    printHtml += "<table><tr><th>#</th><th>Тип</th><th>Наименование</th><th>Привязка</th></tr>";
-    fastenerData.forEach((f, idx) => {
-      printHtml += "<tr><td>" + (idx + 1) + "</td><td>" + escapeHtml(f.type || "") + "</td><td>" + escapeHtml(f.name || "") + "</td><td>" + escapeHtml(f.ownerCode || "—") + "</td></tr>";
+    // одинаковая фурнитура одной строкой с количеством (как «Мини смета» в Базисе)
+    const furn = fastenerSummary(fastenerData);
+    printHtml += "<h3 style=\"margin-top:20px\">Фурнитура, всего " + furn.total + " шт.</h3>";
+    printHtml += "<table><tr><th>#</th><th>Наименование</th><th>Тип</th><th>Артикул</th><th>Кол-во, шт.</th></tr>";
+    furn.list.forEach((f, idx) => {
+      printHtml += "<tr><td>" + (idx + 1) + "</td><td>" + escapeHtml(f.name) + "</td><td>" + escapeHtml(f.type) + "</td><td>" + escapeHtml(f.articles.join(", ") || "—") + "</td><td><b>" + f.count + "</b></td></tr>";
     });
     printHtml += "</table>";
   }

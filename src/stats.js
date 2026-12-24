@@ -17,10 +17,15 @@ export function fastenerSummary(fasteners) {
   (fasteners || []).forEach(function (f) {
     var n = cleanName(f.name || f.type);
     var c = f.count || 1;
-    map.set(n, (map.get(n) || 0) + c);
+    var row = map.get(n) || { name: n, count: 0, type: f.type || '', articles: [] };
+    row.count += c;
+    // артикул: отдельным полем или второй строкой названия
+    var art = String(f.article || String(f.name || '').split(/\r|\n/)[1] || '').trim();
+    if (art && row.articles.indexOf(art) < 0) row.articles.push(art);
+    map.set(n, row);
     total += c;
   });
-  var list = Array.from(map, function (e) { return { name: e[0], count: e[1] }; })
+  var list = Array.from(map.values())
     .sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); });
   return { total: total, list: list };
 }
