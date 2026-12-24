@@ -789,3 +789,7 @@ body.light-theme #loadingOverlay { background: rgba(238, 240, 243, 0.86) !import
 .crew-mark { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: grid; grid-template-columns: 1fr 1fr; place-items: center; overflow: hidden; }
 .crew-mark span { max-width: 45vw; overflow: hidden; white-space: nowrap; transform: rotate(-24deg); font: 600 20px/1.2 'Inter', system-ui, sans-serif; color: #fff; opacity: .13; }
 .crew-mode .drawer-content > .drawer-section-title:first-child { display: none; }
+
+.crew-term { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -8px 0 12px; font-size: 13px; line-height: 19px; color: var(--text-secondary); }
+.crew-term.soon span { color: var(--warning); }
+.crew-more { flex: none; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent-text); font: 500 14px/20px 'Inter', system-ui, sans-serif; cursor: pointer; }

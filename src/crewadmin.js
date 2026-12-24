@@ -5,6 +5,8 @@
 import { lock, randomCode } from './crew.js';
 import { askConfirm } from './dialog.js';
 
+const DAYS = 30;                 // срок ссылки; продлевается кнопкой
+const until = () => firebase.firestore.Timestamp.fromMillis(Date.now() + DAYS * 86400000);
 const KEYS = 'aivoCrewKeys';     // ключи ссылок: только на устройстве, где ссылку создали
 const loadKeys = () => { try { return JSON.parse(localStorage.getItem(KEYS) || '{}'); } catch (e) { return {}; } };
 function saveKey(id, key) {
@@ -39,12 +41,22 @@ function ensureBox() {
   });
 }
 
+// Число мест берём из базы: главный админ мог поменять его, пока приложение открыто.
+async function freshSeats() {
+  try {
+    const d = await opts.db.collection('users').doc(opts.uid).get();
+    if (d.exists) opts.seats = d.data().crewSeats || 0;
+  } catch (e) {}
+}
+
 // opts: { db, uid, seats, project: { text, title, key } | null, toast }
 export function openCrewAdmin(o) {
   opts = o;
   ensureBox();
   box.classList.remove('hidden');
   body().innerHTML = '<h3>Ссылки для сборщиков</h3><p class="share-text">Загружаю…</p>';
+  freshSeats().then(() => { if (off && rows) paint(); });
+  rows = null;
   if (off) off();
   off = opts.db.collection('crews').where('ownerUid', '==', opts.uid).onSnapshot((s) => {
     rows = s.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((r) => !r.revoked)
@@ -61,6 +73,11 @@ function when(t) {
 function card(r) {
   const key = loadKeys()[r.id], seats = Object.entries(r.seats || {});
   let h = '<p class="share-state">Занято мест: ' + seats.length + ' из ' + r.max + '</p>';
+  if (r.expiresAt) {
+    const left = Math.ceil((r.expiresAt.toMillis() - Date.now()) / 86400000);
+    h += '<div class="crew-term' + (left <= 3 ? ' soon' : '') + '"><span>' + (left > 0 ? 'Действует до ' + r.expiresAt.toDate().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'Срок закончился') + '</span>' +
+      '<button type="button" class="crew-more" data-act="more" data-id="' + r.id + '">Продлить на ' + DAYS + ' дней</button></div>';
+  }
   if (key) {
     h += '<input readonly class="share-url" aria-label="Ссылка для сборщиков" value="' + esc(urlOf(r.id, key)) + '">' +
       '<div class="share-row"><button type="button" class="modal-btn" data-act="wa" data-id="' + r.id + '">В WhatsApp</button>' +
@@ -93,6 +110,7 @@ async function act(b) {
   if (b.dataset.act === 'make') {
     b.disabled = true; b.textContent = 'Создаю…';
     try {
+      await freshSeats();
       const nid = randomCode(24), key = randomCode(32), p = opts.project;
       const bytes = await lock(p.text, key);
       if (bytes.length > 990000) throw new Error('Проект слишком большой для ссылки');
@@ -100,7 +118,7 @@ async function act(b) {
       const w = opts.db.batch();
       w.set(col.doc(nid), {
         ownerUid: opts.uid, projectKey: String(p.key), title: String(p.title || 'Проект').slice(0, 200), max: opts.seats,
-        revoked: false, seats: {}, blocked: [], createdAt: F.FieldValue.serverTimestamp()
+        revoked: false, seats: {}, blocked: [], createdAt: F.FieldValue.serverTimestamp(), expiresAt: until()
       });
       w.set(col.doc(nid).collection('model').doc('data'), { b: F.Blob.fromUint8Array(bytes) });
       await w.commit();
@@ -121,6 +139,10 @@ async function act(b) {
     window.open('https://wa.me/?text=' + encodeURIComponent('Проект «' + r.title + '» для сборки. Откройте ссылку и напишите своё имя: ' + urlOf(id, key)), '_blank', 'noopener');
   }
   try {
+    if (b.dataset.act === 'more') {
+      await col.doc(id).update({ expiresAt: until() });
+      opts.toast('Ссылка продлена на ' + DAYS + ' дней');
+    }
     if (b.dataset.act === 'kick') {
       const uid = b.dataset.uid;
       if (!await askConfirm('Убрать «' + r.seats[uid].n + '»? Проект на этом телефоне закроется, место освободится.', { ok: 'Убрать', danger: true })) return;
@@ -139,8 +161,23 @@ async function act(b) {
   } catch (e) { opts.toast('❌ Не получилось. Проверьте интернет'); }
 }
 
-// Главный админ поменял 5 на 10 (или обратно): обновляем число в уже созданных ссылках.
-export async function syncSeats(db, uid, seats) {
+// Порядок в ссылках при входе мини-админа: новое число мест, срок для старых ссылок,
+// просроченные закрываем и удаляем модель с сервера. serverNow: время сервера (часам устройства не верим), может быть null.
+export async function tidyCrews(db, uid, seats, serverNow) {
   const s = await db.collection('crews').where('ownerUid', '==', uid).get();
-  await Promise.all(s.docs.filter((d) => !d.data().revoked && d.data().max !== seats).map((d) => d.ref.update({ max: seats })));
+  await Promise.all(s.docs.map((d) => {
+    const x = d.data();
+    if (x.revoked) return null;
+    if (serverNow && x.expiresAt && x.expiresAt.toMillis() < serverNow) {
+      const w = db.batch();
+      w.update(d.ref, { revoked: true });
+      w.delete(d.ref.collection('model').doc('data'));
+      saveKey(d.id, null);
+      return w.commit();
+    }
+    const fix = {};
+    if (seats && x.max !== seats) fix.max = seats;
+    if (!x.expiresAt) fix.expiresAt = until();
+    return Object.keys(fix).length ? d.ref.update(fix) : null;
+  }));
 }

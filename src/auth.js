@@ -8,7 +8,7 @@ import { showToast } from './ui.js';
 import { askConfirm, askPassword } from './dialog.js';
 import { isNative } from './native.js';
 import { crewLink, startCrew } from './crew.js';
-import { syncSeats } from './crewadmin.js';
+import { tidyCrews } from './crewadmin.js';
 import { TRIAL_MIN, trialState, startTrial, touchTrial } from './trial.js';
 
 let currentUser = null;
@@ -204,7 +204,7 @@ async function refreshPass(user) {
   userDeviceLimit = data.deviceLimit || 5;
   crewSeats = data.crewSeats || 0;
   document.body.classList.toggle('crew-admin', crewSeats > 0);
-  if (crewSeats) syncSeats(db, user.uid, crewSeats).catch(() => {});
+  if (crewSeats) tidyCrews(db, user.uid, crewSeats, serverNow).catch(() => {});
   let exp = null;
   if (data.expiresAt) exp = (data.expiresAt.toDate ? data.expiresAt.toDate() : new Date(data.expiresAt)).getTime();
   const pass = makePass(user.uid, { expiresAt: exp, frozen: data.frozen === true }, serverNow || deviceNow, deviceNow);

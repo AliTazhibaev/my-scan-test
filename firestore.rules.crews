@@ -15,6 +15,8 @@ match /crews/{crewId} {
       && boss(uid).get('frozen', false) != true
       && (boss(uid).get('expiresAt', null) == null || boss(uid).expiresAt > request.time);
   }
+  // срок ссылки: 30 дней, владелец продлевает
+  function inTime(d) { return d.get('expiresAt', null) == null || d.expiresAt > request.time; }
   // сборщик занимает место или отмечается: меняет только свою запись, лишний не вписывается
   function takesOwnSeat() {
     let me = request.auth.uid;
@@ -36,7 +38,8 @@ match /crews/{crewId} {
   allow list: if request.auth != null && (resource.data.ownerUid == request.auth.uid || isAdmin());
   allow create: if request.auth != null && request.resource.data.ownerUid == request.auth.uid
                 && bossOk(request.auth.uid)
-                && request.resource.data.keys().hasOnly(['ownerUid', 'projectKey', 'title', 'max', 'revoked', 'seats', 'blocked', 'createdAt'])
+                && request.resource.data.keys().hasOnly(['ownerUid', 'projectKey', 'title', 'max', 'revoked', 'seats', 'blocked', 'createdAt', 'expiresAt'])
+                && request.resource.data.expiresAt <= request.time + duration.value(31, 'd')
                 && request.resource.data.max == boss(request.auth.uid).crewSeats
                 && request.resource.data.seats.size() == 0
                 && request.resource.data.blocked.size() == 0
@@ -44,10 +47,12 @@ match /crews/{crewId} {
                 && request.resource.data.title is string && request.resource.data.title.size() <= 200
                 && request.resource.data.createdAt == request.time;
   allow update: if request.auth != null && resource.data.revoked == false
-                && bossOk(resource.data.ownerUid) && takesOwnSeat();
+                && inTime(resource.data) && bossOk(resource.data.ownerUid) && takesOwnSeat();
   // владелец: убрать человека, закрыть ссылку; вписать кого-то сам не может
   allow update: if request.auth != null && resource.data.ownerUid == request.auth.uid
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seats', 'blocked', 'revoked', 'max'])
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seats', 'blocked', 'revoked', 'max', 'expiresAt'])
+                && (request.resource.data.get('expiresAt', null) == resource.data.get('expiresAt', null)
+                    || request.resource.data.expiresAt <= request.time + duration.value(31, 'd'))
                 && request.resource.data.seats.diff(resource.data.seats).affectedKeys()
                      .hasOnly(request.resource.data.seats.diff(resource.data.seats).removedKeys())
                 && (resource.data.revoked == false || request.resource.data.revoked == true);
@@ -58,7 +63,7 @@ match /crews/{crewId} {
     function crew() { return get(/databases/$(database)/documents/crews/$(crewId)).data; }
     allow get: if request.auth != null
                && (crew().ownerUid == request.auth.uid
-                   || (crew().revoked == false && request.auth.uid in crew().seats && bossOk(crew().ownerUid)));
+                   || (crew().revoked == false && inTime(crew()) && request.auth.uid in crew().seats && bossOk(crew().ownerUid)));
     allow create: if request.auth != null && part == 'data'
                   && getAfter(/databases/$(database)/documents/crews/$(crewId)).data.ownerUid == request.auth.uid
                   && request.resource.data.keys().hasOnly(['b'])

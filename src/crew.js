@@ -90,6 +90,7 @@ const retry = (box) => button(box, 'Проверить снова', () => locati
 const STOP = {
   closed: ['Ссылка закрыта', 'Заказ сдан или ссылку закрыли. Если работа ещё идёт, попросите новую ссылку у того, кто её прислал.'],
   missing: ['Ссылка неверная', 'Возможно, она скопирована не целиком. Попросите прислать её ещё раз.'],
+  expired: ['Срок ссылки закончился', 'Ссылка действует 30 дней. Попросите того, кто её прислал, продлить её или прислать новую.'],
   full: ['Все места заняты', 'По этой ссылке уже работает разрешённое число человек. Попросите освободить место.'],
   blocked: ['Доступ закрыт', 'Вас убрали из этого проекта. Если это ошибка, напишите тому, кто прислал ссылку.'],
   paused: ['Доступ приостановлен', 'У цеха закончился срок доступа. Напишите тому, кто прислал ссылку.'],
@@ -161,6 +162,7 @@ export async function startCrew(deps) {
   async function openOffline() {
     const age = copy ? Date.now() - copy.ok : -1;
     if (!copy || age > OFFLINE_MS || age < -600000) return stop('net');
+    if (copy.exp && Date.now() > copy.exp) return stop('expired');
     let text;
     try { text = await unlock(copy.b, link.key); } catch (e) { return stop('missing'); }
     open(text, copy.title, copy.name);
@@ -199,6 +201,7 @@ export async function startCrew(deps) {
       if (x.revoked) return 'closed';
       if ((x.blocked || []).includes(me)) return 'blocked';
       if (!x.seats[me] && Object.keys(x.seats).length >= x.max) return 'full';
+      if (x.expiresAt && x.expiresAt.toMillis() < Date.now()) return 'expired';
     } catch (e) {}
     return 'paused';
   }
@@ -215,20 +218,22 @@ export async function startCrew(deps) {
     return openOffline();
   }
   try { text = await unlock(bytes, link.key); } catch (e) { return stop('missing', true); }
-  await saveCopy({ id: link.id, b: bytes, title: head.title, name, ok: Date.now() });
+  const keep = () => saveCopy({ id: link.id, b: bytes, title: head.title, name, ok: Date.now(), exp: head.expiresAt ? head.expiresAt.toMillis() : 0 });
+  await keep();
   open(text, head.title, name);
 
   // закрыли ссылку или убрали человека: проект закрывается сразу
   ref.onSnapshot((d) => {
     if (stopped || d.metadata.fromCache || d.metadata.hasPendingWrites) return;
     const x = d.data();
+    if (x) head = x;       // главный мог продлить срок
     if (!x || x.revoked) stop('closed', true);
     else if (!x.seats[me]) stop('blocked', true);
   }, () => {});
   setInterval(() => {
     if (stopped) return;
     if (!navigator.onLine) return;
-    checkIn().then(() => saveCopy({ id: link.id, b: bytes, title: head.title, name, ok: Date.now() }),
+    checkIn().then(keep,
       async (e) => { if (denied(e)) stop(await why(), true); });
   }, 20 * 60000);
   // связь пропала больше чем на сутки, а страницу не закрывали
