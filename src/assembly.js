@@ -99,9 +99,13 @@ export function updateAssemblyStep() {
   if (assemblyOrder.length === 0) return;
   const currentPart = assemblyOrder[assemblyIndex];
   if (!currentPart) return;
-  document.getElementById('assemblyStepLabel').textContent = 'Шаг ' + (assemblyIndex + 1) + '/' + assemblyOrder.length;
-  const partLabel = currentPart.position ? currentPart.code + ' / ' + currentPart.position : currentPart.code;
-  document.getElementById('assemblyInfo').textContent = partLabel + ' — ' + (currentPart.name || '—');
+  const last = assemblyIndex >= assemblyOrder.length - 1;
+  document.getElementById('assemblyStepLabel').textContent = 'Шаг ' + (assemblyIndex + 1) + ' из ' + assemblyOrder.length;
+  document.getElementById('assemblyName').textContent = currentPart.name || currentPart.code || 'Деталь';
+  document.getElementById('assemblyCode').textContent = [currentPart.code, currentPart.position ? 'поз. ' + currentPart.position : '',
+    [currentPart.L, currentPart.W, currentPart.T].filter(Boolean).map(v => Math.round(v * 10) / 10).join('×')].filter(Boolean).join(' · ');
+  document.getElementById('asmPrev').disabled = assemblyIndex === 0;
+  document.getElementById('asmNextText').textContent = last ? 'Готово' : 'Дальше';
 
   // Поставленные детали — обычные, текущая — зелёная, будущие — едва видны.
   if (assemblyPrevIndex < 0) assemblyOrder.forEach((p, i) => dress(p, i < assemblyIndex ? 'done' : 'later'));
@@ -113,7 +117,8 @@ export function updateAssemblyStep() {
   dress(currentPart, 'now');
   if (_startSmoothZoom) _startSmoothZoom(currentPart.id, true);
   if (_updateSheet) _updateSheet(currentPart);
-  if (_openSheet) _openSheet();
+  // На телефоне название и размеры уже есть в панели сборки, карточку открывают нажатием на название.
+  if (_openSheet && window.innerWidth >= 1100) _openSheet();
   if (_renderPartsListDeferred) _renderPartsListDeferred();
   setNeedsRender(true);
 }
@@ -137,4 +142,9 @@ export function toggleAssemblyPlay() {
       updateAssemblyStep();
     }, 1500));
   }
+}
+
+export function openAssemblyCard() {
+  document.getElementById('bottomSheet').removeAttribute('data-state');
+  if (_openSheet) _openSheet();
 }

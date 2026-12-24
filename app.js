@@ -1719,9 +1719,7 @@ function updateSheet(part) {
   _h.push('</div>');
   _h.push('</div>');
   sheetEl.innerHTML = _h.join('');
-  if (isMobileSheet() && assemblyMode && bottomSheet.classList.contains('open')) {
-    // шаг сборки: карточка остаётся такой, какой её оставил человек
-  } else if (isMobileSheet()) {
+  if (isMobileSheet()) {
     bottomSheet.setAttribute('data-state', 'collapsed');
     sheetCollapsed = true;
   } else {
@@ -2227,7 +2225,7 @@ function loadProgress(id, title) {
   }).catch(function() {});
 }
 function resetProgress() {
-  askConfirm("Сбросить весь прогресс сборки этого проекта?", { ok: "Сбросить", danger: true }).then(function(ok) {
+  askConfirm("Снять отметки «собрано» со всех деталей этого проекта? Скрытые детали снова появятся.", { ok: "Снять отметки", danger: true }).then(function(ok) {
   if (ok) {
     scannedSet.clear();
     hiddenSet.clear();
@@ -2241,7 +2239,7 @@ function resetProgress() {
     updateStats();
     renderPartsList();
     saveProjectProgress(currentProjectId, [], []).then(renderProjects);
-    showToast("🔄 Прогресс сброшен");
+    showToast("Отметки сняты");
   }
   });
 }
@@ -2382,7 +2380,7 @@ function showChecklistFlash(part, isError, extra) {
   flash._timer = setTimeout(function() { flash.style.display = "none"; }, 800);
 }
 function resetChecklist() {
-  askConfirm("Сбросить прогресс проверки этого проекта?", { ok: "Сбросить", danger: true }).then(function(ok) {
+  askConfirm("Снять отметки «собрано» со всех деталей этого проекта?", { ok: "Снять отметки", danger: true }).then(function(ok) {
   if (!ok) return;
   scannedSet.clear();
   hiddenSet.clear();
@@ -2757,7 +2755,7 @@ initNative({
 // Стартовый экран (проект не открыт): те же действия, что в меню.
 document.getElementById("emptyUploadBtn").addEventListener("click", function() { document.getElementById("fileInput").click(); });
 document.getElementById("emptyDemoBtn").addEventListener("click", function() { document.getElementById("demoBtn").click(); });
-document.getElementById("emptyProjectsBtn").addEventListener("click", function() { openDrawer(); });
+document.getElementById("emptyProjectsBtn").addEventListener("click", function() { openDrawer("tools"); });
 document.getElementById("demoBtn").addEventListener("click", function() {
   showToast("Открываем пример…");
   fetch("demo/primer-shkaf.json")
@@ -2897,7 +2895,7 @@ initAssembly({
   startSmoothZoom: startSmoothZoom,
   showEdgePart: _showEdgePart,
   isHidden: function(id) { return hiddenSet.has(id); },
-  onStart: function() { closeDrawer(); if (explodeActive) toggleExplode(); deselectPart(); },
+  onStart: function() { closeDrawer(); if (explodeActive) toggleExplode(); deselectPart(); closeSheet(); },
   onStop: function() {
     hiddenSet.forEach(function(id) { _hideEdgePart(id); });
     if (isolatedModule) isolateModule(isolatedModule);

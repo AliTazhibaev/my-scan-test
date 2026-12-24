@@ -8,9 +8,9 @@ import {
   hiddenSet, scannedSet, blockMode, setBlockMode,
   assemblyMode
 } from './state.js';
-import { renderPartsList, showToast, closeDrawer, closeSheet, openDrawer } from './ui.js';
+import { renderPartsList, showToast, closeDrawer, closeSheet, openDrawer, setDrawerTab } from './ui.js';
 import { startSmoothZoom } from './camera.js';
-import { toggleAssembly, toggleAssemblyPlay, updateAssemblyStep } from './assembly.js';
+import { toggleAssembly, toggleAssemblyPlay, updateAssemblyStep, openAssemblyCard } from './assembly.js';
 
 export function initEvents(deps) {
   const {
@@ -21,7 +21,8 @@ export function initEvents(deps) {
 
   // === Toolbar buttons ===
   document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-  document.getElementById('menuBtn').addEventListener('click', openDrawer);
+  document.getElementById('menuBtn').addEventListener('click', () => openDrawer());
+  wireMenu();
   document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
   document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
   document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
@@ -105,17 +106,19 @@ export function initEvents(deps) {
 
   // === Assembly navigation ===
   document.getElementById('asmPrev').addEventListener('click', () => {
-    if (assemblyOrder.length === 0) return;
-    setAssemblyIndex((assemblyIndex - 1 + assemblyOrder.length) % assemblyOrder.length);
+    if (assemblyIndex <= 0) return;
+    setAssemblyIndex(assemblyIndex - 1);
     updateAssemblyStep();
   });
   document.getElementById('asmNext').addEventListener('click', () => {
     if (assemblyOrder.length === 0) return;
-    setAssemblyIndex((assemblyIndex + 1) % assemblyOrder.length);
+    if (assemblyIndex >= assemblyOrder.length - 1) { toggleAssembly(); showToast('Сборка пройдена до конца'); return; }
+    setAssemblyIndex(assemblyIndex + 1);
     updateAssemblyStep();
   });
   document.getElementById('asmPlay').addEventListener('click', toggleAssemblyPlay);
   document.getElementById('asmClose').addEventListener('click', toggleAssembly);
+  document.getElementById('assemblyInfo').addEventListener('click', openAssemblyCard);
 
   // === Block Mode ===
   var blockModeBtnEl = document.getElementById('blockModeBtn');
@@ -213,4 +216,23 @@ export function initEvents(deps) {
         break;
     }
   });
+}
+
+// Меню: вкладки «Детали» / «Инструменты и проекты» на телефоне; там же живут «Размеры», «Фурнитура», «Блоки»
+// (на компьютере они стоят в верхней полосе с подписями).
+function wireMenu() {
+  document.querySelectorAll('.drawer-tab').forEach(b => b.addEventListener('click', () => setDrawerTab(b.dataset.tab)));
+  setDrawerTab('parts');
+  const wide = window.matchMedia('(min-width: 1100px)');
+  const group = document.getElementById('viewToggles'), topPlace = group.parentNode, menuPlace = document.getElementById('viewTogglesMenu');
+  const settle = () => {
+    if (wide.matches) topPlace.insertBefore(group, topPlace.firstChild); else menuPlace.appendChild(group);
+    group.className = wide.matches ? 'view-toggles' : 'drawer-actions';
+    [...group.children].forEach(b => { b.classList.toggle('top-btn', wide.matches); b.classList.toggle('drawer-action-btn', !wide.matches); });
+  };
+  settle();
+  if (wide.addEventListener) wide.addEventListener('change', settle); else wide.addListener(settle);
+  // Результат этих кнопок виден на модели, поэтому на телефоне меню сразу закрывается.
+  ['dimsBtn', 'csgBtn', 'blockModeBtn', 'rotateBtn', 'rulerBtn'].forEach(id =>
+    document.getElementById(id).addEventListener('click', () => { if (!wide.matches) closeDrawer(); }));
 }

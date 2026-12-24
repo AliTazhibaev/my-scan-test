@@ -66,10 +66,12 @@ function freeArea() {
   const a = { W, H, l: 0, r: W, t: 0, b: H };
   const bottomOf = e => { if (e && e.offsetHeight) a.t = Math.max(a.t, e.offsetTop + e.offsetHeight); };
   bottomOf(document.querySelector('.top-panel'));
-  bottomOf(el('assemblyOverlay'));
   bottomOf(el('isolationBar'));
   const bar = document.querySelector('.bottom-toolbar');
   if (bar && bar.offsetHeight) a.b = Math.min(a.b, bar.offsetTop);
+  const asm = el('assemblyOverlay');
+  if (window.innerWidth >= WIDE) bottomOf(asm);
+  else if (asm && asm.offsetHeight) a.b = Math.min(a.b, asm.offsetTop); // на телефоне панель сборки внизу
   const sheet = el('bottomSheet'), open = sheet && sheet.classList.contains('open') && sheet.offsetHeight;
   if (window.innerWidth >= WIDE) {
     const d = el('drawer'), list = el('checklistPanel');

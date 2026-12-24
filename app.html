@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap&subset=cyrillic">
   <link rel="stylesheet" href="styles.css?v=27">
-<link rel="stylesheet" href="v2.css?v=86">
+<link rel="stylesheet" href="v2.css?v=87">
 </head>
 <body>
 
@@ -127,10 +127,12 @@
     </div>
   </div>
   <div style="display:flex;gap:4px">
-    <button class="top-btn" id="dimsBtn" title="Размеры" aria-label="Показать размеры из Базиса"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3H3v7h18V3z"/><path d="M21 14H3v7h18v-7z"/><path d="M12 3v7"/><path d="M12 14v7"/></svg></button>
-    <button class="top-btn active" id="csgBtn" title="Фурнитура" aria-label="Фурнитура"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></button>
+    <div id="viewToggles" class="view-toggles">
+    <button class="top-btn" id="dimsBtn" title="Размеры" aria-label="Показать размеры из Базиса"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3H3v7h18V3z"/><path d="M21 14H3v7h18v-7z"/><path d="M12 3v7"/><path d="M12 14v7"/></svg><span class="vt-name">Размеры</span></button>
+    <button class="top-btn active" id="csgBtn" title="Фурнитура" aria-label="Фурнитура"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg><span class="vt-name">Фурнитура</span></button>
     <!-- animation button hidden — not needed -->
-    <button class="top-btn" id="blockModeBtn" title="Режим блоков" aria-label="Режим выделения блоков"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+    <button class="top-btn" id="blockModeBtn" title="Режим блоков" aria-label="Режим выделения блоков"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="vt-name">Блоки</span></button>
+    </div>
     <button class="top-btn" id="menuBtn" title="Меню" aria-label="Открыть меню"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
   </div>
 </div>
@@ -138,11 +140,11 @@
 <!-- ASSEMBLY GUIDE -->
 <div class="assembly-overlay" id="assemblyOverlay" role="toolbar" aria-label="Панель пошаговой сборки">
   <div class="assembly-step" id="assemblyStepLabel">Шаг 1/200</div>
-  <div class="assembly-info" id="assemblyInfo">Деталь: загрузите проект</div>
+  <button type="button" class="assembly-info" id="assemblyInfo" title="Открыть карточку детали"><b id="assemblyName">—</b><span id="assemblyCode"></span></button>
   <div class="assembly-nav">
-    <button id="asmPrev" aria-label="Предыдущий шаг"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <button id="asmPrev" aria-label="Предыдущий шаг"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg><span>Назад</span></button>
     <button id="asmPlay" aria-label="Воспроизведение"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-    <button id="asmNext" aria-label="Следующий шаг"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button id="asmNext" aria-label="Следующий шаг"><span id="asmNextText">Дальше</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
     <button id="asmClose" aria-label="Закрыть сборку"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
 </div>
@@ -204,7 +206,7 @@
   <button class="toolbar-btn" id="focusBtn" data-label="Фокус" title="Фокус [F]" aria-label="Фокус на выбранной детали">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/></svg>
   </button>
-  <button class="toolbar-btn" id="resetViewBtn" data-label="Сброс" title="Сброс вида [Home]" aria-label="Сбросить вид камеры">
+  <button class="toolbar-btn" id="resetViewBtn" data-label="Весь вид" title="Показать модель целиком [Home]" aria-label="Показать модель целиком">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
   </button>
 </div>
@@ -217,6 +219,10 @@
   <div class="drawer-header">
     <span class="drawer-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Меню</span>
     <button class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть панель деталей">✕</button>
+  </div>
+  <div class="drawer-tabs" role="tablist">
+    <button type="button" role="tab" class="drawer-tab" data-tab="parts">Детали</button>
+    <button type="button" role="tab" class="drawer-tab" data-tab="tools">Инструменты и проекты</button>
   </div>
   <div class="drawer-search">
     <svg class="drawer-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -231,6 +237,7 @@
     <button type="button" class="upload-btn crew-btn" id="crewBtn">Ссылка для сборщиков</button>
     <button type="button" class="demo-btn" id="demoBtn">Открыть пример — шкаф</button>
     <div class="drawer-section-title">Инструменты</div>
+    <div id="viewTogglesMenu"></div>
     <div class="id-mode-toggle" id="idModeToggle">
       <span class="id-mode-label">Идентификатор:</span>
       <div class="id-mode-switch">
@@ -250,7 +257,7 @@
     </div>
     <div class="drawer-actions">
       <button class="drawer-action-btn" id="rulerBtn" title="Линейка"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="1"/><line x1="6" y1="7" x2="6" y2="11"/><line x1="10" y1="7" x2="10" y2="11"/><line x1="14" y1="7" x2="14" y2="11"/><line x1="18" y1="7" x2="18" y2="11"/></svg> Линейка</button>
-      <button class="drawer-action-btn" id="resetProgressBtn" title="Сбросить прогресс"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> Сброс</button>
+      <button class="drawer-action-btn" id="resetProgressBtn" title="Снять отметки «собрано» со всех деталей"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> Снять отметки</button>
       <button class="drawer-action-btn share-only" id="shareBtn" title="Ссылка для клиента"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg> Клиенту</button>
     </div>
     <div class="drawer-section-title" id="modulesTitle">Модули</div>
@@ -395,7 +402,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=47"></script>
+<script type="module" src="app.js?v=48"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
