@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Aivo Scan · Задание для ЧПУ</title>
-  <meta name="description" content="Задание на фрезеровку для чпушника: разрез профиля с размерами, схема на детали и список. Отправьте картинкой в WhatsApp или распечатайте.">
+  <title>Конструктор фасадов для мебели · Aivo Scan</title>
+  <meta name="description" content="Конструктор фрезерованных фасадов МДФ: выберите вид, впишите размеры, получите чертёж для ЧПУ. Фрезы и отступы подбираются сами.">
   <meta name="theme-color" content="#0e1013">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <style>
@@ -29,16 +29,16 @@
     .nav a.back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--text-2); text-decoration: none; border: 1px solid var(--line-2); font-size: 14px; white-space: nowrap; }
 
     .wrap { max-width: 1440px; margin: 0 auto; padding: 16px 16px 112px; display: grid; gap: 12px; grid-template-columns: minmax(0,1fr);
-      grid-template-areas: "intro" "list" "prof" "sec" "size" "dims" "lay" "more" "order"; }
+      grid-template-areas: "intro" "list" "prof" "sec" "size" "more" "order"; }
     .intro { grid-area: intro; padding: 4px 2px; }
     .intro h1 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
     .intro p { color: var(--text-2); margin-top: 6px; font-size: 14px; max-width: 48em; }
-    #cList { grid-area: list; } #cSize { grid-area: size; } #cProf { grid-area: prof; } #cSec { grid-area: sec; } #cDims { grid-area: dims; } #cLay { grid-area: lay; } #cOrder { grid-area: order; } #addMore { grid-area: more; }
+    #cList { grid-area: list; } #cSize { grid-area: size; } #cProf { grid-area: prof; } #cSec { grid-area: sec; } #cOrder { grid-area: order; } #addMore { grid-area: more; }
     #cList.one { display: none; }
     @media (min-width: 1000px) {
       .wrap { grid-template-columns: 440px minmax(0,1fr); column-gap: 24px; padding: 24px 24px 112px;
-        grid-template-areas: "intro intro" "list sec" "prof sec" "size sec" "dims sec" "lay sec" "more sec" "order sec"; align-items: start; }
-      #cSec { position: sticky; top: 72px; grid-row: 2 / span 7; }
+        grid-template-areas: "intro intro" "list sec" "prof sec" "size sec" "more sec" "order sec" ". sec"; grid-template-rows: repeat(6, auto) 1fr; align-items: start; }
+      #cSec { position: sticky; top: 72px; max-height: calc(100vh - 166px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
       .intro h1 { font-size: 26px; }
     }
     .card { background: var(--bg-3); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; scroll-margin-top: 68px; }
@@ -83,10 +83,10 @@
     .sw { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18); cursor: pointer; }
     .sw[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--bg-3); }
 
-    .gal { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-    @media (min-width: 520px) and (max-width: 999px) { .gal { grid-template-columns: repeat(4, minmax(0,1fr)); } }
-    .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); cursor: pointer; font-size: 12.5px; line-height: 1.25; color: var(--text-2); text-align: center; min-height: 104px; }
-    .tile canvas { width: 92px; height: 52px; }
+    .gal { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+    @media (min-width: 520px) and (max-width: 999px) { .gal { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+    .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 4px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); cursor: pointer; font-size: 12px; line-height: 1.2; color: var(--text-2); text-align: center; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+    .tile canvas { width: 100%; max-width: 92px; aspect-ratio: 3 / 4; border-radius: 3px; }
     .tile:hover { border-color: var(--line-3); }
     .tile[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: rgba(0,212,170,0.07); }
     .lib { list-style: none; display: flex; flex-direction: column; gap: 6px; }
@@ -101,10 +101,50 @@
     .seg button[aria-pressed="true"] { background: var(--bg-4); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
     @media (max-width: 440px) { .seg.tools button svg { display: none; } }
 
-    .sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-    .sec-head b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sec-head span { color: var(--text-3); font-size: 13px; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #hSec { align-items: center; min-height: 32px; } #secTitle { min-width: 0; }
+    .ur { margin-left: auto; display: flex; gap: 6px; } .ur .x { width: 40px; height: 36px; } .ur .x:disabled { opacity: .35; cursor: default; }
     .duo { display: grid; gap: 8px; }
+    .vtabs { margin-bottom: 8px; }
+    @media (max-width: 999px) {
+      .pin { position: sticky; top: 56px; z-index: 5; background: var(--bg-3); margin: 0 -16px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+      .duo .stage, .duo .front, .duo.editing .stage { height: clamp(190px, 31vh, 320px); }
+      .duo[data-view="front"] .stage, .duo[data-view="sec"] .front { display: none; }
+    }
+    @media (min-width: 1000px) { .vtabs [data-view] { display: none; } .pin { position: relative; } .vtabs { position: absolute; right: 94px; top: -46px; z-index: 3; margin: 0; padding: 0; border: 0; background: none; } .vtabs #open3d { min-width: 150px; min-height: 36px; border: 1px solid var(--line-2); } .vtabs #open3d::before { content: 'Посмотреть в'; } }
+    .cap { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; z-index: 1; }
+    #hds { position: absolute; inset: 0; pointer-events: none; }
+    .hd { position: absolute; width: 76px; pointer-events: auto; background: var(--bg-4); border: 1px solid var(--line-2); border-radius: 8px; padding: 3px 4px 4px; text-align: center; cursor: text; }
+    .hd span { display: block; font-size: 11px; line-height: 1.2; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hd input { width: 100%; border: 0; background: none; text-align: center; font-size: 16px; font-weight: 600; line-height: 1.2; height: 22px; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; padding: 0; }
+    .hd input::-webkit-outer-spin-button, .hd input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .hd:focus-within { border-color: var(--accent); background: #12332d; }
+    .fitn { margin-top: 10px; font-size: 13px; color: var(--text-2); }
+    .knob { margin-top: 14px; } .knob > span { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips button { min-height: 44px; padding: 5px 13px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-2); cursor: pointer; font-size: 14px; line-height: 1.2; color: var(--text); text-align: center; }
+    .chips button small { display: block; font-size: 12px; color: var(--text-3); }
+    .chips button:hover { border-color: var(--line-3); }
+    .chips button[aria-pressed="true"] { border-color: var(--accent); background: rgba(0,212,170,0.1); }
+    .chips button[aria-pressed="true"] small { color: var(--text-2); }
+    .knob.pic { grid-column: 1 / -1; } .knob.pic .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+    .knob.pic .chips button { padding: 6px 4px; font-size: 12px; color: var(--text-2); }
+    .knob.pic svg { width: 100%; height: 30px; margin-bottom: 5px; } .knob.pic .b { fill: var(--bg-4); } .knob.pic .l { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+    @media (min-width: 1000px) { #knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; } }
+    #cSec > .f.wide { margin-top: 14px; }
+    #fine { margin-top: 14px; border-top: 1px solid var(--line); }
+    #fine > summary { min-height: 48px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; cursor: pointer; font-weight: 600; font-size: 14px; list-style: none; padding: 8px 0; }
+    #fine > summary::-webkit-details-marker { display: none; }
+    #fine > summary::after { content: ""; width: 8px; height: 8px; border: solid var(--text-3); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); margin-left: auto; flex-shrink: 0; }
+    #fine[open] > summary::after { transform: rotate(-135deg); }
+    #toolSum { font-weight: 400; font-size: 13px; color: var(--text-3); }
+    .blk { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+    .blk li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) 44px 44px; gap: 6px; align-items: end; }
+    .blk .inp { height: 44px; padding: 0 8px; text-align: center; } .blk b { font-weight: 500; font-size: 14px; align-self: center; line-height: 1.2; padding-top: 14px; }
+    .blk .f > span:first-child { font-size: 12px; text-align: center; }
+    .blk .x:disabled { visibility: hidden; }
+    .spr { align-self: end; font-weight: 600; min-height: 46px; display: flex; align-items: center; }
+    #spBox { margin-top: 12px; }
+    .warns .btn { align-self: flex-start; }
     #ed.look { pointer-events: none; }
     .stage:has(#ed.look) .zoom { display: none; }
     .sz { display: grid; grid-template-columns: 1fr 1fr 72px 44px; gap: 6px; margin-bottom: 6px; }
@@ -114,10 +154,10 @@
     #szBox { margin-top: 12px; }
     #edTools { margin-top: 12px; }
     .stage { position: relative; height: 240px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
-    .duo.editing .stage { height: 340px; } .duo.editing .front { display: none; }
+    
     @media (min-width: 1000px) {
-      .duo { grid-template-columns: 5fr 7fr; } .duo .stage, .duo .front { height: calc(100vh - 380px); min-height: 340px; }
-      .duo.editing { grid-template-columns: 1fr; } .duo.editing .front { display: none; } .duo.editing .stage { height: calc(100vh - 520px); min-height: 320px; }
+      .duo { grid-template-columns: 5fr 7fr; } .duo .stage, .duo .front { height: calc(100vh - 560px); min-height: 300px; }
+      
     }
     #ed { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
     .zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -163,7 +203,7 @@
     @media (max-width: 420px) { .dlg-f { grid-template-columns: 1fr 1fr; } .dlg-f #copy { grid-column: 1 / -1; } }
     .x { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-2); background: none; cursor: pointer; display: grid; place-items: center; }
 
-    .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--bg-4); border: 1px solid var(--line-2); padding: 10px 14px; border-radius: 10px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
+    .toast { position: fixed; width: max-content; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--bg-4); border: 1px solid var(--line-2); padding: 10px 14px; border-radius: 10px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
     #printArea { display: none; }
     @media print {
       @page { size: A4; margin: 10mm; }
@@ -175,55 +215,68 @@
     @media (max-width: 460px) { .logo small { display: none; } }
     .cats { flex-wrap: wrap; } .cats button { flex: 1 1 30%; }
     #layType { flex-wrap: wrap; } #layType button { flex: 1 1 30%; }
-    .tile.wide2 canvas { width: 92px; }
     .d3b { flex: 1; position: relative; background: #14171c; overflow: hidden; display: grid; place-items: center; }
     .d3b canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-    .d3f { grid-template-columns: 1fr 1fr 1fr; }
+    .d3f { grid-template-columns: repeat(3, minmax(0, 1fr)); } .d3f .btn { padding: 0 4px; font-size: 13px; white-space: normal; }
     .d3f .hint { grid-column: 1 / -1; }
   </style>
 </head>
 <body>
 
 <nav class="nav" aria-label="Навигация">
-  <a href="/" class="logo"><img src="logo.svg" alt="" width="26" height="26">Aivo Scan<small>Задание для ЧПУ</small></a>
+  <a href="/" class="logo"><img src="logo.svg" alt="" width="26" height="26">Aivo Scan<small>Конструктор фасадов</small></a>
   <a href="/" class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>На главную</a>
 </nav>
 
 <main class="wrap">
   <header class="intro">
-    <h1>Задание на фрезеровку для чпушника</h1>
-    <p>Выберите фрезеровку, впишите размеры, отправьте лист чпушнику.</p>
+    <h1>Конструктор фасадов</h1>
+    <p>Выберите вид, впишите размеры и отправьте чертёж чпушнику. Фрезы и отступы программа подберёт сама.</p>
   </header>
 
   <section class="card" id="cList" aria-labelledby="hList">
-    <h2 id="hList">Фрезеровки в задании<span class="aside" id="listSum"></span></h2>
+    <h2 id="hList">Фасады в заказе<span class="aside" id="listSum"></span></h2>
     <ul class="pos-list" id="posList"></ul>
     <div class="row">
-      <button type="button" class="btn btn-sm" id="addPos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Другая фрезеровка</button>
+      <button type="button" class="btn btn-sm" id="addPos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Другой вид</button>
       <button type="button" class="btn btn-sm" id="dupPos">Копия</button>
       <button type="button" class="btn btn-sm" id="delPos">Удалить</button>
     </div>
   </section>
 
   <section class="card" id="cProf" aria-labelledby="hProf">
-    <h2 id="hProf"><span class="n">1</span>Вид фрезеровки</h2>
+    <h2 id="hProf"><span class="n">1</span>Вид фасада</h2>
     <div class="seg cats" id="cats" role="group" aria-label="Раздел"></div>
     <p class="hint" id="catHint" style="margin:8px 2px 10px"></p>
     <div class="gal" id="gal"></div>
     <div id="libBox">
       <h3>Мои профили</h3>
       <ul class="lib" id="lib"></ul>
-      <p class="hint" id="libEmpty">Нарисуйте или настройте профиль и нажмите «В мои профили» под разрезом. Он сохранится в этом браузере.</p>
+      <p class="hint" id="libEmpty">Настройте фасад и нажмите «В мои профили». Он сохранится в этом браузере.</p>
     </div>
   </section>
 
   <section class="card" id="cSize" aria-labelledby="hSize">
-    <h2 id="hSize"><span class="n">2</span>Размеры деталей<span class="aside" id="szSum"></span></h2>
+    <h2 id="hSize"><span class="n">3</span>Размеры фасадов<span class="aside" id="szSum"></span></h2>
     <div class="sz sz-h" aria-hidden="true"><span>Ширина, мм</span><span>Высота, мм</span><span>Штук</span><span></span></div>
     <div id="szRows"></div>
     <div class="row">
       <button type="button" class="btn btn-sm" id="szAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ещё размер</button>
       <button type="button" class="btn btn-sm" id="szPaste" aria-expanded="false" aria-controls="szBox">Вставить списком</button>
+      <button type="button" class="btn btn-sm" id="szSplit" aria-expanded="false" aria-controls="spBox">Поделить проём</button>
+      <button type="button" class="btn btn-sm" id="szB3d">Из файла Базиса</button>
+      <input type="file" id="b3dFile" accept=".b3d,.json,application/json,application/octet-stream" hidden>
+    </div>
+    <div id="spBox" hidden>
+      <div class="grid">
+        <label class="f"><span>Ширина проёма</span><span class="unit" data-u="мм"><input class="inp" id="spW" type="number" inputmode="decimal" min="50" max="10000" value="800"></span></label>
+        <label class="f"><span>Высота проёма</span><span class="unit" data-u="мм"><input class="inp" id="spH" type="number" inputmode="decimal" min="50" max="6000" value="720"></span></label>
+        <label class="f"><span>Фасадов в ширину</span><input class="inp" id="spC" type="number" inputmode="numeric" min="1" max="20" value="2"></label>
+        <label class="f"><span>Фасадов в высоту</span><input class="inp" id="spR" type="number" inputmode="numeric" min="1" max="20" value="1"></label>
+        <label class="f"><span>Зазор между фасадами</span><span class="unit" data-u="мм"><input class="inp" id="spG" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="4"></span></label>
+        <p class="spr" id="spRes" aria-live="polite"></p>
+      </div>
+      <div class="row"><button type="button" class="btn btn-sm btn-primary" id="spAdd">Добавить в список</button></div>
     </div>
     <div id="szBox" hidden>
       <label class="f"><span>Каждый размер с новой строки: ширина, высота, штук</span><textarea class="inp" id="szText" rows="5" placeholder="396 x 716 - 4&#10;596 x 716 - 2&#10;446 x 356"></textarea></label>
@@ -233,17 +286,18 @@
       <label class="f"><span>Толщина</span><span class="unit" data-u="мм"><input class="inp" id="pT" type="number" inputmode="decimal" min="3" max="80" list="thk"></span></label>
       <datalist id="thk"><option value="16"><option value="18"><option value="19"><option value="22"><option value="25"></datalist>
       <label class="f"><span>Название</span><input class="inp" id="pName" maxlength="40" placeholder="Необязательно"></label>
-      <div class="f wide"><span id="cL">Цвет на рисунке (только для вида)</span><div class="swatches" id="swatches" role="group" aria-labelledby="cL"></div></div>
     </div>
   </section>
 
   <section class="card" id="cSec" aria-labelledby="hSec">
-    <h2 id="hSec" hidden>Разрез</h2>
-    <div class="sec-head"><b id="secTitle"></b><span id="secSub"></span></div>
+    <h2 id="hSec"><span class="n">2</span><span id="secTitle"></span><span class="ur"><button type="button" class="x" id="undo" aria-label="Отменить" title="Отменить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" class="x" id="redo" aria-label="Вернуть" title="Вернуть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button></span></h2>
+    <div class="pin">
+    <div class="seg vtabs" role="group" aria-label="Что показать"><button type="button" data-view="front" aria-pressed="true">Фасад</button><button type="button" data-view="sec" aria-pressed="false">Разрез</button><button type="button" id="open3d">3D</button></div>
     <div class="duo">
-    <div class="front"><canvas id="fr" role="img" aria-label="Схема детали спереди"></canvas></div>
+    <div class="front"><p class="cap" id="frCap"></p><canvas id="fr" role="img" aria-label="Схема детали спереди"></canvas></div>
     <div class="stage" id="stage">
       <canvas id="ed" role="img" aria-label="Разрез фрезеровки"></canvas>
+      <div id="hds"></div>
       <div class="zoom">
         <button type="button" id="zIn" aria-label="Крупнее">+</button>
         <button type="button" id="zOut" aria-label="Мельче">&minus;</button>
@@ -251,13 +305,68 @@
       </div>
     </div>
     </div>
-    <div class="facts" id="facts"></div>
+    </div>
+    <p class="fitn" id="fitn" aria-live="polite" hidden></p>
     <div class="warns" id="warns" aria-live="polite"></div>
+    <div id="knobs"></div>
+    <div id="own" hidden>
+      <h3>Профиль из частей</h3>
+      <p class="hint" id="ownH"></p>
+      <ol class="blk" id="blk"></ol>
+      <div class="chips" id="blkAdd" role="group" aria-label="Добавить часть"></div>
+      <button type="button" class="btn btn-sm" id="ownNew" hidden>Собрать заново из частей</button>
+    </div>
+      <div class="f wide"><span id="cL">Цвет (только для вида)</span><div class="swatches" id="swatches" role="group" aria-labelledby="cL"></div></div>
     <div class="bar2">
-    <button type="button" class="btn btn-sm" id="open3d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>Посмотреть в 3D</button>
-      <button type="button" class="btn btn-sm" id="edit" aria-expanded="false" aria-controls="edTools">Править разрез</button>
+      <button type="button" class="btn btn-sm" id="mkOwn">Изменить профиль</button>
       <button type="button" class="btn btn-sm" id="saveLib">В мои профили</button>
     </div>
+    <details id="fine">
+      <summary>Точная настройка и фрезы<span id="toolSum"></span></summary>
+    <div class="grid" id="prm"></div>
+    <div class="seg" role="group" aria-label="Как идут канавки" id="layType">
+      <button type="button" data-lay="v">Вдоль</button>
+      <button type="button" data-lay="h">Поперёк</button>
+      <button type="button" data-lay="frame">Рамкой</button>
+      <button type="button" data-lay="grid">Решёткой</button>
+      <button type="button" data-lay="diag">Косая</button>
+      <button type="button" data-lay="edges">По кромке</button>
+    </div>
+    <div class="grid" id="layF" style="margin-top:12px"></div>
+    <div id="repBox">
+      <h3>Несколько канавок рядом</h3>
+      <label class="check"><input type="checkbox" id="rOn">Повторить канавку по шагу</label>
+      <div class="grid" id="rFields">
+        <label class="f"><span>Сколько канавок</span><span class="unit" data-u="шт"><input class="inp" id="rN" type="number" inputmode="numeric" min="2" max="60"></span></label>
+        <label class="f"><span>Шаг</span><span class="unit" data-u="мм"><input class="inp" id="rS" type="number" inputmode="decimal" min="1" max="500" step="0.5"></span><small>Между центрами канавок</small></label>
+      </div>
+    </div>
+    <div id="t1Box">
+    <h3>Фреза</h3>
+    <div class="grid">
+      <label class="f wide"><span id="tL">Какая фреза</span><select class="inp" id="tType"></select></label>
+      <label class="f"><span>Диаметр фрезы</span><span class="unit" data-u="мм"><input class="inp" id="tD" type="number" inputmode="decimal" min="1" max="60" step="0.5"></span></label>
+      <label class="f" id="tAngleF"><span>Угол фрезы</span><span class="unit" data-u="°"><input class="inp" id="tA" type="number" inputmode="decimal" min="5" max="170" step="1"></span></label>
+    </div>
+    </div>
+    <div id="t2Box" hidden>
+      <h3 id="t2L">Фреза для поля филёнки</h3>
+      <div class="grid">
+        <label class="f"><span>Какая</span><select class="inp" id="t2Type"></select></label>
+        <label class="f"><span>Диаметр</span><span class="unit" data-u="мм"><input class="inp" id="t2D" type="number" inputmode="decimal" min="1" max="100" step="0.5"></span><small id="t2H"></small></label>
+      </div>
+      <div id="t3Box">
+        <label class="check"><input type="checkbox" id="t3On">Углы добрать тонкой фрезой</label>
+        <div class="grid" id="t3F"><label class="f"><span>Диаметр фрезы для углов</span><span class="unit" data-u="мм"><input class="inp" id="t3D" type="number" inputmode="decimal" min="1" max="40" step="0.5"></span><small id="t3H"></small></label></div>
+        <button type="button" class="btn btn-sm" id="t3Fit" style="margin-top:8px" hidden></button>
+      </div>
+    </div>
+      <div class="grid" style="margin-top:12px">
+        <label class="f"><span>Прямые фрезы в цехе, Ø</span><input class="inp" id="shF" inputmode="text" placeholder="4, 6, 8, 16, 35"></label>
+        <label class="f"><span>Круглые фрезы в цехе, Ø</span><input class="inp" id="shB" inputmode="text" placeholder="6, 8, 10"></label>
+        <p class="hint f wide">Впишите свои один раз: программа будет брать только их.</p>
+      </div>
+      <button type="button" class="btn btn-sm" id="edit" aria-expanded="false" aria-controls="edTools" style="margin-top:14px">Точки разреза вручную</button>
     <div id="edTools" hidden>
     <div class="seg tools" role="group" aria-label="Что делать на разрезе">
       <button type="button" data-mode="move" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M5.5 4 8 1.5 10.5 4M5.5 12 8 14.5 10.5 12M4 5.5 1.5 8 4 10.5M12 5.5 14.5 8 12 10.5"/></svg>Двигать</button>
@@ -276,8 +385,6 @@
       <label class="f"><span>Радиус дуги</span><span class="unit" data-u="мм"><input class="inp" id="ptR" type="number" inputmode="decimal" step="0.5" min="0" placeholder="прямо"></span></label>
     </div>
     <div class="bar2">
-      <button type="button" class="btn btn-sm" id="undo">Отменить</button>
-      <button type="button" class="btn btn-sm" id="redo">Вернуть</button>
       <label class="f" style="flex:1;min-width:120px"><select class="inp" id="snap" aria-label="Привязка к сетке" style="height:38px;font-size:13px"><option value="0.5">Сетка 0,5 мм</option><option value="1">Сетка 1 мм</option><option value="5">Сетка 5 мм</option></select></label>
     </div>
     <div class="bar2">
@@ -286,58 +393,14 @@
     </div>
     <p class="hint" id="edHint" style="margin-top:8px"></p>
     </div>
+      <div class="facts" id="facts"></div>
+    </details>
   </section>
 
-  <section class="card" id="cDims" aria-labelledby="hDims">
-    <h2 id="hDims"><span class="n">3</span>Размеры фрезеровки</h2>
-    <div class="grid" id="prm"></div>
-    <div id="t1Box">
-    <h3>Фреза</h3>
-    <div class="grid">
-      <label class="f wide"><span id="tL">Какая фреза</span><select class="inp" id="tType"></select><small>Уточните у чпушника, какие фрезы у него есть</small></label>
-      <label class="f"><span>Диаметр фрезы</span><span class="unit" data-u="мм"><input class="inp" id="tD" type="number" inputmode="decimal" min="1" max="60" step="0.5"></span></label>
-      <label class="f" id="tAngleF"><span>Угол фрезы</span><span class="unit" data-u="°"><input class="inp" id="tA" type="number" inputmode="decimal" min="5" max="170" step="1"></span></label>
-    </div>
-    </div>
-    <div id="t2Box" hidden>
-      <h3 id="t2L">Фреза для поля филёнки</h3>
-      <div class="grid">
-        <label class="f"><span>Какая</span><select class="inp" id="t2Type"></select></label>
-        <label class="f"><span>Диаметр</span><span class="unit" data-u="мм"><input class="inp" id="t2D" type="number" inputmode="decimal" min="1" max="100" step="0.5"></span><small id="t2H"></small></label>
-      </div>
-      <div id="t3Box">
-        <label class="check"><input type="checkbox" id="t3On">Углы добрать тонкой фрезой</label>
-        <div class="grid" id="t3F"><label class="f"><span>Диаметр фрезы для углов</span><span class="unit" data-u="мм"><input class="inp" id="t3D" type="number" inputmode="decimal" min="1" max="40" step="0.5"></span><small id="t3H"></small></label></div>
-        <button type="button" class="btn btn-sm" id="t3Fit" style="margin-top:8px" hidden></button>
-      </div>
-    </div>
-    <div id="repBox">
-      <h3>Несколько канавок рядом</h3>
-      <label class="check"><input type="checkbox" id="rOn">Повторить канавку по шагу</label>
-      <div class="grid" id="rFields">
-        <label class="f"><span>Сколько канавок</span><span class="unit" data-u="шт"><input class="inp" id="rN" type="number" inputmode="numeric" min="2" max="60"></span></label>
-        <label class="f"><span>Шаг</span><span class="unit" data-u="мм"><input class="inp" id="rS" type="number" inputmode="decimal" min="1" max="500" step="0.5"></span><small>Между центрами канавок</small></label>
-      </div>
-    </div>
-  </section>
-
-  <section class="card" id="cLay" aria-labelledby="hLay">
-    <h2 id="hLay"><span class="n">4</span><span id="layTitle">Где на детали</span></h2>
-    <div class="seg" role="group" aria-label="Как идут канавки" id="layType">
-      <button type="button" data-lay="v">Вдоль</button>
-      <button type="button" data-lay="h">Поперёк</button>
-      <button type="button" data-lay="frame">Рамкой</button>
-      <button type="button" data-lay="grid">Решёткой</button>
-      <button type="button" data-lay="diag">Косая</button>
-      <button type="button" data-lay="edges">По кромке</button>
-    </div>
-    <div class="grid" id="layF" style="margin-top:12px"></div>
-  </section>
-
-  <button type="button" class="btn" id="addMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ещё одна фрезеровка в этот заказ</button>
+  <button type="button" class="btn" id="addMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ещё один вид фасада в этот заказ</button>
 
   <section class="card" id="cOrder" aria-labelledby="hOrd">
-    <h2 id="hOrd"><span class="n">5</span>Заказ</h2>
+    <h2 id="hOrd"><span class="n">4</span>Заказ</h2>
     <div class="grid">
       <label class="f wide"><span>Заказ или заказчик</span><input class="inp" id="oName" maxlength="60" placeholder="Например: Кухня, Асанова"></label>
       <label class="f"><span>Дата</span><input class="inp" id="oDate" type="date"></label>
@@ -403,20 +466,60 @@
     w: { l: 'Ширина паза', min: 1, max: 400 }, h: { l: 'Глубина', min: 0.5, max: 60 }, d: { l: 'Ширина канавки', min: 1, max: 100 },
     angle: { l: 'Угол', u: '°', min: 5, max: 170 }, a: { l: 'Высота по кромке', min: 0.5, max: 60 }, b: { l: 'Ширина по лицу', min: 0.5, max: 200 },
     r: { l: 'Радиус', min: 0.5, max: 60 }, n: { l: 'Волн по ширине', u: 'шт', min: 1, max: 20, int: true },
-    f: { l: 'Рамка (от края до профиля)', min: 5, max: 600 }, e: { l: 'Скругление кромки', min: 0, max: 10 }, g: { l: 'Между пазами', min: 2, max: 400 },
+    f: { l: 'Рамка (от края до профиля)', min: 5, max: 600 }, e: { l: 'Скругление края', min: 0, max: 17 }, et: { l: 'Вид края', min: 0, max: 3, int: true }, bit: { l: 'Фреза', min: 0, max: 40, int: true }, g: { l: 'Между пазами', min: 2, max: 400 },
     q: { l: 'Глубина четверти', min: 1, max: 40 }
   };
   var CATS = [
-    { id: 'flute', name: 'Рифлёные', hint: 'Канавки по детали. Разрез показан от центра канавки.' },
-    { id: 'classic', name: 'Классика', hint: 'Рамка и филёнка, опущенная или приподнятая. Разрез от края фасада к центру, размеры от края.' },
-    { id: 'neo', name: 'Неоклассика', hint: 'Тонкие пазы-рамки на ровном фасаде. Размеры от края фасада.' },
+    { id: 'flute', name: 'Рифлёные', hint: 'Канавки по всему фасаду или полосой.' },
+    { id: 'classic', name: 'Классика', hint: 'Рамка и филёнка, опущенная или приподнятая.' },
+    { id: 'bit', name: 'Узорные', hint: 'Рисунок режет одна фигурная фреза. Выберите узор, потом саму фрезу по картинке.' },
+    { id: 'neo', name: 'Неоклассика', hint: 'Шейкер, узкие рамки, тонкие пазы.' },
     { id: 'hitech', name: 'Хайтек', hint: 'Полосы, косая решётка, ручка-паз, фаска, гладкий.' },
-    { id: 'mold', name: 'С обкладом', hint: 'На фасад клеятся фрезерованные рейки, они выступают над лицом. Разрез от края, размеры от края.' },
+    { id: 'mold', name: 'С обкладом', hint: 'На фасад клеятся фрезерованные рейки, они выступают над лицом.' },
     { id: 'pocket', name: 'Выборки', hint: 'Материал выбирается на площади: поле, вырез под стекло, углубление под ручку.' },
     { id: 'base', name: 'Пазы и кромки', hint: 'Отдельный паз или обработка кромки, как раньше.' },
-    { id: 'own', name: 'Свой', hint: 'Нарисуйте разрез сами или возьмите из своих профилей.' }
+    { id: 'own', name: 'Свой', hint: 'Соберите профиль из частей или возьмите из сохранённых.' }
   ];
-  var PANEL_DEF = { top: 'rect', a: 80, corner: 'round', cr: 8, cr2: 0, medal: 'none', mg: 40, bars: 0 };
+  // Узорные фрезы: разрез одной фрезы от лица до середины, вторая половина такая же. Размер = ширина × глубина на фасаде.
+  function bs(t, w, h) { return { t: t, w: w, h: h }; }
+  var BITS = [
+    { n: 'Круглая 4,5 × 1,5', b: [bs('cove', 2.25, 1.5)], tool: 'ball', d: 4.5 },
+    { n: 'Круглая 8 × 2', b: [bs('cove', 4, 2)], tool: 'ball', d: 10 },
+    { n: 'Круглая 18 × 9', b: [bs('cove', 9, 9)], tool: 'ball', d: 18 },
+    { n: 'Круглая 30 × 15', b: [bs('cove', 15, 15)], tool: 'ball', d: 30 },
+    { n: 'Конус 4 × 2', b: [bs('slope', 2, 2)], tool: 'v', a: 90, d: 4 },
+    { n: 'Конус 16 × 8', b: [bs('slope', 8, 8)], tool: 'v', a: 90, d: 16 },
+    { n: 'Конус 22 × 7', b: [bs('slope', 11, 7)], tool: 'v', a: 115, d: 22 },
+    { n: 'Конус пологий 32 × 4', b: [bs('slope', 16, 4)], tool: 'v', a: 152, d: 32 },
+    { n: 'Конус с дном 14 × 5,5', b: [bs('slope', 5.5, 5.5), bs('flat', 1.5)] },
+    { n: 'Галтель 9 × 3', b: [bs('bump', 3, 3), bs('flat', 1.5)] },
+    { n: 'Галтель 16 × 5', b: [bs('bump', 5, 5), bs('flat', 3)] },
+    { n: 'Галтель 18 × 6', b: [bs('bump', 6, 6), bs('flat', 3)] },
+    { n: 'Клюв 16 × 5', b: [bs('bump', 7.5, 5), bs('flat', 0.5)] },
+    { n: 'Клюв 19 × 7', b: [bs('bump', 9.5, 7)] },
+    { n: 'Клюв с уступом 34 × 9', b: [bs('step', 0, 2), bs('bump', 17, 7)] },
+    { n: 'Каньон 41 × 10', b: [bs('step', 0, 2), bs('bump', 18.5, 8), bs('flat', 2)] },
+    { n: 'Плоская 22 × 3,5', b: [bs('step', 0, 0.7), bs('cove', 6, 2.8), bs('flat', 5)] },
+    { n: 'Фигурная 32 × 5', b: [bs('step', 0, 0.7), bs('ogee', 9, 4.3), bs('flat', 7)] },
+    { n: 'Фигурная 34 × 8', b: [bs('step', 0, 1), bs('ogee', 10.5, 7), bs('flat', 6.5)] },
+    { n: 'Волна 35 × 10', b: [bs('step', 0, 2), bs('ogee', 17.5, 8)] },
+    { n: 'Чаша 40 × 8', b: [bs('cove', 12.5, 8), bs('flat', 7.5)] },
+    { n: 'Чаша 46 × 10', b: [bs('cove', 18, 9), bs('cove', 5, 1)] },
+    { n: 'Чаша 60 × 8', b: [bs('cove', 17, 8), bs('flat', 13)] }
+  ];
+  BITS.forEach(function (B) { B.w = 2 * B.b.reduce(function (a, b) { return a + (b.w || 0); }, 0); B.h = B.b.reduce(function (a, b) { return a + (b.h || 0); }, 0); });
+  function bitOf(p) { return BITS[Math.max(0, Math.min(BITS.length - 1, Math.round(+p.bit || 0)))]; }
+  function bitPts(p) { return blocksPts(bitOf(p).b, 'groove'); }
+  // Торцевые фрезы: край фасада. et: 0 скругление, 1 скругление со ступенькой, 2 «мыло», 3 выемка.
+  var STEP_H = 1.5, EDGES = [[0, 0, 'Прямой'], [2, 0, 'R2'], [4, 0, 'R4'], [6, 0, 'R6'], [8, 0, 'R8'], [10, 0, 'R10'], [15, 0, 'R15'], [4, 1, 'R4 ступень'], [6, 1, 'R6 ступень'], [8, 1, 'R8 ступень'], [10, 1, 'R10 ступень'], [15, 1, 'R15 ступень'], [16.5, 2, 'Мыло R17'], [6, 3, 'Выемка 6 × 4']];
+  function edgeH(e, et) { return !(e > 0) ? 0 : et === 1 ? e + STEP_H : et === 2 ? 12 : et === 3 ? 4 : e; }
+  function edgeText(p) {
+    if (!(p.e > 0)) return 'Край фасада: без обработки'; var et = +p.et || 0;
+    return 'Край фасада, торцевая фреза: ' + (et === 2 ? '«мыло» R17, на 16,5 мм по лицу и 12 мм по торцу' : et === 3 ? 'выемка 6 мм по лицу и 4 мм по торцу' : 'скругление R' + nf(p.e) + (et === 1 ? ' со ступенькой ' + nf(STEP_H) + ' мм' : ''));
+  }
+  var PANEL_DEF = { top: 'rect', a: 80, corner: 'round', cr: 8, cr2: 0, medal: 'none', mg: 40, bars: 0, joint: 'none', flute: 0 };
+  // линии стыков рамки (V-фреза) и рисунок филёнки: рифление или планки
+  var JOINT = { w: 2, h: 1 }, FLUTES = { 1: { d: 6, h: 2, step: 12, end: 12, n: 'рифление' }, 2: { d: 3, h: 1.5, step: 65, end: 0, n: 'планки' } };
   var TOOL3_DEF = { on: false, d: 4 }; // тонкая фреза: добирает углы поля после большой
   var TOOL2_DEF = { type: 'flat', d: 16, angle: 90 };
   var TOP_NAMES = { rect: 'прямой', arch: 'арка', arch2: 'двойная арка', half: 'полукруг', cathedral: 'собор (арка с плечиками)', tomb: 'надгробие' };
@@ -447,6 +550,20 @@
     { id: 'cl_tomb', cat: 'classic', name: 'Надгробие', shape: 'fr_ogee', place: 'frame', prm: { f: 60, w: 20, h: 6, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, panel: { corner: 'sharp', cr: 0, top: 'tomb', a: 60 } },
     { id: 'cl_medal', cat: 'classic', name: 'Медальон', shape: 'fr_ogee', place: 'frame', prm: { f: 60, w: 20, h: 6, e: 2 }, tool: { type: 'shape', d: 25, angle: 90 }, panel: { corner: 'sharp', cr: 0, top: 'rect', medal: 'oval', mg: 40 } },
     // Неоклассика: пазы на ровном фасаде
+    { id: 'bt_frame', cat: 'bit', name: 'Рамка', shape: 'fr_bit', place: 'frame', prm: { f: 45, bit: 18, e: 2 }, tool: { type: 'shape', d: 34, angle: 90 }, panel: { corner: 'sharp' } },
+    { id: 'bt_arch', cat: 'bit', name: 'Арка', shape: 'fr_bit', place: 'frame', prm: { f: 45, bit: 18, e: 2 }, tool: { type: 'shape', d: 34, angle: 90 }, panel: { corner: 'sharp', top: 'arch', a: 70 } },
+    { id: 'bt_optima', cat: 'bit', name: 'Оптима', shape: 'fr_bit', place: 'frame', prm: { f: 45, bit: 13, e: 2 }, tool: { type: 'shape', d: 19, angle: 90 }, panel: { corner: 'notch', cr: 45 } },
+    { id: 'bt_medal', cat: 'bit', name: 'Рамка с ромбом', shape: 'fr_bit', place: 'frame', prm: { f: 40, bit: 9, e: 4 }, tool: { type: 'shape', d: 9, angle: 90 }, panel: { corner: 'sharp', medal: 'rhomb', mg: 40 } },
+    { id: 'bt_bars', cat: 'bit', name: 'С поперечиной', shape: 'fr_bit', place: 'frame', prm: { f: 45, bit: 11, e: 2 }, tool: { type: 'shape', d: 18, angle: 90 }, panel: { corner: 'sharp', bars: 1 } },
+    { id: 'bt_lines', cat: 'bit', name: 'Полосы', shape: 'bit', place: 'groove', prm: { bit: 10, e: 2 }, tool: { type: 'shape', d: 16, angle: 90 }, lay: 'v', layo: { step: 60, edge: 50 } },
+    { id: 'bt_diag', cat: 'bit', name: 'Косая решётка', shape: 'bit', place: 'groove', prm: { bit: 5, e: 2 }, tool: { type: 'v', d: 16, angle: 90 }, lay: 'diag', layo: { step: 80, edge: 40 } },
+    { id: 'bt_plain', cat: 'bit', name: 'Гладкий, фигурный край', shape: 'edge', place: 'edge', prm: { e: 8, et: 1 }, tool: { type: 'shape', d: 25, angle: 90 }, lay: 'edges' },
+    { id: 'sh_shaker', cat: 'neo', name: 'Шейкер', shape: 'fr_pocket', place: 'frame', prm: { f: 70, h: 6 }, tool: { type: 'flat', d: 16, angle: 90 }, tool2: { type: 'flat', d: 16, angle: 90 }, tool3: { on: true, d: 4 }, panel: { corner: 'sharp', cr: 0, joint: 'butt' } },
+    { id: 'sh_slim', cat: 'neo', name: 'Узкая рамка', shape: 'fr_pocket', place: 'frame', prm: { f: 20, h: 4 }, tool: { type: 'flat', d: 16, angle: 90 }, tool2: { type: 'flat', d: 16, angle: 90 }, tool3: { on: true, d: 4 }, panel: { corner: 'sharp', cr: 0 } },
+    { id: 'sh_plank', cat: 'neo', name: 'Шейкер с планками', shape: 'fr_pocket', place: 'frame', prm: { f: 70, h: 6 }, tool: { type: 'flat', d: 16, angle: 90 }, tool2: { type: 'flat', d: 16, angle: 90 }, tool3: { on: true, d: 4 }, panel: { corner: 'sharp', cr: 0, joint: 'butt', flute: 2 } },
+    { id: 'sh_flute', cat: 'neo', name: 'Рамка с рифлением', shape: 'fr_pocket', place: 'frame', prm: { f: 50, h: 4 }, tool: { type: 'flat', d: 16, angle: 90 }, tool2: { type: 'flat', d: 16, angle: 90 }, tool3: { on: true, d: 4 }, panel: { corner: 'sharp', cr: 0, flute: 1 } },
+    { id: 'sh_arch', cat: 'neo', name: 'Арка с рифлением', shape: 'fr_pocket', place: 'frame', prm: { f: 50, h: 4 }, tool: { type: 'flat', d: 16, angle: 90 }, tool2: { type: 'flat', d: 16, angle: 90 }, tool3: { on: true, d: 4 }, panel: { corner: 'sharp', cr: 0, flute: 1, top: 'arch', a: 100 } },
+    { id: 'sh_bevel', cat: 'neo', name: 'Скошенная рамка', shape: 'fr_slope', place: 'frame', prm: { f: 10, w: 45, h: 8, e: 0 }, tool: { type: 'v', d: 40, angle: 160 }, panel: { corner: 'sharp', cr: 0 } },
     { id: 'nc_thin', cat: 'neo', name: 'Тонкая рамка', shape: 'fr_groove', place: 'frame', prm: { f: 40, d: 6, h: 3 }, tool: { type: 'ball', d: 6, angle: 90 }, panel: { corner: 'sharp' } },
     { id: 'nc_double', cat: 'neo', name: 'Двойная рамка', shape: 'fr_groove2', place: 'frame', prm: { f: 35, d: 6, h: 3, g: 20 }, tool: { type: 'ball', d: 6, angle: 90 }, panel: { corner: 'sharp' } },
     { id: 'nc_round', cat: 'neo', name: 'Скруглённые углы', shape: 'fr_groove', place: 'frame', prm: { f: 50, d: 6, h: 3 }, tool: { type: 'ball', d: 6, angle: 90 }, panel: { corner: 'round', cr: 40 } },
@@ -499,9 +616,10 @@
   function catName(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].name; return ''; }
   function panelOf(prof) { var o = clone(PANEL_DEF), p = (prof && prof.panel) || {}; for (var k in p) if (p[k] != null) o[k] = p[k]; return o; }
 
+  function prmOf(P) { var o = clone(P.prm); if (P.place !== 'edge') { if (o.e == null && P.shape !== 'fr_glass') o.e = 0; if (o.e != null && o.et == null) o.et = 0; } return o; }
   function makeProfile(id) {
     var P = preset(id) || preset('ball');
-    var pr = { kind: P.id, name: P.name, place: P.place, prm: clone(P.prm), tool: clone(P.tool), rep: clone(P.rep || { on: false, n: 3, step: 12 }), pts: null };
+    var pr = { kind: P.id, name: P.name, place: P.place, prm: prmOf(P), tool: clone(P.tool), rep: clone(P.rep || { on: false, n: 3, step: 12 }), pts: null };
     if (P.place === 'frame') { pr.panel = panelOf({ panel: P.panel }); pr.tool2 = clone(P.tool2 || TOOL2_DEF); pr.tool3 = clone(P.tool3 || TOOL3_DEF); }
     if (P.cont) pr.cont = true;
     return pr;
@@ -518,7 +636,16 @@
   }
 
   // ---- точки профиля
-  function eStart(e) { return e > 0 ? [[0, e, -r2(e * Q)], [e, 0, 0]] : [[0, 0, 0]]; }
+  function eStart(e, et) {
+    if (!(e > 0)) return [[0, 0, 0]]; et = +et || 0;
+    if (et === 1) return [[0, r2(e + STEP_H), -r2(e * Q)], [e, STEP_H, 0], [e, 0, 0]];
+    if (et === 2) return [[0, 12, -r2(sagQ(16.5, 12))], [16.5, 0, 0]];
+    if (et === 3) return [[0, 4, sagR(6, 4, 6.5)], [6, 0, 0]];
+    return [[0, e, -r2(e * Q)], [e, 0, 0]];
+  }
+  function sagR(w, h, R) { var c2 = w * w + h * h; return r2(R - Math.sqrt(Math.max(0, R * R - c2 / 4))); }
+  // край как отдельный профиль кромки: x от -w до 0
+  function edgeProf(e, et) { var a = eStart(e, et), o = []; for (var i = a.length - 1; i >= 0; i--) o.push([-a[i][0] + 0, a[i][1], i > 0 ? a[i - 1][2] : 0]); return { kind: 'custom', place: 'edge', prm: {}, tool: { type: 'shape', d: 25, angle: 90 }, rep: { on: false }, pts: o }; }
   // Классический профиль: выпуклая дуга от рамки и вогнутая к филёнке, обе касаются лица и поля по горизонтали.
   function ogee(f, w, h) { var dx = w / 2, dy = h / 2, c2 = dx * dx + dy * dy, R = c2 / (2 * dy), s = r2(R - Math.sqrt(Math.max(0, R * R - c2 / 4))); return [[f, 0, -s], [f + w / 2, h / 2, s], [f + w, h, 0]]; }
   // Рейка обклада над лицом (y < 0 = выступ): прямоугольная, полукруглая или с фаской.
@@ -548,21 +675,24 @@
       case 'cove': return [[-p.r, 0, p.r * Q], [0, p.r, 0]];
       case 'round': return [[-p.r, 0, -p.r * Q], [0, p.r, 0]];
       case 'handle': return [[-p.b, 0, r2(Math.hypot(0.7 * p.b, p.a) * 0.2)], [-0.3 * p.b, p.a, 0], [0, p.a, 0]];
-      case 'fr_ogee': return eStart(p.e || 0).concat(ogee(p.f, p.w, p.h));
+      case 'fr_ogee': return eStart(p.e || 0, p.et).concat(ogee(p.f, p.w, p.h));
       // приподнятая филёнка: профиль вниз, ровное дно, подъём обратно до лица
-      case 'fr_raise': return eStart(p.e || 0).concat(ogee(p.f, p.w, p.h), [[p.f + p.w + p.g, p.h, 0], [p.f + p.w + p.g + p.d, 0, 0]]);
-      case 'fr_slope': return eStart(p.e || 0).concat([[p.f, 0, 0], [p.f + p.w, p.h, 0]]);
-      case 'fr_vslope': return eStart(p.e || 0).concat([[p.f, 0, 0], [p.f + p.h * Math.tan(rad(p.angle / 2)), p.h, 0]]);
-      case 'fr_double': return eStart(p.e || 0).concat(grooveAt(p.g, p.d, p.d / 2), ogee(p.f, p.w, p.h));
-      case 'ml_rect': return [[0, 0, 0]].concat(rail('r', p.f, p.w, p.h));
-      case 'ml_round': return [[0, 0, 0]].concat(rail('o', p.f, p.w, p.h));
-      case 'ml_chamf': return [[0, 0, 0]].concat(rail('c', p.f, p.w, p.h));
-      case 'ml_double': return [[0, 0, 0]].concat(rail('o', p.f, p.w, p.h), rail('o', p.f + p.w + p.g, p.w, p.h));
-      case 'ml_panel': return [[0, 0, 0]].concat(rail('r', p.f, p.w, p.h), ogee(p.f + p.w + p.g, 20, p.d));
-      case 'fr_pocket': return eStart(p.e || 0).concat([[p.f, 0, 0], [p.f, p.h, 0]]);
+      case 'fr_raise': return eStart(p.e || 0, p.et).concat(ogee(p.f, p.w, p.h), [[p.f + p.w + p.g, p.h, 0], [p.f + p.w + p.g + p.d, 0, 0]]);
+      case 'fr_slope': return eStart(p.e || 0, p.et).concat([[p.f, 0, 0], [p.f + p.w, p.h, 0]]);
+      case 'fr_vslope': return eStart(p.e || 0, p.et).concat([[p.f, 0, 0], [p.f + p.h * Math.tan(rad(p.angle / 2)), p.h, 0]]);
+      case 'fr_double': return eStart(p.e || 0, p.et).concat(grooveAt(p.g, p.d, p.d / 2), ogee(p.f, p.w, p.h));
+      case 'ml_rect': return eStart(p.e, p.et).concat(rail('r', p.f, p.w, p.h));
+      case 'ml_round': return eStart(p.e, p.et).concat(rail('o', p.f, p.w, p.h));
+      case 'ml_chamf': return eStart(p.e, p.et).concat(rail('c', p.f, p.w, p.h));
+      case 'ml_double': return eStart(p.e, p.et).concat(rail('o', p.f, p.w, p.h), rail('o', p.f + p.w + p.g, p.w, p.h));
+      case 'ml_panel': return eStart(p.e, p.et).concat(rail('r', p.f, p.w, p.h), ogee(p.f + p.w + p.g, 20, p.d));
+      case 'edge': return edgeProf(p.e, p.et).pts;
+      case 'bit': return bitPts(p);
+      case 'fr_bit': return eStart(p.e, p.et).concat(bitPts(p).map(function (q) { return [r2(q[0] + p.f + bitOf(p).w / 2), q[1], q[2]]; }));
+      case 'fr_pocket': return eStart(p.e || 0, p.et).concat([[p.f, 0, 0], [p.f, p.h, 0]]);
       case 'fr_glass': return [[0, 0, 0], [p.f, 0, 0], [p.f, p.h, 0]];
-      case 'fr_groove': return eStart(p.e || 0).concat(grooveAt(p.f, p.d, p.h));
-      case 'fr_groove2': return eStart(p.e || 0).concat(grooveAt(p.f, p.d, p.h), grooveAt(p.f + p.d + p.g, p.d, p.h));
+      case 'fr_groove': return eStart(p.e || 0, p.et).concat(grooveAt(p.f, p.d, p.h));
+      case 'fr_groove2': return eStart(p.e || 0, p.et).concat(grooveAt(p.f, p.d, p.h), grooveAt(p.f + p.d + p.g, p.d, p.h));
     }
     return [[-4, 0, 0], [-4, 4, 0], [4, 4, 0], [4, 0, 0]];
   }
@@ -625,6 +755,7 @@
     else if (prof.place === 'frame') {
       var R = frameRuns(prof), fr = R.runs.filter(function (r) { return r.field; })[0];
       m.width = last[0]; m.field = last[1]; m.edge = R.edge; m.runs = R.runs; m.group = m.width; m.edgeH = first[1];
+      if (R.edge > 0.01) { m.depth = 0; fl.forEach(function (q) { if (q[0] > R.edge + 0.01 && q[1] > m.depth) m.depth = q[1]; }); m.arcs = arcs.filter(function (a) { return b[a.i + 1][0] > R.edge + 0.01; }); }
       m.frameW = fr ? fr.a : (R.runs.length ? R.runs[0].a : m.width);
       m.maxX = Math.max.apply(null, fl.map(function (p) { return p[0]; }));
     } else {
@@ -661,6 +792,7 @@
       if (k === 'ml_double' && p.g < 2) w.push('Рейки двойной рамки слиплись: увеличьте расстояние между ними.');
     }
     if (m.width <= 0) w.push('Профиль без ширины: проверьте точки.');
+    if (p && p.e > 0 && prof.kind !== 'custom' && edgeH(p.e, +p.et) > t - 1) w.push('Край ' + nf(edgeH(p.e, +p.et)) + ' мм по торцу не помещается в толщину ' + nf(t) + ' мм.');
     return w;
   }
 
@@ -941,10 +1073,23 @@
     ct.facts.forEach(function (t) { facts.push(t); });
     if (md) facts.push('Медальон в филёнке: ' + MEDAL_NAMES[P.medal] + ', отступ ' + nf(P.mg) + ' мм от края филёнки, паз ' + nf(bg.w) + ' мм, глубина ' + nf(bg.h) + ' мм');
     if (bars) facts.push('Поперечин: ' + bars + ', паз через всю филёнку, ширина ' + nf(bg.w) + ' мм, глубина ' + nf(bg.h) + ' мм' + (lowered ? ' от филёнки' : ''));
+    var jw = lowered || sk === 'fr_raise' ? m.frameW : 0; if (sk === 'fr_raise' && m.runs.length) jw = m.runs[0].a;
+    if (P.joint !== 'none' && jw >= 15 && !glass && !isMold(pos.prof)) {
+      var J = function (a0, b0) { lines.push({ pts: [a0, b0], joint: true, bw: JOINT.w, h: JOINT.h }); }, jt = H - jw - (P.joint === 'butt' ? a : 0);
+      if (P.joint === 'miter') { J([0, 0], [jw, jw]); J([W, 0], [W - jw, jw]); if (P.top === 'rect') { J([0, H], [jw, H - jw]); J([W, H], [W - jw, H - jw]); } }
+      else { J([jw, 0], [jw, jw]); J([W - jw, 0], [W - jw, jw]); J([jw, jt], [jw, H]); J([W - jw, jt], [W - jw, H]); }
+      facts.push('Линии стыков рамки ' + (P.joint === 'miter' ? 'на ус 45°' : 'прямые') + ': V-фреза 90°, глубина ' + nf(JOINT.h) + ' мм');
+    }
+    var FL = !glass && !isMold(pos.prof) && FLUTES[P.flute];
+    if (FL) {
+      var fx = evenRow(fw, FL.step, FL.d / 2 + (P.flute === 2 ? 25 : 8)), fc = innerContour(W, H, P, wf, bands).map(function (q) { return [q[1], q[0]]; }), fn = 0;
+      fx.forEach(function (x) { var sp = spanAt(fc, wf + x + 0.013); if (!sp || sp[1] - sp[0] < 2 * FL.end + 10) return; lines.push({ pts: [[wf + x, sp[0] + FL.end], [wf + x, sp[1] - FL.end]], flute: P.flute, bw: FL.d, h: FL.h }); fn++; });
+      if (fn) facts.push('В филёнке ' + FL.n + ': канавок ' + fn + ', шаг ' + nf(FL.step) + ' мм, ' + (P.flute === 2 ? 'V-фреза 90°' : 'круглая фреза') + ', ширина ' + nf(FL.d) + ' мм, глубина ' + nf(FL.h) + ' мм' + (lowered ? ' от филёнки' : ''));
+    }
     dims.push({ k: 'h', a: 0, b: lowered ? m.frameW : (m.runs.length ? m.runs[0].a : wf) });
     if (Math.abs(wf - dims[0].b) > 0.5) dims.push({ k: 'h', a: 0, b: wf });
     if (a > 0.5 && P.top !== 'rect') dims.push({ k: 'v', a: H - wf - a, b: H - wf });
-    if (bars === 1) dims.push({ k: 'v', a: 0, b: lines[lines.length - 1].pts[0][1] });
+    if (bars === 1) dims.push({ k: 'v', a: 0, b: lines.filter(function (l) { return l.bar; })[0].pts[0][1] });
     res.a = a; res.cr = ct.r; res.corner = ct; res.bands = bands; res.fw = fw; res.fh = fh; res.medal = md;
     return res;
   }
@@ -955,8 +1100,17 @@
     arcTo(o, x0 + r, y0 + r, r, 2 * q, 3 * q); arcTo(o, x1 - r, y0 + r, r, 3 * q, 4 * q); arcTo(o, x1 - r, y1 - r, r, 0, q); arcTo(o, x0 + r, y1 - r, r, q, 2 * q);
     return o;
   }
+  // pos.vd: на сколько верх и низ рамки уже боков. Рисунок строим как для фасада выше на 2·vd и сдвигаем: бока, углы и профиль те же.
+  function virt(pos) { if (!pos.vd) return pos; var q = {}; for (var k in pos) q[k] = pos[k]; q.h = pos.h + 2 * pos.vd; q.vd = 0; return q; }
+  function firstA(prof) { var m = metrics(prof), a = m.runs && m.runs.length ? m.runs[0].a : m.width; return shapeOf(prof.kind) === 'fr_glass' ? a - prof.prm.b : a; }
   function front(pos) {
     sync(pos);
+    if (pos.vd && pos.prof.place === 'frame') {
+      var v = front(virt(pos)), sh = function (q) { return [q[0], q[1] - pos.vd]; };
+      v.lines.forEach(function (l) { l.pts = l.pts.map(sh); }); v.vd = pos.vd;
+      v.facts.unshift('Сверху и снизу отступы меньше, чем с боков, на ' + nf(pos.vd) + ' мм: рисунок начинается в ' + nf(firstA(pos.prof) - pos.vd) + ' мм от верхнего и нижнего края');
+      return v;
+    }
     var W = pos.w, H = pos.h, L = pos.lay, m = metrics(pos.prof), lines = [], facts = [], dims = [], ok = true;
     if (pos.prof.place === 'frame') return frontFrame(pos, m);
     var offs = []; for (var i = 0; i < m.n; i++) offs.push((i - (m.n - 1) / 2) * m.step);
@@ -1049,16 +1203,17 @@
     return { lines: lines, facts: facts, dims: dims, ok: ok, band: m.width };
   }
   function millLength(pos) {
+    if (pos.vd) return millLength(virt(pos));
     var f = front(pos);
     if (f.frame) {
       if (!f.ok) return 0;
       var L = 0, W = pos.w, H = pos.h;
       f.bands.forEach(function (r) { var c = bandContour(W, H, (r.a + r.b) / 2, f.panel, f.wf, r); L += polyLen(c.concat([c[0]])); });
       if (f.edge > 0.01) L += 2 * (W + H);
-      f.lines.forEach(function (l) { if (l.medal) L += polyLen(l.pts.concat([l.pts[0]])); if (l.bar) L += polyLen(l.pts); });
+      f.lines.forEach(function (l) { if (l.medal) L += polyLen(l.pts.concat([l.pts[0]])); if (l.bar || l.joint || l.flute) L += polyLen(l.pts); });
       return L;
     }
-    return f.lines.reduce(function (s, l) { return s + polyLen(l.closed ? l.pts.concat([l.pts[0]]) : l.pts); }, 0);
+    return f.lines.reduce(function (s, l) { return s + polyLen(l.closed ? l.pts.concat([l.pts[0]]) : l.pts); }, 0) + (pos.prof.place === 'groove' && pos.prof.prm.e > 0 ? 2 * (pos.w + pos.h) : 0);
   }
   function frameWarnings(pos) {
     var m = metrics(pos.prof), P = panelOf(pos.prof), w = [], wf = m.width, W = pos.w, H = pos.h;
@@ -1084,12 +1239,13 @@
       if (tr != null && tr < need * 0.95) w.push(tr < minR(pos.prof) - 0.01 ? 'Верх филёнки слишком мелкий для фрезы: в изломах нужен R ' + nf(minR(pos.prof)) + ' мм, а помещается R ' + nf(tr) + ' мм. Измените высоту арки или возьмите фрезу тоньше.' : 'Радиус ' + nf(need) + ' мм не помещается рядом с верхом филёнки, на чертеже там R ' + nf(tr) + ' мм.');
     }
     if (m.field > 0.01 && t2.d > Math.min(fw, fh)) w.push('Фреза для поля ' + nf(t2.d) + ' мм не войдёт: поле всего ' + nf(Math.min(fw, fh)) + ' мм.');
+    if (FLUTES[P.flute] && !isMold(pos.prof) && shapeOf(pos.prof.kind) !== 'fr_glass' && m.field + FLUTES[P.flute].h > pos.t - 3) w.push('Канавки в филёнке слишком глубокие: под ними останется ' + nf(pos.t - m.field - FLUTES[P.flute].h) + ' мм материала.');
     if (P.medal && P.medal !== 'none' && !medalContour(W, H, wf, P)) w.push('Медальон не помещается в филёнку: уменьшите отступ медальона.');
     return w;
   }
   // Одна фрезеровка, много размеров: pos.more = [{w, h, qty}]. expand даёт отдельную деталь на каждый размер.
   function expand(pos) {
-    return [pos].concat((pos.more || []).map(function (m) { var q = {}; for (var k in pos) if (k !== 'more') q[k] = pos[k]; q.w = m.w; q.h = m.h; q.qty = m.qty; return q; }));
+    return [fit(pos)].concat((pos.more || []).map(function (m) { var q = {}; for (var k in pos) if (k !== 'more') q[k] = pos[k]; q.w = m.w; q.h = m.h; q.qty = m.qty; return fit(q); }));
   }
   function pieces(pos) { return expand(pos).reduce(function (a, q) { return a + q.qty; }, 0); }
   function sizeText(p) { return nf(p.w) + ' × ' + nf(p.h); }
@@ -1118,7 +1274,7 @@
     sync(pos);
     var w = checks(pos.prof, pos.t);
     if (!(pos.w >= 20 && pos.h >= 20)) w.push('Проверьте размер детали.');
-    if (pos.prof.place === 'frame') return w.concat(frameWarnings(pos));
+    if (pos.prof.place === 'frame') return w.concat(frameWarnings(virt(pos)));
     if (!front(pos).ok) w.push('Канавки не помещаются на деталь так, как задано. Уменьшите отступ или шаг.');
     return w;
   }
@@ -1147,7 +1303,7 @@
     var m = metrics(prof), p = prof.prm, k = shapeOf(prof.kind), out = [];
     if (prof.place === 'frame') {
       out.push('Разрез от края фасада к центру (половина фасада), все размеры от края');
-      out.push(m.edge > 0.01 ? 'Кромка: скругление ' + nf(m.edge) + ' мм' : 'Кромка: без обработки');
+      out.push(prof.kind === 'custom' ? (m.edge > 0.01 ? 'Край фасада: обработка на ' + nf(m.edge) + ' мм по лицу и ' + nf(m.edgeH) + ' мм по торцу' : 'Край фасада: без обработки') : edgeText(p));
       m.runs.forEach(function (r) {
         if (r.up > 0.01) out.push('Рейка обклада: от ' + nf(r.a) + ' до ' + nf(r.b) + ' мм от края, ширина ' + nf(r.b - r.a) + ' мм, выступает на ' + nf(r.up) + ' мм над лицом');
         else if (k === 'fr_glass' || k === 'fr_pocket') out.push((k === 'fr_glass' ? 'Вырез насквозь' : 'Выборка') + ' начинается в ' + nf(r.a) + ' мм от края');
@@ -1161,6 +1317,9 @@
       if (k === 'fr_vslope') out.push('Фаска под V-фрезу ' + nf(p.angle) + '°');
     } else if (prof.place === 'edge') out.push('По кромке: ' + nf(m.width) + ' мм по лицу, ' + nf(m.edgeH) + ' мм по торцу');
     else out.push('Ширина канавки: ' + nf(m.width) + ' мм, глубина ' + nf(m.depth) + ' мм');
+    if (/^(fr_)?bit$/.test(k)) out.push('Узорная фреза: ' + bitOf(p).n + ' мм (ширина × глубина)');
+    if (prof.place === 'groove' && p.e > 0) out.push(edgeText(p));
+    if (k === 'edge') out.push(edgeText(p));
     if (k === 'v') out.push('Угол V: ' + nf(p.angle) + '°');
     if (k === 'dove') out.push('Наклон стенок: ' + nf(p.angle) + '°, ширина по дну ' + nf(p.w + 2 * p.h * Math.tan(rad(p.angle))) + ' мм');
     if (k === 'ball' || k === 'flute') out.push('Дно круглое, радиус ' + nf(p.d / 2) + ' мм');
@@ -1184,6 +1343,7 @@
     return out;
   }
   function describe(pos, idx) {
+    pos = fit(pos);
     var f = front(pos), all = expand(pos), many = all.length > 1, qty = pieces(pos), L = millLength(pos), sum = all.reduce(function (a, q) { return a + millLength(q) * q.qty; }, 0), lines = [], cat = catOf(pos.prof);
     if (many) {
       lines.push('Размеры (ширина × высота), толщина ' + nf(pos.t) + ' мм:');
@@ -1194,7 +1354,8 @@
     lines.push('На детали: ' + LAY_NAMES[pos.prof.place === 'frame' ? 'panel' : pos.prof.place === 'edge' ? 'edges' : pos.lay.type]);
     f.facts.forEach(function (l) { lines.push((many && all.some(function (q) { return front(q).facts.indexOf(l) < 0; }) ? sizeText(pos) + ': ' : '') + l); });
     // у остальных размеров пишем только то, что отличается
-    if (many) all.slice(1).forEach(function (q) { front(q).facts.forEach(function (l) { if (f.facts.indexOf(l) < 0) lines.push(sizeText(q) + ': ' + l); }); });
+    all.forEach(function (q) { if (q.fitted) lines.push('Подогнано под размер ' + sizeText(q) + ': ' + q.fitted); });
+    if (many) all.slice(1).forEach(function (q) { front(q).facts.forEach(function (l) { if (f.facts.indexOf(l) < 0 && (q.fitted || !/^Филёнка: /.test(l))) lines.push(sizeText(q) + ': ' + l); }); });
     if (L > 0) lines.push('Длина фрезеровки: около ' + (many ? '' : nf(L / 1000) + ' м на деталь, ') + nf(sum / 1000) + ' м всего');
     return { title: (idx + 1) + '. ' + (pos.name ? pos.name + ': ' : '') + fullName(pos.prof) + ', ' + qty + ' шт', lines: lines };
   }
@@ -1323,9 +1484,10 @@
       if (!Array.isArray(pr.pts)) return null;
       pr.pts = pr.pts.filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }).map(function (q) { return [+q[0], +q[1], isFinite(q[2]) ? +q[2] : 0]; });
       if (pr.pts.length < 2) return null;
+      if (pr.blocks && !(Array.isArray(pr.blocks) && pr.blocks.length && pr.blocks.every(function (b) { return b && BLOCKS[b.t]; }))) delete pr.blocks;
     }
     if (['groove', 'edge', 'frame'].indexOf(pr.place) < 0) pr.place = P ? P.place : 'groove';
-    if (P) { var prm = clone(P.prm), o = pr.prm || {}; for (var k in prm) if (isFinite(o[k])) prm[k] = +o[k]; pr.prm = prm; }
+    if (P) { var prm = prmOf(P), o = pr.prm || {}; for (var k in prm) if (isFinite(o[k])) prm[k] = +o[k]; pr.prm = prm; }
     else if (!pr.prm) pr.prm = {};
     if (!pr.rep || typeof pr.rep !== 'object') pr.rep = { on: false, n: 3, step: 12 };
     if (!pr.tool.angle) pr.tool.angle = 90;
@@ -1384,8 +1546,8 @@
     return c;
   }
   function gridLines(pos, step) {
-    var prof = pos.prof, f = front(pos); if (prof.place !== 'frame' || !f.ok) return null;
-    var P = f.panel, curved = P.top !== 'rect' || f.medal || isShaped(P) || f.lines.some(function (l) { return l.bar; }), marks = [], mid = curved ? step : Math.max(step, 5);
+    var prof = pos.prof, f = front(virt(pos)), vd = pos.vd || 0; if (prof.place !== 'frame' || !f.ok) return null;
+    var P = f.panel, curved = P.top !== 'rect' || f.medal || isShaped(P) || f.lines.some(function (l) { return l.bar || l.joint && P.joint === 'miter'; }), marks = [], mid = curved ? step : Math.max(step, 5);
     function zone(a, b, st) { var n = Math.max(1, Math.min(60, Math.ceil((b - a) / st))); for (var i = 0; i <= n; i++) marks.push(a + (b - a) * i / n); }
     if (f.edge > 0.01) { zone(0, f.edge, f.edge / 10); marks.push(f.edge + 0.3); }
     f.bands.forEach(function (B) {
@@ -1395,9 +1557,10 @@
       if (B.mode === 'round' && B.ri > 0.05) zone(B.b, B.b + Math.min(B.ri, 60), Math.max(0.1, Math.min(0.8, B.ri / 20)));
     });
     if (f.rebate) zone(f.wf - prof.prm.b, f.wf, 2);
-    return [pos.w, pos.h].map(function (L) {
-      var s = [0, L / 2, L], o = [];
-      marks.forEach(function (x) { if (x > 0 && x < L / 2) s.push(x, L - x); });
+    var vx = []; f.lines.forEach(function (l) { if (l.flute || l.joint && P.joint === 'butt') [-1, -0.5, 0, 0.5, 1].forEach(function (k) { vx.push(l.pts[0][0] + k * l.bw / 2); }); });
+    return [pos.w, pos.h].map(function (L, ax) {
+      var s = [0, L / 2, L].concat(ax ? [] : vx), o = [];
+      marks.forEach(function (x, mi) { if (ax && vd && x > f.edge + 0.31) x -= vd; if (x > 0 && x < L / 2) s.push(x, L - x); });
       s.sort(function (a, b) { return a - b; });
       s.forEach(function (x) { var l = o[o.length - 1]; if (l == null) { o.push(x); return; } if (x - l < 0.02) { if (x === L) o[o.length - 1] = L; return; } for (var n = Math.ceil((x - l) / mid - 1e-6), i = 1; i < n; i++) o.push(l + (x - l) * i / n); o.push(x); });
       return o;
@@ -1405,18 +1568,18 @@
   }
   // fine: сетка со сгущением у кромок (для просмотра 3D)
   function heightField(pos, step, fine) {
-    var W = pos.w, H = pos.h, prof = pos.prof, f = front(pos), nx = Math.max(2, Math.round(W / step) + 1), ny = Math.max(2, Math.round(H / step) + 1), G = fine ? gridLines(pos, step) : null;
+    var W = pos.w, H = pos.h, prof = pos.prof, f = front(virt(pos)), vd = pos.vd || 0, HV = pos.h + 2 * (pos.vd || 0), nx = Math.max(2, Math.round(W / step) + 1), ny = Math.max(2, Math.round(H / step) + 1), G = fine ? gridLines(pos, step) : null;
     if (G) { nx = G[0].length; ny = G[1].length; }
     sync(pos);
     var sx = W / (nx - 1), sy = H / (ny - 1), z = new Float32Array(nx * ny), hole = shapeOf(prof.kind) === 'fr_glass', maxD = hole ? pos.t : pos.t - 0.2, i, j, x, y, d;
     var b = basePts(prof), fl = flatten(b), minX = Math.min.apply(null, fl.map(function (p) { return p[0]; })), maxX = Math.max.apply(null, fl.map(function (p) { return p[0]; }));
     if (prof.place === 'frame') {
       if (!f.ok) return { nx: nx, ny: ny, sx: sx, sy: sy, z: z };
-      var tab = depthTable(prof, 0, f.wf), field = f.field, fc = innerContour(W, H, f.panel, f.wf, f.bands);
+      var tab = depthTable(prof, 0, f.wf), field = f.field, fc = innerContour(W, HV, f.panel, f.wf, f.bands);
       // те же контуры, что на чертеже: внутри полосы ищем, на каком отступе лежит точка
       var edgeW = metrics(prof).edge, bnd = f.bands.map(function (r) {
         var n = Math.max(1, Math.ceil((r.b - r.a) / 0.25), r.b - r.a > 0.02 ? 12 : 1), L = [];
-        for (var k = 0; k <= n; k++) { var xx = r.a + (r.b - r.a) * k / n; L.push({ x: xx, c: bandContour(W, H, xx, f.panel, f.wf, r) }); }
+        for (var k = 0; k <= n; k++) { var xx = r.a + (r.b - r.a) * k / n; L.push({ x: xx, c: bandContour(W, HV, xx, f.panel, f.wf, r) }); }
         return L;
       });
       var bandDepth = function (x, y, s) {
@@ -1430,15 +1593,20 @@
         return s < edgeW ? tab(s) : 0;
       };
       var gr = barGroove(f, shapeOf(prof.kind) === 'fr_raise').run, gc = gr ? (gr.a + gr.b) / 2 : 0, ghw = gr ? (gr.b - gr.a) / 2 : 3;
-      var extra = f.lines.filter(function (l) { return l.medal || l.bar; });
+      var extra = f.lines.filter(function (l) { return l.medal || l.bar; }), thin = f.lines.filter(function (l) { return l.joint || l.flute; }), tmin = G ? 0 : Math.min(sx, sy) * 0.7;
       for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
-        x = G ? G[0][i] : i * sx; y = G ? G[1][j] : j * sy;
+        x = G ? G[0][i] : i * sx; y = (G ? G[1][j] : j * sy) + vd;
         if (inPoly(x, y, fc)) d = field;
-        else d = bandDepth(x, y, Math.min(x, W - x, y, H - y));
+        else d = bandDepth(x, y, Math.min(x, W - x, y - vd, H - y + vd));
         for (var e = 0; e < extra.length; e++) {
           var L = extra[e].pts, cl = extra[e].medal, dd = 1e9;
           for (var k2 = 0; k2 < L.length - (cl ? 0 : 1); k2++) { var q2 = segDist(x, y, L[k2], L[(k2 + 1) % L.length]); if (q2 < dd) dd = q2; }
           if (dd < ghw) d = Math.max(d, field + (gr ? tab(gc + dd) : Math.sqrt(Math.max(0, ghw * ghw - dd * dd))));
+        }
+        for (e = 0; e < thin.length; e++) {
+          var TL = thin[e]; if (TL.flute && !inPoly(x, y, fc)) continue; var hw3 = Math.max(TL.bw / 2, tmin), p0 = TL.pts[0], p1 = TL.pts[1];
+          if (x < Math.min(p0[0], p1[0]) - hw3 || x > Math.max(p0[0], p1[0]) + hw3) continue;
+          var d3 = segDist(x, y, p0, p1); if (d3 < hw3) d = Math.max(d, (TL.flute ? field : 0) + TL.h * (TL.flute === 1 ? Math.sqrt(1 - d3 * d3 / hw3 / hw3) : 1 - d3 / hw3));
         }
         z[j * nx + i] = Math.min(d, maxD);
       }
@@ -1471,10 +1639,316 @@
         z[j * nx + i] = Math.min(d, maxD);
       }
     }
+    if (prof.place === 'groove' && prof.prm && prof.prm.e > 0) {
+      var eb = edgeProf(prof.prm.e, prof.prm.et), ew = metrics(eb).width, te = depthTable(eb, -ew, 0);
+      for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { x = i * sx; y = j * sy; d = Math.min(x, W - x, y, H - y); if (d < ew) z[j * nx + i] = Math.max(z[j * nx + i], Math.min(te(-d), maxD)); }
+    }
     return { nx: nx, ny: ny, sx: sx, sy: sy, z: z, hole: hole, xs: G && G[0], ys: G && G[1] };
   }
 
- root.ChpuCore = { sync: sync, isMold: isMold, SIDE_NAMES: SIDE_NAMES, TOOLS: TOOLS, COLORS: COLORS, PRESETS: PRESETS, PRM: PRM, CATS: CATS, LAY_DEF: LAY_DEF, LAY_NAMES: LAY_NAMES, ZONE_NAMES: ZONE_NAMES, PANEL_DEF: PANEL_DEF, TOOL2_DEF: TOOL2_DEF, TOOL3_DEF: TOOL3_DEF, isPocket: isPocket,
+  // ==== КОНСТРУКТОР: простые выборы вместо чисел, подгонка под размер, исправление, свой профиль из кусочков ====
+  function near05(v) { return Math.max(0.5, Math.round(v * 2) / 2); }
+  function near5(v) { return Math.max(5, Math.round(v / 5) * 5); }
+  function baseOf(prof) { return preset(prof.kind) || null; }
+  var SHOP_DEF = { flat: [4, 6, 8, 10, 12, 16, 20, 35], ball: [4, 6, 8, 10, 12, 16] };
+  function nearest(list, v) { return list.reduce(function (a, b) { return Math.abs(b - v) < Math.abs(a - v) ? b : a; }); }
+  function below(list, v) { var o = list.filter(function (d) { return d <= v + 0.01; }); return o.length ? Math.max.apply(null, o) : null; }
+  function shopOf(s) { var ok = function (a, d) { a = (a || []).map(Number).filter(function (x) { return x >= 1 && x <= 100; }).sort(function (x, y) { return x - y; }); return a.length ? a : d; }; return { flat: ok(s && s.flat, SHOP_DEF.flat), ball: ok(s && s.ball, SHOP_DEF.ball) }; }
+
+  // Выборы, которые есть у этого фасада. cur = null, если числа вписаны вручную и не совпадают ни с одним.
+  var F3 = [['s', 'Узкая', 0.65], ['m', 'Средняя', 1], ['l', 'Широкая', 1.4]], D3 = [['s', 'Мелкая', 0.6], ['m', 'Средняя', 1], ['l', 'Глубокая', 1.4]];
+  function frameW(P, k) { return near5(P.prm.f * k); }
+  function flH(pr) { var F = pr.panel && FLUTES[pr.panel.flute]; return F ? F.h : 0; }
+  function depthOf(P, k, t, less) {
+    var sh = P.shape || P.id, h = sh === 'chamfer' || sh === 'rebate' || sh === 'handle' ? P.prm.a : sh === 'round' || sh === 'cove' ? P.prm.r : P.prm.h, v = near05(h * k);
+    if (sh === 'ball' || sh === 'flute') v = near05(P.prm.d / 2 * (k < 0.9 ? 0.5 : k > 1.1 ? 1 : 0.75));
+    if (sh === 'handle') return Math.min(v, Math.max(1, t - 5.5));
+    if (/^ml_(round|double)$/.test(sh)) return Math.min(v, Math.floor(P.prm.w) / 2);
+    if (/^ml_/.test(sh)) return v;
+    return Math.min(v, near05(Math.max(1, t - 4 - (P.place === 'frame' && less ? less : 0))));
+  }
+  function depthKey(prof) { var sh = shapeOf(prof.kind); return /^(edge|bit|fr_bit)$/.test(sh) ? null : sh === 'chamfer' || sh === 'rebate' || sh === 'handle' ? 'a' : sh === 'round' || sh === 'cove' ? 'r' : sh === 'fr_glass' ? null : 'h'; }
+  function lay3(P, pr) { var w = metrics(pr && P.shape === 'bit' ? pr : makeProfile(P.id)).group || 8, s = (P.layo || {}).step || 30; return P.id === 'ht_lines' ? [['s', 'Часто', 80], ['m', 'Средне', 120], ['l', 'Редко', 200]] : P.lay === 'diag' ? P.id === 'bt_diag' ? [['s', 'Мелкая', Math.max(40, Math.ceil(w * 1.6))], ['m', 'Средняя', Math.max(80, Math.ceil(w * 2.2))], ['l', 'Крупная', Math.max(120, Math.ceil(w * 3))]] : [['s', 'Мелкая', 40], ['m', 'Средняя', 60], ['l', 'Крупная', 100]] : [['s', 'Часто', Math.ceil(w * 1.3)], ['m', 'Средне', Math.max(Math.ceil(w * 1.3) + 2, w <= 12 && s < 30 ? s : Math.ceil(w * 2))], ['l', 'Редко', Math.max(50, s, Math.ceil(w * 3))]]; }
+  function knobs(pos) {
+    var pr = pos.prof, P = baseOf(pr), out = [], sh = shapeOf(pr.kind);
+    if (!P || pr.kind === 'custom') return out;
+    function add(id, label, opts, cur) { var seen = {}; opts = opts.filter(function (o) { var k = o[3] ? o[0] : o[2] || o[0]; if (seen[k] && o[0] !== cur) return false; seen[k] = 1; return true; }); if (opts.length > 1) out.push({ id: id, label: label, opts: opts, cur: cur }); }
+    function match(rows, fn) { var r = rows.filter(fn)[0]; return r ? r[0] : null; }
+    if (/^(fr_)?bit$/.test(sh)) add('bit', 'Фреза', BITS.map(function (B, i) { var c = B.n.search(/\d/); return [String(i), B.n.slice(0, c).trim(), B.n.slice(c), bitIcon(B)]; }).filter(function (o, i) { return i === pr.prm.bit || BITS[i].h <= pos.t - 4; }), String(pr.prm.bit));
+    if (pr.place === 'frame') add('frame', isMold(pr) || /groove|bit/.test(sh) ? 'Отступ от края' : 'Рамка', F3.map(function (r) { return [r[0], isMold(pr) || /groove|bit/.test(sh) ? ['Меньше', 'Средний', 'Больше'][F3.indexOf(r)] : r[1], nf(frameW(P, r[2])) + ' мм']; }), match(F3, function (r) { return Math.abs(frameW(P, r[2]) - pr.prm.f) < 0.01; }));
+    if (P.lay === 'v' || P.lay === 'h' || P.lay === 'diag') if (!P.cont) {
+      var L3 = lay3(P, pr); add('step', P.lay === 'diag' ? 'Клетка' : 'Канавки', L3.map(function (r) { return [r[0], r[1], 'шаг ' + nf(r[2]) + ' мм']; }), pos.lay.count > 0 ? null : match(L3, function (r) { return r[2] === pos.lay.step; }));
+    }
+    var dk = depthKey(pr); if (dk) add('depth', isMold(pr) ? 'Высота рейки' : pr.place === 'edge' ? 'Размер' : 'Глубина', D3.map(function (r, i) { return [r[0], isMold(pr) ? ['Низкая', 'Средняя', 'Высокая'][i] : pr.place === 'edge' ? ['Меньше', 'Средний', 'Больше'][i] : r[1], nf(depthOf(P, r[2], pos.t, flH(pr))) + ' мм']; }), match(D3, function (r) { return Math.abs(depthOf(P, r[2], pos.t, flH(pr)) - pr.prm[dk]) < 0.01; }));
+    if (P.lay === 'v' || P.lay === 'h') add('dir', 'Направление', [['v', 'Вдоль', ''], ['h', 'Поперёк', '']], pos.lay.type === 'v' || pos.lay.type === 'h' ? pos.lay.type : null);
+    if (pr.place === 'frame') {
+      var N = panelOf(pr), field = metrics(pr).field > 0.01;
+      if (!isMold(pr)) {
+        var fine = pr.tool3 && pr.tool3.on, co = [['auto', field || sh === 'fr_raise' ? 'От фрезы' : 'Острые', ''], ['round', 'Скруглённые', '']];
+        if (field && sh !== 'fr_vslope') co.splice(1, 0, ['fine', 'Почти острые', 'добор тонкой фрезой']);
+        if (sh !== 'fr_glass') co.push(['notch', 'Оптима', 'вырез дугой'], ['cut', 'Ромб', 'срез 45°']);
+        add('corner', 'Углы', co, N.corner === 'notch' || N.corner === 'cut' ? N.corner : N.corner === 'round' ? 'round' : field && fine && co[1][0] === 'fine' ? 'fine' : 'auto');
+      }
+      add('top', 'Верх', [['rect', 'Прямой', ''], ['arch', 'Арка', ''], ['cathedral', 'Собор', ''], ['tomb', 'Надгробие', ''], ['half', 'Полукруг', ''], ['arch2', 'Двойная арка', '']], N.top);
+      if (!isMold(pr) && sh !== 'fr_glass') {
+        if (field || sh === 'fr_raise') if (metrics(pr).runs.length && metrics(pr).runs[0].a >= 15 && sh !== 'fr_double') add('joint', 'Линии стыков на рамке', [['none', 'Нет', ''], ['butt', 'Прямые', ''], ['miter', 'На ус', '']], N.joint);
+        add('fill', 'Филёнка', [['0', 'Гладкая', ''], ['1', 'Рифлёная', ''], ['2', 'Планки', '']], String(N.flute || 0));
+      }
+    }
+    if (P.lay === 'edges') add('sides', 'Где', [['all', 'Со всех сторон', ''], ['t', 'Сверху', ''], ['b', 'Снизу', ''], ['tb', 'Сверху и снизу', '']], (function (s) { var k = ['t', 'b', 'l', 'r'].filter(function (x) { return s[x]; }).join(''); return k === 'tblr' ? 'all' : ['t', 'b', 'tb'].indexOf(k) >= 0 ? k : null; })(pos.lay.sides || {}));
+    if (P.lay === 'slot') add('side', 'Где', [['t', 'Сверху', ''], ['b', 'Снизу', ''], ['l', 'Слева', ''], ['r', 'Справа', '']], pos.lay.side || 't');
+    if (pr.prm.e != null && pr.prm.et != null) {
+      var ew = pr.place === 'frame' && metrics(pr).runs.length ? metrics(pr).runs[0].a : 1e3;
+      add('edge', 'Край фасада', EDGES.filter(function (E) { return edgeH(E[0], E[1]) <= pos.t - 3 && E[0] < ew - 1 && !(sh === 'edge' && !E[0]); }).map(function (E) { return [E[0] + '_' + E[1], E[2], '', edgeIcon(E[0], E[1])]; }), pr.prm.e + '_' + pr.prm.et);
+    }
+    return out;
+  }
+  // значки разреза для кнопок
+  function pathOf(pts) { return flatten(pts, 0.15).map(function (q, i) { return (i ? 'L' : 'M') + r2(q[0]) + ' ' + r2(q[1]); }).join(''); }
+  function bitIcon(B) { var w = Math.max(24, B.w * 1.35), h = w * 0.5, d = Math.max(B.h + 3, h * 0.8); return { vb: [-w / 2, -h * 0.12, w, h].map(r2).join(' '), line: 'M' + r2(-w / 2) + ' 0' + pathOf(blocksPts(B.b, 'groove')).replace('M', 'L') + 'L' + r2(w / 2) + ' 0', close: 'V' + r2(d) + 'H' + r2(-w / 2) + 'Z' }; }
+  function edgeIcon(e, et) { return { vb: '-3 -2 34 19', line: 'M0 17' + pathOf(eStart(e, et)).replace('M', 'L') + 'L31 0', close: 'V17Z' }; }
+  function topA(top, fw, fh) { var hw = fw / 2; return near5(Math.max(10, Math.min(top === 'arch2' ? hw / 2 - 5 : top === 'tomb' ? hw * 0.45 : top === 'cathedral' ? hw * 0.6 : hw * 0.6, fh * 0.35, 120))); }
+  function setKnob(pos, id, v, shop) {
+    var pr = pos.prof, P = baseOf(pr), p = pr.prm; if (!P) return pos;
+    function k3(rows) { return rows.filter(function (r) { return r[0] === v; })[0]; }
+    if (id === 'bit') {
+      var was = (knobs(pos).filter(function (z) { return z.id === 'step'; })[0] || {}).cur; p.bit = +v; bitTool(pr);
+      if (was) return setKnob(pos, 'step', was, shop);
+    } else if (id === 'edge') { var E = v.split('_'); p.e = +E[0]; p.et = +E[1]; }
+    else if (id === 'frame') {
+      var k = k3(F3)[2]; p.f = frameW(P, k);
+      if (P.shape === 'fr_double') p.g = near05(P.prm.g * k);
+    } else if (id === 'depth') { p[depthKey(pr)] = depthOf(P, k3(D3)[2], pos.t, flH(pr)); }
+    else if (id === 'step') { pos.lay.step = k3(lay3(P, pr))[2]; pos.lay.count = 0; pos.lay.edge = v === 'l' ? Math.min(50, Math.round(pos.lay.step / 2)) : (P.layo || {}).edge || pos.lay.edge; }
+    else if (id === 'dir') pos.lay.type = v;
+    else if (id === 'corner') {
+      var N = pr.panel; pr.tool3 = pr.tool3 || clone(TOOL3_DEF); pr.tool3.on = v === 'fine'; N.cr2 = 0;
+      if (v === 'round') { N.corner = 'round'; N.cr = Math.max(25, Math.ceil(minR(pr) / 5) * 5); }
+      else if (v === 'notch' || v === 'cut') { N.corner = v; N.cr = v === 'cut' ? 45 : 40; }
+      else { N.corner = 'sharp'; N.cr = 0; }
+    } else if (id === 'top') { pr.panel.top = v; var wf = metrics(pr).width; if (v !== 'rect' && v !== 'half') pr.panel.a = topA(v, pos.w - 2 * wf, pos.h - 2 * wf); }
+    else if (id === 'joint') pr.panel.joint = v;
+    else if (id === 'fill') { pr.panel.flute = +v; if (+v) { pr.panel.medal = 'none'; pr.panel.bars = 0; } }
+    else if (id === 'sides') { var s = v === 'all' ? 'tblr' : v; pos.lay.sides = { t: s.indexOf('t') >= 0, b: s.indexOf('b') >= 0, l: s.indexOf('l') >= 0, r: s.indexOf('r') >= 0 }; }
+    else if (id === 'side') pos.lay.side = v;
+    return heal(pos, shop);
+  }
+
+  function bitTool(pr) { var B = bitOf(pr.prm); pr.tool = { type: B.tool || 'shape', d: B.d || B.w, angle: B.a || 90 }; }
+  // Фрезы под профиль из того, что есть у чпушника.
+  function autoTools(pos, shop) {
+    var S = shopOf(shop), pr = pos.prof, k = shapeOf(pr.kind), p = pr.prm, T = pr.tool, m;
+    if (pr.kind !== 'custom') {
+      if (k === 'ball' || k === 'flute' || k === 'fr_groove' || k === 'fr_groove2') { T.type = 'ball'; p.d = nearest(S.ball, p.d); T.d = p.d; if (k === 'ball' || k === 'flute') p.h = Math.min(p.h, p.d / 2); }
+      else if (/^(fr_)?bit$/.test(k)) bitTool(pr);
+      else if (k === 'u') { T.type = 'ball'; p.w = nearest(S.ball, p.w); T.d = p.w; }
+      else if (k === 'rect' || k === 'rebate') { T.type = 'flat'; var w = k === 'rect' ? p.w : p.b, d = below(S.flat, Math.min(w, pr.kind === 'pk_handle' ? 12 : 1e3)); if (d) T.d = d; else if (k === 'rect') { p.w = S.flat[0]; T.d = p.w; } }
+      else if (k === 'v' || k === 'fr_vslope') { T.type = 'v'; T.angle = p.angle; }
+      else if (k === 'dove') { T.type = 'dove'; T.angle = p.angle; }
+    }
+    if (pr.place === 'frame' && pr.tool2) {
+      m = metrics(pr); var P = baseOf(pr) || {}, want = (P.tool2 || TOOL2_DEF).d, free = Math.min(pos.w, pos.h) - 2 * m.width;
+      if (k === 'fr_raise') want = Math.min(want, p.g); else want = Math.min(want, Math.max(S.flat[0], free / 2));
+      var t2 = below(S.flat, want); pr.tool2.type = 'flat'; pr.tool2.d = t2 || S.flat[0];
+      if (k === 'fr_raise' && pr.tool2.d > p.g) p.g = pr.tool2.d;
+      if (pr.tool3 && pr.tool3.on) pr.tool3.d = below(S.flat, 4) || S.flat[0];
+    }
+    return pos;
+  }
+
+  // Приводит числа к тому, что можно сделать: глубина, фреза, шаг, углы. Меняет только то, что мешает.
+  function heal(pos, shop) {
+    var pr = pos.prof, p = pr.prm, k = shapeOf(pr.kind), i, m, maxD = Math.max(1, pos.t - 4);
+    sync(pos); if (shop) autoTools(pos, shop);
+    if (warnOne(pos).length) autoTools(pos, shop);
+    if (pr.kind === 'custom') {
+      m = metrics(pr); if (m.depth > maxD) { var q = maxD / m.depth; pr.pts.forEach(function (a) { a[1] = r2(a[1] * q); a[2] = r2(a[2] * q); }); (pr.blocks || []).forEach(function (b) { if (b.h) b.h = r2(b.h * q); }); }
+    } else {
+      if (k === 'fr_glass') { p.q = Math.min(p.q, near05(Math.max(1, pos.t - 6))); p.b = Math.min(p.b, Math.max(1, p.f - 10)); }
+      else if (k === 'ml_panel') p.d = Math.min(p.d, maxD);
+      else if (!isMold(pr)) { var dk = depthKey(pr); var mD = maxD - (pr.place === 'frame' ? flH(pr) : 0); if (p[dk] > mD) p[dk] = mD; if (k === 'fr_double') p.d = Math.min(p.d, 2 * maxD); }
+      if (k === 'v' || k === 'fr_vslope') { p.angle = Math.min(p.angle, 150); pr.tool.type = 'v'; pr.tool.angle = p.angle; }
+      if (k === 'chamfer') p.angle = Math.min(80, p.angle);
+      if (k === 'handle') for (i = 0; i < 20 && metrics(pr).depth > maxD; i++) { p.a = near05(p.a * 0.9); p.b = near05(Math.min(p.b, p.a * 3)); }
+      if (k === 'ml_round' || k === 'ml_double') p.h = Math.min(p.h, p.w / 2);
+      if (k === 'fr_double' && p.g + p.d > p.f - 2) { p.g = Math.max(4, near05((p.f - p.d) * 0.45)); if (p.g + p.d > p.f - 2) p.d = Math.max(1, p.f - p.g - 2); }
+      if (k === 'ml_double') p.g = Math.max(p.g, 4);
+      if (p.e) { m = metrics(pr); if (m.runs && m.runs.length && m.edge >= m.runs[0].a - 0.5) { p.e = Math.max(0, Math.min(p.e, Math.floor(m.runs[0].a - 1))); if (p.et >= 2) p.e = p.et = 0; } }
+      if (/^(fr_)?bit$/.test(k) && bitOf(p).h > maxD) { p.bit = BITS.indexOf(BITS.filter(function (B) { return B.h <= maxD; }).reduce(function (a, B) { return Math.abs(B.w - bitOf(p).w) < Math.abs(a.w - bitOf(p).w) ? B : a; })); bitTool(pr); }
+      if (p.e > 0 && edgeH(p.e, +p.et) > pos.t - 3) { p.e = Math.max(0, Math.min(p.et >= 2 ? 2 : p.e, Math.floor(pos.t - 3 - (p.et === 1 ? STEP_H : 0)))); if (p.et >= 2) p.et = 0; }
+      if (k === 'wave') while (p.n > 1 && checks(pr, pos.t).some(function (w) { return /частая/.test(w); })) p.n--;
+      if (k === 'wave' && checks(pr, pos.t).length) { pr.tool.d = 6; for (i = 0; i < 20 && checks(pr, pos.t).length && p.h > 0.5; i++) p.h = near05(p.h * 0.8); }
+    }
+    m = metrics(pr);
+    if (pr.tool.type === 'flat' || pr.tool.type === 'ball') m.arcs.forEach(function (a) { if (a.concave && a.r < pr.tool.d / 2) pr.tool.d = Math.max(1, Math.floor(a.r * 4) / 2); });
+    if (pr.place === 'groove' && pr.rep && pr.rep.on && pr.rep.step < m.width) pr.rep.step = Math.ceil(m.width + 2);
+    if (pr.place === 'frame') {
+      var N = pr.panel;
+      if (isMold(pr) && N.corner !== 'sharp') { N.corner = 'sharp'; N.cr = 0; }
+      if (N.corner === 'round' && m.field > 0.01 && N.cr < minR(pr)) N.cr = Math.ceil(minR(pr));
+      if (isShaped(N)) for (i = 0; i < 12 && frameWarnings(pos).some(function (w) { return /мал для этой фрезы/.test(w); }); i++) N.cr += 5;
+      pos.fit = true;
+      // профиль шире самой детали: сужаем и его
+      if (pr.kind !== 'custom') for (i = 0; i < 12 && warnings(pos).length && frameWarnings(fit(pos)).length; i++) ['w', 'g', 'd', 'b'].forEach(function (z) { if (p[z] > 4) p[z] = near05(p[z] * 0.8); if (z === 'w' && /^ml_(round|double)$/.test(k)) p.h = Math.min(p.h, p.w / 2); if (k === 'fr_raise' && pr.tool2.d > p.g) pr.tool2.d = Math.floor(p.g); });
+    } else {
+      m = metrics(pr);
+      if (pos.lay.type === 'edges' && !front(pos).ok) pos.lay.sides = { t: true, b: true, l: true, r: true };
+      if (pos.lay.type === 'v' || pos.lay.type === 'h') { if (pos.lay.step < m.group + 1 && !pr.cont) pos.lay.step = Math.ceil(m.group + 2); }
+      pos.fit = true;
+    }
+    return pos;
+  }
+
+  // Подгонка под маленький фасад: рамка уже, арка ниже, отступы меньше. Фрезы те же. Исходную деталь не меняет.
+  var fitMemo = {}, fitN = 0;
+  function fit(pos) {
+    if (!pos.fit) return pos;
+    sync(pos);
+    var key = JSON.stringify([pos.w, pos.h, pos.t, pos.prof, pos.lay]), hit = fitMemo[key];
+    if (hit === undefined) { if (fitN++ > 400) { fitMemo = {}; fitN = 0; } hit = fitMemo[key] = fitCalc(pos); }
+    if (!hit) return pos;
+    var q = {}; for (var k in pos) q[k] = pos[k]; q.prof = clone(hit.prof); q.lay = clone(hit.lay); if (hit.vd) q.vd = hit.vd; q.fitted = hit.note; q.fit = false; return q;
+  }
+  function fitCalc(pos) {
+    var pr0 = pos.prof, q, i;
+    function same(z) { var c = clone({ w: pos.w, h: pos.h, t: pos.t, prof: z ? z.prof : pr0, lay: z ? z.lay : pos.lay }); return c; }
+    function bad(c) { return pr0.place === 'frame' ? frameWarnings(c).length > 0 : !front(c).ok; }
+    if (!bad(pos)) return null;
+    if (pr0.place !== 'frame') {
+      for (i = 9; i >= 1; i--) { q = same(); var L = q.lay, z = i / 10; if (L.type === 'slot') { L.slotL = Math.round(L.slotL * z); L.slotOff = Math.max(Math.ceil(metrics(pr0).width / 2 + 5), Math.round(L.slotOff * z)); } else { L.edge = Math.round(L.edge * z); L.endGap = Math.round(L.endGap * z); if (L.type === 'grid' || L.type === 'diag') L.step = Math.max(10, Math.round(L.step * z)); } if (!bad(q)) return { prof: q.prof, lay: q.lay, note: 'отступы уменьшены под размер' }; }
+      return null;
+    }
+    // низкий ящик: сначала сужаем только верх и низ рамки, бока остаются как у дверей
+    var m0 = metrics(pr0), fa = firstA(pr0), best = null;
+    for (var dv = 5; dv <= fa - 12; dv += 5) { q = same(); q.vd = dv; if (frameWarnings(virt(q)).length) continue; best = q; if (pos.h + 2 * dv - 2 * m0.width >= Math.max(40, pos.h * 0.3)) break; }
+    if (best) return { prof: best.prof, lay: best.lay, vd: best.vd, note: 'верх и низ рамки ' + nf(fa - best.vd) + ' мм вместо ' + nf(fa) + ', бока прежние' };
+    var custom = pr0.kind === 'custom', f0 = custom ? 0 : pr0.prm.f, k = shapeOf(pr0.kind), minF = Math.min(f0, k === 'fr_glass' ? pr0.prm.b + 12 : 12);
+    for (var stage = 0; stage < (k === 'fr_bit' ? 8 : 4); stage++) for (i = 10; i >= 2; i--) {
+      q = same(); var p = q.prof.prm, N = q.prof.panel, z2 = i / 10;
+      if (!custom) { var f = i === 10 ? f0 : Math.max(minF, Math.round(f0 * z2)); if (k === 'fr_double') { p.g = near05(p.g * f / f0); if (p.g + p.d > f - 2) p.g = Math.max(2, f - p.d - 2); if (p.g + p.d >= f) continue; } if (k === 'fr_groove2' || k === 'ml_double' || k === 'ml_panel') p.g = Math.max(4, near05(p.g * f / f0)); p.f = f; if (k === 'fr_raise' && i < 10) p.d = Math.min(p.d, Math.max(8, near05(p.d * z2))); if (stage >= 4) { var nb = BITS.map(function (B, z) { return [B, z]; }).filter(function (B) { return B[0].w < bitOf(pr0.prm).w * [0.7, 0.5, 0.35, 0.2][stage - 4] && B[0].h <= pos.t - 4; }).sort(function (a, b) { return b[0].w - a[0].w; })[0]; if (!nb) continue; p.bit = nb[1]; bitTool(q.prof); } var e1 = k === 'fr_double' ? p.g : f; if (p.e >= e1 - 1) { p.e = p.et >= 2 ? 0 : Math.max(0, Math.floor(e1 - 2)); if (!p.e) p.et = 0; } }
+      var wf = metrics(q.prof).width, fw = pos.w - 2 * wf, fh = pos.h - 2 * wf; if (fw < 40 || fh < 40) { if (custom) break; continue; }
+      if (N.top !== 'rect' && N.top !== 'half') N.a = Math.min(N.a, topA(N.top, fw, fh));
+      if (N.corner === 'round') N.cr = Math.max(minR(q.prof), Math.min(N.cr, Math.min(fw, fh) / 4));
+      if (isShaped(N)) N.cr = Math.min(N.cr, Math.min(fw, fh) / 3 + 10);
+      if (N.medal !== 'none') N.mg = Math.min(N.mg, Math.min(fw, fh) / 5);
+      if (q.prof.tool2 && q.prof.tool2.d > Math.min(fw, fh)) q.prof.tool2.d = nearest(SHOP_DEF.flat.filter(function (d) { return d <= Math.min(fw, fh); }), Math.min(fw, fh) / 2);
+      if (stage >= 1) N.top = 'rect'; if (stage >= 2) { N.medal = 'none'; N.bars = 0; } if (stage >= 3) { N.corner = 'sharp'; N.cr = 0; }
+      if (bad(q)) continue;
+      var note = []; if (!custom && p.f !== f0) note.push((/groove|ml_|bit/.test(k) ? 'отступ ' : 'рамка ') + nf(p.f) + ' мм вместо ' + nf(f0));
+      if (p && p.bit !== pr0.prm.bit) note.push('фреза «' + bitOf(p).n + '»'); if (!custom && p.e !== pr0.prm.e) note.push(p.e ? 'край R' + nf(p.e) : 'край без обработки');
+      if (N.top !== pr0.panel.top) note.push('верх прямой'); else if (N.top !== 'rect' && N.top !== 'half' && N.a !== pr0.panel.a) note.push('арка ' + nf(N.a) + ' мм');
+      if (N.corner !== pr0.panel.corner) note.push('углы прямые'); else if (N.corner !== 'sharp' && N.cr !== pr0.panel.cr) note.push('угол ' + nf(N.cr) + ' мм');
+      if (N.medal !== pr0.panel.medal) note.push('без медальона'); if (q.prof.tool2 && q.prof.tool2.d !== pr0.tool2.d) note.push('фреза для поля Ø' + nf(q.prof.tool2.d));
+      return { prof: q.prof, lay: q.lay, note: note.join(', ') || 'отступы уменьшены под размер' };
+    }
+    // рамка не помещается никак: гладкий фасад с тем же краем
+    if (k === 'fr_glass' || pos.h < 40 || pos.w < 40) return null;
+    var pl = makeProfile('bt_plain'); pl.prm.e = pr0.prm && pr0.prm.e > 0 ? pr0.prm.e : 2; pl.prm.et = pr0.prm && pr0.prm.e > 0 ? pr0.prm.et || 0 : 0; pl.name = 'Гладкий';
+    if (checks(pl, pos.t).length) { pl.prm.e = 2; pl.prm.et = 0; }
+    return { prof: pl, lay: layFor('bt_plain'), note: 'рамка не помещается, фасад гладкий' };
+  }
+
+  // Размеры, которые правятся прямо на разрезе. h: по ширине a..b; v: глубина y0..y1 у места x; x: полем под разрезом.
+  function handles(pos) {
+    var pr = pos.prof, p = pr.prm, k = shapeOf(pr.kind), T = pos.t, o = [], c;
+    if (pr.kind === 'custom') return o;
+    function H(key, l, a, b) { o.push({ key: key, l: l, k: 'h', a: a, b: b }); }
+    function V(key, l, x, y0, y1) { o.push({ key: key, l: l, k: 'v', x: x, a: y0, b: y1 }); }
+    if (k === 'ball' || k === 'flute') { c = metrics(pr).width / 2; H('d', 'фреза Ø', -c, c); V('h', 'глубина', c, 0, Math.min(p.h, p.d / 2)); }
+    else if (k === 'v') { c = metrics(pr).width / 2; V('h', 'глубина', c, 0, p.h); }
+    else if (k === 'rect' || k === 'u' || k === 'dove' || k === 'wave') { H('w', 'ширина', -p.w / 2, p.w / 2); V('h', 'глубина', p.w / 2 + (k === 'dove' ? p.h * Math.tan(rad(p.angle)) : 0), 0, p.h); }
+    else if (k === 'slope') { H('w', 'ширина', -p.w, 0); V('h', 'глубина', 0, 0, p.h); }
+    else if (k === 'chamfer') V('a', 'фаска', 0, 0, p.a);
+    else if (k === 'rebate' || k === 'handle') { H('b', 'по лицу', -p.b, 0); V('a', 'глубина', 0, 0, p.a); }
+    else if (k === 'cove' || k === 'round') H('r', 'радиус', -p.r, 0);
+    else if (pr.place === 'frame') {
+      var f = p.f, e = f + (p.w || 0), mold = isMold(pr), gr = /groove|bit/.test(k);
+      if (k === 'fr_double') { H('g', 'до паза', 0, p.g); H('d', 'паз', p.g, p.g + p.d); }
+      H('f', mold || gr || k === 'fr_pocket' ? 'от края' : 'рамка', 0, f);
+      if (p.w) H('w', mold ? 'рейка' : k === 'fr_slope' ? 'скос' : 'профиль', f, e);
+      if (k === 'fr_raise') { H('g', 'дно', e, e + p.g); H('d', 'подъём', e + p.g, e + p.g + p.d); V('h', 'глубина', e + p.g + p.d, 0, p.h); }
+      else if (k === 'fr_bit') { }
+      else if (gr) { H('d', 'паз', f, f + p.d); if (k === 'fr_groove2') H('g', 'между', f + p.d, f + p.d + p.g); V('h', 'глубина', metrics(pr).width, 0, p.h); }
+      else if (mold) { if (k === 'ml_double') H('g', 'между', e, e + p.g); if (k === 'ml_panel') H('g', 'до филёнки', e, e + p.g); V('h', 'выступ', metrics(pr).width, -p.h, 0); }
+      else if (k === 'fr_glass') { H('b', 'четверть', f - p.b, f); V('q', 'глубина четверти', f, T - p.q, T); }
+      else V('h', 'глубина', metrics(pr).width, 0, p.h);
+    }
+    var on = o.map(function (h) { return h.key; });
+    Object.keys(p).forEach(function (key) { if (on.indexOf(key) < 0 && key !== 'bit' && key !== 'et' && !(key === 'e' && p.et >= 2) && !(k === 'fr_glass' && key === 'h')) o.push({ key: key, k: 'x' }); });
+    return o;
+  }
+
+  // ---- свой профиль из кусочков. Рамка: слева направо от края. Паз: половина от лица до середины, вторая зеркально.
+  var BLOCKS = { flat: { n: 'Ровно', w: 20 }, slope: { n: 'Скос', w: 20, h: 5 }, ogee: { n: 'Фигурный', w: 20, h: 6 }, cove: { n: 'Вогнутая дуга', w: 6, h: 6 }, bump: { n: 'Выпуклая дуга', w: 6, h: 6 }, step: { n: 'Ступенька', h: 3 }, groove: { n: 'Круглый паз', w: 6, h: 3 }, slot: { n: 'Прямой паз', w: 6, h: 3 }, edge: { n: 'Скруглить край', w: 2 } };
+  function sagQ(w, h) { var c2 = w * w + h * h, R = c2 / (2 * Math.min(w, h)); return R - Math.sqrt(Math.max(0, R * R - c2 / 4)); }
+  function blocksPts(blocks, place) {
+    var x = 0, y = 0, out = [[0, 0, 0]];
+    function to(nx, ny, s) { out[out.length - 1][2] = Math.round((s || 0) * 1000) / 1000; x = nx; y = Math.max(0, ny); out.push([r2(x), r2(y), 0]); }
+    blocks.forEach(function (b, i) {
+      var w = Math.max(0.1, +b.w || 0), h = Math.max(0.1, +b.h || 0), dir = b.up ? -1 : 1; if (b.up) h = Math.min(h, y);
+      if (b.up && h < 0.01 && b.t !== 'flat') return;
+      if (b.t === 'edge') { if (i === 0 && place === 'frame') { out = eStart(w, b.et); x = out[out.length - 1][0]; } }
+      else if (b.t === 'flat') to(x + w, y);
+      else if (b.t === 'step') to(x, y + dir * h);
+      else if (b.t === 'slope') to(x + w, y + dir * h);
+      else if (b.t === 'cove' || b.t === 'bump') to(x + w, y + dir * h, (b.t === 'cove' ? 1 : -1) * sagQ(w, h));
+      else if (b.t === 'ogee') { var g = ogee(0, w, h)[1][2], x0 = x, y0 = y; to(x0 + w / 2, y0 + dir * h / 2, -dir * g); to(x0 + w, y0 + dir * h, dir * g); }
+      else if (b.t === 'slot') { var y1 = y; to(x, y1 + h); to(x + w, y1 + h); to(x, y1); }
+      else if (b.t === 'groove') { var y2 = y, hh = Math.min(h, w / 2); to(x + w, y2, hh); }
+    });
+    // одинаковые соседние точки не нужны
+    out = out.filter(function (q, i) { var n = out[i + 1]; return !n || Math.hypot(n[0] - q[0], n[1] - q[1]) > 0.005; });
+    if (place === 'frame') { if (out.length < 2) out.push([10, 0, 0]); return out; }
+    var X = out[out.length - 1][0], L = out.map(function (q) { return [r2(q[0] - X), q[1], q[2]]; }), R = [];
+    for (var i = L.length - 2; i >= 0; i--) R.push([-L[i][0] + 0, L[i][1], i > 0 ? L[i - 1][2] : 0]);
+    if (L.length > 1) L[L.length - 1][2] = L[L.length - 2][2];
+    return L.concat(R);
+  }
+  function setBlocks(prof, blocks) { prof.kind = 'custom'; prof.blocks = blocks; prof.pts = blocksPts(blocks, prof.place); return prof; }
+  // Готовый профиль разбираем на кусочки, чтобы свой начинался не с пустого места.
+  function blocksOf(prof) {
+    if (prof.blocks) return clone(prof.blocks);
+    if (shapeOf(prof.kind) === 'bit') return clone(bitOf(prof.prm).b);
+    var p = prof.prm, k = shapeOf(prof.kind), o = [], e = p.e || 0;
+    function fl(w) { if (w > 0.05) o.push({ t: 'flat', w: r2(w) }); }
+    function gr(d, h) { if (h <= d / 2 + 0.01) o.push({ t: 'groove', w: d, h: h }); else o.push({ t: 'slot', w: d, h: h }); }
+    if (prof.place === 'frame') {
+      if (e) o.push({ t: 'edge', w: e, et: p.et || 0 });
+      if (k === 'fr_double') { fl(p.g - e); gr(p.d, p.d / 2); fl(p.f - p.g - p.d); } else fl((p.f || 40) - e);
+      if (k === 'fr_slope') o.push({ t: 'slope', w: p.w, h: p.h });
+      else if (k === 'fr_vslope') o.push({ t: 'slope', w: r2(p.h * Math.tan(rad(p.angle / 2))), h: p.h });
+      else if (k === 'fr_pocket') o.push({ t: 'step', h: p.h });
+      else if (k === 'fr_groove' || k === 'fr_groove2') { gr(p.d, p.h); if (k === 'fr_groove2') { fl(p.g); gr(p.d, p.h); } }
+      else if (k === 'fr_bit') bitOf(p).b.concat(bitOf(p).b.slice().reverse().map(function (b) { b = clone(b); if (b.h) { b.up = true; if (b.t === 'cove' || b.t === 'bump') b.m = 1; } return b; })).forEach(function (b) { o.push(clone(b)); });
+      else if (k === 'fr_raise') o.push({ t: 'ogee', w: p.w, h: p.h }, { t: 'flat', w: p.g }, { t: 'slope', w: p.d, h: p.h, up: true });
+      else o.push({ t: 'ogee', w: 20, h: 6 });
+      return o;
+    }
+    if (k === 'v') return [{ t: 'slope', w: r2(p.h * Math.tan(rad(p.angle / 2))), h: p.h }];
+    if (k === 'ball' || k === 'flute') return [{ t: 'cove', w: r2(metrics(prof).width / 2), h: Math.min(p.h, p.d / 2) }];
+    return [{ t: 'step', h: p.h || 4 }, { t: 'flat', w: (p.w || 8) / 2 }];
+  }
+
+  // Размер шкафа -> фасады. gap: зазор между соседними фасадами и на сторону пополам.
+  function splitFront(W, H, cols, rowsN, gap) { var w = r2(W / cols - gap), h = r2(H / rowsN - gap); return w >= 20 && h >= 20 ? { w: Math.floor(w * 2) / 2, h: Math.floor(h * 2) / 2, qty: cols * rowsN } : null; }
+  // Фасады из проекта Базиса: по названию, без стекла и алюминия, одинаковые вместе.
+  function frontsOf(parts) {
+    var by = {}, out = [], skip = 0;
+    (parts || []).forEach(function (p) {
+      var n = String(p.name || '').toLowerCase(), mt = String(p.material || '').toLowerCase();
+      if (!/фасад|двер|фронт/.test(n) || /фальш/.test(n)) return;
+      var a = p.placement && p.placement.ax, up = a && Math.abs(a.y) > 0.7, w = up ? p.W : p.L, h = up ? p.L : p.W;
+      if (/алюм|стекл|зеркал/.test(mt + n) || !(w >= 80 && h >= 80 && w <= 3000 && h <= 3000)) { skip++; return; }
+      w = Math.round(w * 10) / 10; h = Math.round(h * 10) / 10; var t = Math.round(p.T * 10) / 10, k = w + 'x' + h + 'x' + t;
+      if (!by[k]) out.push(by[k] = { w: w, h: h, t: t, qty: 0 }); by[k].qty++;
+    });
+    out.sort(function (a, b) { return b.h - a.h || b.w - a.w; });
+    var ts = {}; out.forEach(function (s) { ts[s.t] = (ts[s.t] || 0) + s.qty; });
+    var t = Object.keys(ts).sort(function (a, b) { return ts[b] - ts[a]; });
+    return { sizes: out, skip: skip, t: t.length ? +t[0] : 0, mixed: t.length > 1 };
+  }
+
+ root.ChpuCore = { virt: virt, firstA: firstA, FLUTES: FLUTES, BITS: BITS, EDGES: EDGES, edgeProf: edgeProf, edgeText: edgeText, bitOf: bitOf, knobs: knobs, setKnob: setKnob, heal: heal, fit: fit, autoTools: autoTools, handles: handles, BLOCKS: BLOCKS, blocksPts: blocksPts, setBlocks: setBlocks, blocksOf: blocksOf, splitFront: splitFront, frontsOf: frontsOf, SHOP_DEF: SHOP_DEF, shopOf: shopOf, sync: sync, isMold: isMold, SIDE_NAMES: SIDE_NAMES, TOOLS: TOOLS, COLORS: COLORS, PRESETS: PRESETS, PRM: PRM, CATS: CATS, LAY_DEF: LAY_DEF, LAY_NAMES: LAY_NAMES, ZONE_NAMES: ZONE_NAMES, PANEL_DEF: PANEL_DEF, TOOL2_DEF: TOOL2_DEF, TOOL3_DEF: TOOL3_DEF, isPocket: isPocket,
     TOP_NAMES: TOP_NAMES, MEDAL_NAMES: MEDAL_NAMES, preset: preset, shapeOf: shapeOf, catOf: catOf, catName: catName, panelOf: panelOf, makeProfile: makeProfile, layFor: layFor, newPos: newPos,
     presetPts: presetPts, basePts: basePts, arc: arc, flatten: flatten, copies: copies, metrics: metrics, checks: checks, front: front, evenRow: evenRow, frameRuns: frameRuns, frameDims: frameDims,
     panelContour: panelContour, frameBands: frameBands, minR: minR, twoPass: twoPass, bandContour: bandContour, innerContour: innerContour, creases: creases, depthTable: depthTable, medalContour: medalContour, area: area, inPoly: inPoly, millLength: millLength, warnings: warnings, describe: describe, row: row, rows: rows, expand: expand, pieces: pieces, sizeText: sizeText, parseSizes: parseSizes, totals: totals, orderText: orderText,
@@ -1490,11 +1964,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var FONT = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   var d0 = new Date(), iso = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
-  var st = { order: { name: '', date: iso, phone: '', note: '' }, list: [C.newPos('fl_ball')], sel: null };
+  var st = { order: { name: '', date: iso, phone: '', note: '' }, list: [newP('cl_panel')], sel: null };
+  function newP(id) { var p = C.newPos(id); p.fit = true; return p; }
   st.sel = st.list[0].id;
   var lib = [];
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  var shop = { flat: [], ball: [] }; try { shop = Object.assign(shop, JSON.parse(localStorage.getItem('aivoChpuShop') || '{}')); } catch (e) {}
+  function shopArg() { return shop.flat.length || shop.ball.length ? shop : null; }
   function saveLib() { try { localStorage.setItem(LIBKEY, JSON.stringify(lib)); } catch (e) {} }
   (function load() {
     try {
@@ -1700,9 +2177,9 @@
   // ---------- схема спереди
   function drawFront(ctx, pos, box, opt) {
     opt = opt || {};
-    var th = opt.paper ? PAPER : DARK, f = C.front(pos), hd = f.dims.filter(function (d) { return d.k === 'h'; }).length, vd = f.dims.length - hd;
+    var th = opt.paper ? PAPER : DARK, vp = C.virt(pos), f = C.front(vp), sv = pos.vd || 0; if (sv) f.dims.push({ k: 'v', a: vp.h - C.firstA(pos.prof), b: vp.h - sv }); var hd = f.dims.filter(function (d) { return d.k === 'h'; }).length, vd = f.dims.length - hd;
     var padL = 44, padB = 40, padT = Math.max(14 + hd * 24, vd ? 36 : 0), padR = 14 + vd * 30;
-    if (opt.mini) { padL = padB = padT = padR = 1; }
+    if (opt.mini || opt.clean) { padL = padB = padT = padR = 1; }
     var sc = Math.min((box.w - padL - padR) / pos.w, (box.h - padT - padB) / pos.h);
     if (!(sc > 0)) return;
     var ox = box.x + padL + (box.w - padL - padR - pos.w * sc) / 2, oy = box.y + padT + (box.h - padT - padB - pos.h * sc) / 2;
@@ -1712,20 +2189,31 @@
     ctx.fillStyle = base; ctx.fillRect(ox, oy, pos.w * sc, pos.h * sc);
     ctx.strokeStyle = th.edge; ctx.lineWidth = 1; ctx.strokeRect(ox + 0.5, oy + 0.5, pos.w * sc - 1, pos.h * sc - 1);
     ctx.beginPath(); ctx.rect(ox, oy, pos.w * sc, pos.h * sc); ctx.clip();
-    if (f.frame) { drawFrameFront(ctx, pos, f, X, Y, sc, dark, opt); ctx.restore(); if (!opt.mini) frontDims(ctx, pos, f, th, opt, ox, oy, sc, X, Y); return; }
+    var Yv = function (y) { return Y(y - sv); };
+    if (f.frame) { if (sv) f.edge = 0; drawFrameFront(ctx, vp, f, X, Yv, sc, dark, opt); if (!opt.mini) drawEdge(ctx, pos, X, Y, sc, dark); ctx.restore(); if (!opt.mini && !opt.clean) frontDims(ctx, pos, f, th, opt, ox, oy, sc, X, Yv, vp); return; }
     var gw = Math.max(opt.mini ? 0.8 : 1.4, (pos.prof.place === 'edge' ? f.band : C.metrics(pos.prof).width) * sc);
     ctx.lineJoin = 'round'; ctx.lineCap = pos.prof.place === 'edge' ? 'butt' : 'round';
+    var shade = opt.mini ? null : grooveShade(ctx, pos, X, Y, sc, dark);
     f.lines.forEach(function (l) {
+      if (shade && !l.box && !l.ring && (!l.closed || l.pts.length === 4)) { shade(l); return; }
       if (l.box) { ctx.beginPath(); contourPath(ctx, l.box, X, Y); ctx.fillStyle = dark ? 'rgba(0,0,0,0.5)' : 'rgba(40,30,20,0.3)'; ctx.fill(); ctx.lineWidth = opt.mini ? 0.6 : 1; ctx.strokeStyle = 'rgba(40,30,20,0.6)'; ctx.stroke(); return; }
       if (l.ring) { ctx.beginPath(); l.ring.forEach(function (c) { contourPath(ctx, c, X, Y); }); ctx.fillStyle = dark ? 'rgba(0,0,0,0.55)' : 'rgba(40,30,20,0.3)'; ctx.fill('evenodd'); ctx.lineWidth = opt.mini ? 0.6 : 1; ctx.strokeStyle = 'rgba(40,30,20,0.45)'; ctx.stroke(); return; }
       ctx.beginPath(); l.pts.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); if (l.closed) ctx.closePath();
       ctx.strokeStyle = dark ? 'rgba(0,0,0,0.55)' : 'rgba(40,30,20,0.3)'; ctx.lineWidth = gw; ctx.stroke();
       if (gw > 3) { ctx.strokeStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(40,30,20,0.2)'; ctx.lineWidth = gw * 0.4; ctx.stroke(); }
     });
+    if (!opt.mini) drawEdge(ctx, pos, X, Y, sc, dark);
     ctx.restore();
-    if (!opt.mini) frontDims(ctx, pos, f, th, opt, ox, oy, sc, X, Y);
+    if (!opt.mini && !opt.clean) frontDims(ctx, pos, f, th, opt, ox, oy, sc, X, Y);
   }
-  function frontDims(ctx, pos, f, th, opt, ox, oy, sc, X, Y) {
+  // край фасада торцевой фрезой: те же полоски по четырём сторонам
+  function drawEdge(ctx, pos, X, Y, sc, dark) {
+    var p = pos.prof, m = C.metrics(p), e = p.place === 'frame' ? null : p.prm && p.prm.e > 0 && p.place === 'groove' ? C.edgeProf(p.prm.e, p.prm.et) : null;
+    if (p.place === 'frame' && m.edge > 0.01) { if (p.kind !== 'custom') e = C.edgeProf(p.prm.e, p.prm.et); else { var b = (p.blocks || [])[0]; e = C.edgeProf(m.edge, b && b.t === 'edge' ? b.et : 0); } }
+    if (!e) return; var W = pos.w, H = pos.h, i = C.metrics(e).width / 2, s = grooveShade(ctx, { w: W, h: H, t: pos.t, color: pos.color, prof: e }, X, Y, sc, dark);
+    if (s) [[[0, i], [W, i]], [[0, H - i], [W, H - i]], [[i, 0], [i, H]], [[W - i, 0], [W - i, H]]].forEach(function (q) { s({ pts: q }); });
+  }
+  function frontDims(ctx, pos, f, th, opt, ox, oy, sc, X, Y, vp) {
     var fs = opt.fs || 12, right = ox + pos.w * sc, bottom = oy + pos.h * sc;
     dim(ctx, ox, bottom + 22, right, bottom + 22, C.nf(pos.w), th, 'h', bottom + 4, fs + 1);
     dim(ctx, ox - 24, oy, ox - 24, bottom, C.nf(pos.h), th, 'v', ox - 4, fs + 1);
@@ -1734,7 +2222,7 @@
       if (d.k === 'h') { var yy = oy - 14 - hi * 24; hi++; dim(ctx, X(d.a), yy, X(d.b), yy, C.nf(Math.abs(d.b - d.a)), th, 'h', oy - 3, fs); }
       else { var xx = right + 16 + vi * 30; vi++; dim(ctx, xx, Y(d.b), xx, Y(d.a), C.nf(Math.abs(d.b - d.a)), th, 'v', right + 3, fs); }
     });
-    var box = (f.lines[0] || {}).box, c = f.frame && f.ok ? C.innerContour(pos.w, pos.h, f.panel, f.wf, f.bands) : box;
+    var box = (f.lines[0] || {}).box, c = f.frame && f.ok ? C.innerContour(pos.w, vp.h, f.panel, f.wf, f.bands) : box;
     if (!c) return;
     // подпись стоит внутри, в стороне от угла, и показывает на него выноской
     var x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; c.forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
@@ -1749,6 +2237,32 @@
     label(ctx, lx, ly, full, th, fs - 1, 'left');
   }
 
+  // Канавка со светом: полоски поперёк, тон по наклону стенки. У кромки высота считается к краю детали.
+  function grooveShade(ctx, pos, X, Y, sc, dark) {
+    var fl = C.flatten(C.basePts(pos.prof), 0.2), xs = fl.map(function (q) { return q[0]; }), a = Math.min.apply(null, xs), b = Math.max.apply(null, xs), tab = C.depthTable(pos.prof, a, b), n0 = parseInt(colorOf(pos.color).slice(1), 16), rgb = [n0 >> 16, n0 >> 8 & 255, n0 & 255], T = Math.max(6, pos.t), edge = pos.prof.place === 'edge';
+    if (!(b - a > 0)) return null;
+    var N = Math.max(3, Math.min(24, Math.ceil((b - a) * sc / 1.2))), h = (b - a) / N, S = [];
+    for (var k = 0; k < N; k++) { var x = a + h * k, d0 = tab(x + h * 0.02), d1 = tab(x + h * 0.98), g = (d1 - d0) / (h * 0.96); S.push([x, (d0 + d1) / 2, g / Math.sqrt(1 + g * g)]); }
+    // отвесные стенки: тонкая линия тени по краям
+    var wallA = tab(a + 0.3) > 0.6 && !edge || edge && tab(a + 0.3) > 0.6, wallB = !edge && tab(b - 0.3) > 0.6;
+    function tone(d, lit) { var v = lit * (lit < 0 ? 0.5 : dark ? 0.35 : 0.75) - 0.35 * Math.max(0, d) / T; return 'rgb(' + rgb.map(function (c) { return Math.round(v < 0 ? c * (1 + Math.max(-0.75, v)) : c + (255 - c) * Math.min(1, v)); }).join(',') + ')'; }
+    return function (l) {
+      var P = l.pts, m = l.closed ? P.length : P.length - 1, ar = 0; if (l.closed) P.forEach(function (q, i) { var z = P[(i + 1) % P.length]; ar += q[0] * z[1] - z[0] * q[1]; });
+      for (var i = 0; i < m; i++) {
+        var p = P[i], q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.01) continue;
+        var ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, nx = -uy, ny = ux, base = 0;
+        if (edge) { // к ближнему краю детали
+          var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; if (Math.abs(ux) > 0.5) { nx = 0; ny = my < pos.h / 2 ? -1 : 1; } else { nx = mx < pos.w / 2 ? -1 : 1; ny = 0; } base = -(a + b) / 2;
+        }
+        var strip = function (o0, o1, col) {
+          var e0 = l.closed ? (ar > 0 ? o0 : -o0) : 0, e1 = l.closed ? (ar > 0 ? o1 : -o1) : 0; if (l.closed && ar < 0) { e0 = -e0; e1 = -e1; }
+          ctx.beginPath(); ctx.moveTo(X(p[0] + nx * o0 + ux * e0), Y(p[1] + ny * o0 + uy * e0)); ctx.lineTo(X(q[0] + nx * o0 - ux * e0), Y(q[1] + ny * o0 - uy * e0)); ctx.lineTo(X(q[0] + nx * o1 - ux * e1), Y(q[1] + ny * o1 - uy * e1)); ctx.lineTo(X(p[0] + nx * o1 + ux * e1), Y(p[1] + ny * o1 + uy * e1)); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+        };
+        S.forEach(function (s) { strip(s[0] + base, s[0] + base + h * 1.12, tone(s[1], s[2] * (-0.6 * nx + 0.8 * ny))); });
+        var ln = 0.9 / sc; if (wallA) strip(a + base, a + base + ln, tone(T * 0.6, -0.6 * (0.6 * nx - 0.8 * ny > 0 ? 1 : 0.4))); if (wallB) strip(b + base - ln, b + base, tone(T * 0.6, -0.6 * (0.6 * nx - 0.8 * ny > 0 ? 0.4 : 1)));
+      }
+    };
+  }
   function contourPath(ctx, pts, X, Y) { pts.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }); ctx.closePath(); }
   // рельеф: свет сверху слева, тон каждого кусочка склона по его наклону
   function drawRelief(ctx, pos, f, X, Y, sc, dark) {
@@ -1782,7 +2296,7 @@
       if (r.xs.length > 2) { ctx.beginPath(); contourPath(ctx, C.bandContour(W, H, r.xs[1], f.panel, f.wf, r), X, Y); contourPath(ctx, C.bandContour(W, H, r.xs[2], f.panel, f.wf, r), X, Y); ctx.fillStyle = 'rgba(' + sh + ',0.14)'; ctx.fill('evenodd'); }
     });
     if (opt.mini && f.field > 0.01) { ctx.beginPath(); contourPath(ctx, C.innerContour(W, H, f.panel, f.wf, f.bands), X, Y); ctx.fillStyle = 'rgba(' + sh + ',0.07)'; ctx.fill(); }
-    if (f.rough && !opt.mini) {
+    if (f.rough && !opt.mini && !opt.clean) {
       ctx.beginPath(); contourPath(ctx, C.innerContour(W, H, f.panel, f.wf, f.bands), X, Y); contourPath(ctx, f.rough, X, Y); ctx.fillStyle = 'rgba(0,150,120,0.55)'; ctx.fill('evenodd');
       ctx.save(); ctx.setLineDash([4, 3]); ctx.beginPath(); contourPath(ctx, f.rough, X, Y); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + sh + ',0.6)'; ctx.stroke(); ctx.restore();
     }
@@ -1791,9 +2305,11 @@
     // в месте, где поперечина входит в паз рамки, край паза прорезан: линии там нет
     ctx.save(); var bl = f.lines.filter(function (l) { return l.bar; });
     if (bl.length) { ctx.beginPath(); ctx.rect(X(0), Y(H), W * sc, H * sc); bl.forEach(function (l) { ctx.rect(X(l.pts[0][0]), Y(l.pts[0][1] + l.bw / 2), (l.pts[1][0] - l.pts[0][0]) * sc, l.bw * sc); }); ctx.clip('evenodd'); }
-    f.lines.forEach(function (l) { if (!l.bar && !l.medal) { ctx.beginPath(); contourPath(ctx, l.pts, X, Y); ctx.lineWidth = opt.mini ? 0.6 : 1; ctx.strokeStyle = 'rgba(' + sh + ',' + (dark ? 0.7 : 0.45) + ')'; ctx.stroke(); } });
+    f.lines.forEach(function (l) { if (!l.bar && !l.medal && !l.joint && !l.flute) { ctx.beginPath(); contourPath(ctx, l.pts, X, Y); ctx.lineWidth = opt.mini ? 0.6 : 1; ctx.strokeStyle = 'rgba(' + sh + ',' + (dark ? 0.7 : 0.45) + ')'; ctx.stroke(); } });
     ctx.restore();
+    var fl0 = f.lines.filter(function (l) { return l.flute; })[0], shF = fl0 && !opt.mini && fl0.flute === 1 && fl0.bw * sc > 1.2 ? grooveShade(ctx, { w: W, h: H, t: pos.t, color: pos.color, prof: { kind: 'ball', place: 'groove', prm: { d: fl0.bw, h: fl0.h } } }, X, Y, sc, dark) : null;
     f.lines.forEach(function (l) {
+      if (l.joint || l.flute) { if (l.flute && shF) { shF(l); return; } ctx.beginPath(); ctx.moveTo(X(l.pts[0][0]), Y(l.pts[0][1])); ctx.lineTo(X(l.pts[1][0]), Y(l.pts[1][1])); ctx.lineWidth = Math.max(0.7, l.bw * sc * 0.6); ctx.strokeStyle = 'rgba(' + sh + ',' + (dark ? 0.75 : 0.5) + ')'; ctx.stroke(); return; }
       ctx.beginPath();
       if (l.bar) { ctx.moveTo(X(l.pts[0][0]), Y(l.pts[0][1])); ctx.lineTo(X(l.pts[1][0]), Y(l.pts[1][1])); ctx.lineWidth = Math.max(1, l.bw * sc); ctx.lineCap = f.field > 0.01 ? 'round' : 'butt'; ctx.strokeStyle = 'rgba(' + sh + ',0.3)'; ctx.stroke(); ctx.lineCap = 'butt'; return; }
       if (!l.medal) return;
@@ -1837,8 +2353,8 @@
   }
   function toTop() { $('cProf').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   function addPos() {
-    var c = cur(), p = C.newPos('fl_ball'); p.t = c.t; p.color = c.color; p.prof = C.clone(c.prof); p.lay = C.clone(c.lay);
-    st.list.push(p); st.sel = p.id; hist = { u: [], r: [] }; sel = -1; view = null; curCat = null; renderAll(); toTop(); toast('Фрезеровка ' + st.list.length + ': выберите вид и впишите размеры');
+    var c = cur(), p = newP(c.prof.kind === 'custom' ? 'cl_panel' : c.prof.kind); p.t = c.t; p.color = c.color; p.prof = C.clone(c.prof); p.lay = C.clone(c.lay);
+    st.list.push(p); st.sel = p.id; hist = { u: [], r: [] }; sel = -1; view = null; curCat = null; renderAll(); toTop(); toast('Вид ' + st.list.length + ': выберите фасад и впишите размеры');
   }
   $('addPos').addEventListener('click', addPos); $('addMore').addEventListener('click', addPos);
   $('dupPos').addEventListener('click', function () {
@@ -1848,7 +2364,7 @@
   $('delPos').addEventListener('click', function () {
     if (st.list.length < 2) return;
     var i = st.list.indexOf(cur());
-    if (!confirm('Удалить фрезеровку ' + (i + 1) + ' со всеми размерами?')) return;
+    if (!confirm('Удалить вид ' + (i + 1) + ' со всеми размерами?')) return;
     st.list.splice(i, 1); st.sel = st.list[Math.max(0, i - 1)].id; hist = { u: [], r: [] }; sel = -1; view = null; renderAll();
   });
 
@@ -1859,6 +2375,8 @@
   }
   bindNum('pT', 't', 3, 80);
   // Список размеров: первая строка сама деталь, остальные в p.more
+  var vi = 0, viId = null;
+  function shown() { var p = cur(); if (viId !== p.id || vi > (p.more || []).length) { vi = 0; viId = p.id; } if (!vi) return C.fit(p); var q = {}, m = p.more[vi - 1]; for (var k in p) if (k !== 'more') q[k] = p[k]; q.w = m.w; q.h = m.h; q.qty = m.qty; return C.fit(q); }
   function sizeAt(i) { var p = cur(); return i ? p.more[i - 1] : p; }
   function renderSizes(focus) {
     var p = cur(), box = $('szRows'); if (!p.more) p.more = []; box.innerHTML = '';
@@ -1868,7 +2386,7 @@
         return '<input class="inp" type="number" inputmode="' + (a[0] === 'qty' ? 'numeric' : 'decimal') + '" data-s="' + a[0] + '" min="' + a[2] + '" max="' + a[3] + '" aria-label="' + a[1] + ', размер ' + (i + 1) + '" value="' + sizeAt(i)[a[0]] + '">';
       }).join('') + '<button type="button" class="x" aria-label="Убрать размер ' + (i + 1) + '"' + (all.length < 2 ? ' disabled style="visibility:hidden"' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
       d.querySelectorAll('input').forEach(function (el) {
-        el.addEventListener('focus', function () { el.select(); });
+        el.addEventListener('focus', function () { el.select(); if (shown() && vi !== i) { vi = i; renderInfo(); } });
         el.addEventListener('input', function () { var v = parseFloat(el.value); if (isFinite(v) && v >= +el.min && v <= +el.max) { sizeAt(i)[el.dataset.s] = el.dataset.s === 'qty' ? Math.round(v) : v; renderLive(); } });
         el.addEventListener('blur', function () { var z = el.isConnected && sizeAt(i); if (z) el.value = z[el.dataset.s]; });
         el.addEventListener('keydown', function (e) {
@@ -1892,12 +2410,32 @@
   function addSize() { var p = cur(), l = sizeAt(p.more.length); p.more.push({ w: l.w, h: l.h, qty: 1 }); renderSizes(true); renderLive(); }
   $('szAdd').addEventListener('click', addSize);
   $('szPaste').addEventListener('click', function () { var o = $('szBox').hidden; $('szBox').hidden = !o; this.setAttribute('aria-expanded', String(o)); if (o) $('szText').focus(); });
+  // нетронутую строку-образец 400 × 700, 1 шт заменяем, остальное дописываем
+  function putSizes(list) {
+    var p = cur(); list = list.map(function (s) { return { w: s.w, h: s.h, qty: s.qty }; });
+    if (!p.more.length && p.w === 400 && p.h === 700 && p.qty === 1) { var f = list.shift(); p.w = f.w; p.h = f.h; p.qty = f.qty; }
+    p.more = p.more.concat(list);
+  }
+  function spCalc() { return C.splitFront(+$('spW').value, +$('spH').value, Math.max(1, Math.round(+$('spC').value) || 1), Math.max(1, Math.round(+$('spR').value) || 1), Math.max(0, +$('spG').value || 0)); }
+  function spShow() { var s = spCalc(); $('spRes').textContent = s ? s.qty + ' шт по ' + C.sizeText(s) + ' мм' : 'Не помещается'; $('spAdd').disabled = !s; }
+  ['spW', 'spH', 'spC', 'spR', 'spG'].forEach(function (id) { $(id).addEventListener('input', spShow); $(id).addEventListener('focus', function () { this.select(); }); });
+  $('szSplit').addEventListener('click', function () { var o = $('spBox').hidden; $('spBox').hidden = !o; this.setAttribute('aria-expanded', String(o)); spShow(); });
+  $('spAdd').addEventListener('click', function () { var s = spCalc(); if (!s) return; putSizes([s]); renderSizes(); renderLive(); toast('Добавлено: ' + s.qty + ' шт по ' + C.sizeText(s) + ' мм'); });
+  $('szB3d').addEventListener('click', function () { $('b3dFile').click(); });
+  $('b3dFile').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return; var id = cur().id; toast('Читаю файл…');
+    (/\.json$/i.test(f.name) ? f.text().then(JSON.parse) : f.arrayBuffer().then(function (b) { return import('./src/b3d.js').then(function (m) { return m.parseB3D(new Uint8Array(b)); }); })).then(function (d) {
+      var R = C.frontsOf(d.parts), n = R.sizes.reduce(function (a, s) { return a + s.qty; }, 0), p = cur();
+      if (!n) { toast('Фасадов в файле не нашёл. Ищу детали со словами «фасад» и «дверь» в названии'); return; }
+      if (p.id !== id) return;
+      putSizes(R.sizes); if (R.t >= 3) p.t = R.t; view = null; fillForm(); renderLive();
+      toast('Взято фасадов: ' + n + (R.skip ? '. Пропущены стекло, алюминий и мелкие: ' + R.skip : '') + (R.mixed ? '. Толщина в файле разная, проверьте' : ''));
+    }).catch(function () { toast('Не удалось прочитать файл. Нужен проект Базиса .b3d'); });
+  });
   $('szTake').addEventListener('click', function () {
     var R = C.parseSizes($('szText').value), p = cur(), n = R.sizes.length;
     if (!n) { toast('Не нашёл размеров. Напишите так: 396 x 716 - 4'); return; }
-    // нетронутую строку-образец 400 × 700, 1 шт заменяем
-    if (!p.more.length && p.w === 400 && p.h === 700 && p.qty === 1) { var f = R.sizes.shift(); p.w = f.w; p.h = f.h; p.qty = f.qty; }
-    p.more = p.more.concat(R.sizes); $('szText').value = ''; $('szBox').hidden = true; $('szPaste').setAttribute('aria-expanded', 'false');
+    putSizes(R.sizes); $('szText').value = ''; $('szBox').hidden = true; $('szPaste').setAttribute('aria-expanded', 'false');
     renderSizes(); renderLive(); toast('Добавлено размеров: ' + n + (R.bad ? '. Не понял строк: ' + R.bad + ', проверьте' : ''));
   });
   $('pName').addEventListener('input', function () { cur().name = this.value.trim(); renderLive(); });
@@ -1909,7 +2447,7 @@
 
   // ---------- разделы, варианты и мои профили
   var curCat = null;
-  var OWN_TILES = [{ id: 'custom', name: 'Свой паз (разрез от центра)' }, { id: 'custom_frame', name: 'Свой разрез от края (рамка)' }];
+  var OWN_TILES = [{ id: 'custom_frame', name: 'Своя рамка' }, { id: 'custom', name: 'Своя канавка' }];
   C.CATS.forEach(function (c) {
     var b = document.createElement('button'); b.type = 'button'; b.dataset.cat = c.id; b.textContent = c.name;
     b.addEventListener('click', function () { curCat = c.id; renderGallery(); });
@@ -1920,31 +2458,28 @@
     x.pts = frame ? [[0, 0, 0], [22, 0, 0], [30, 5, 2], [40, 5, 0]] : [[-8, 0, 0], [-8, 2, 0], [-3, 2, 2], [3, 2, 0], [8, 2, 0], [8, 0, 0]];
     return x;
   }
-  // Значок варианта: слева разрез, справа маленький вид спереди.
+  // Плитка: сам фасад спереди, со светом и тенью.
   function thumbTile(cv, pr, color) {
-    var w = 92, h = 52, dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
+    var w = 90, h = 120, dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
     var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var pos = { w: 400, h: 700, t: 14, qty: 1, color: color, prof: pr, lay: pr.kind === 'custom' ? C.clone(C.LAY_DEF) : C.layFor(pr.kind) };
+    var pos = { w: 390, h: 520, t: 18, qty: 1, color: color, prof: pr, lay: pr.kind === 'custom' ? C.clone(C.LAY_DEF) : C.layFor(pr.kind) };
     if (pr.place === 'frame') pos.lay.type = 'panel';
-    if (pr.kind === 'custom' && pr.place !== 'frame') { drawSection(c, pos, { x: 0, y: 0, w: w, h: h }, { tool: false, bg: false }); return; }
-    drawSection(c, pos, { x: 0, y: 4, w: 58, h: h - 8 }, { tool: false, bg: false });
-    drawFront(c, pos, { x: 62, y: 2, w: 28, h: h - 4 }, { mini: true });
+    pos.fit = true; drawFront(c, C.fit(pos), { x: 0, y: 0, w: w, h: h }, { clean: true });
   }
   function pickTile(id) {
     var p = cur(); pushHist();
-    if (id === 'custom') {
-      if (p.prof.place === 'frame') { p.prof = C.makeProfile('rect'); C.toCustom(p.prof); p.lay = C.layFor('rect'); }
-      else if (p.prof.kind !== 'custom') C.toCustom(p.prof);
-      p.prof.libId = null; setMode('move'); setEdit(true); toast('Двигайте точки на разрезе. «Точка» добавляет, «Дуга» скругляет');
-    } else if (id === 'custom_frame') {
-      if (p.prof.place !== 'frame') { p.prof = C.makeProfile('cl_panel'); p.lay = C.layFor('cl_panel'); }
-      if (p.prof.kind !== 'custom') C.toCustom(p.prof);
-      p.prof.libId = null; setMode('move'); setEdit(true); toast('Слева край фасада, справа к центру. Последняя точка: начало филёнки');
+    setEdit(false);
+    if (id === 'custom' || id === 'custom_frame') {
+      var fr = id === 'custom_frame', ok = fr ? p.prof.place === 'frame' && !C.isMold(p.prof) && C.shapeOf(p.prof.kind) !== 'fr_glass' : p.prof.place === 'groove';
+      if (!ok) { p.prof = C.makeProfile(fr ? 'cl_panel' : 'rect'); p.lay = C.layFor(fr ? 'cl_panel' : 'rect'); if (!fr) p.lay.type = 'v'; }
+      if (p.prof.kind !== 'custom') { var pn = p.prof.panel; C.setBlocks(p.prof, C.blocksOf(p.prof)); if (pn) p.prof.panel = pn; }
+      p.prof.name = fr ? 'Своя рамка' : 'Своя канавка'; p.prof.libId = null; setView('sec');
     } else {
-      setEdit(false); p.prof = C.makeProfile(id);
+      p.prof = C.makeProfile(id); p.fit = true;
       var P = C.preset(id);
       if (P.layo || P.place === 'frame' || P.cat !== 'base') p.lay = C.layFor(id);
       else { var lt = P.lay; if (lt === 'edges' || p.lay.type === 'edges' || p.lay.type === 'panel') p.lay.type = lt; }
+      C.heal(p, shopArg()); setView('front');
     }
     sel = -1; view = null; renderAll();
     if (window.innerWidth < 1000) $('cSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1974,7 +2509,7 @@
         '<button type="button" class="btn btn-sm ico" aria-label="Удалить ' + esc(L.name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>';
       var bs = li.querySelectorAll('button');
       bs[0].addEventListener('click', function () {
-        pushHist(); var c = cur(), wasFrame = c.prof.place === 'frame'; c.prof = C.clone(L.prof); c.prof.libId = L.id; c.prof.name = L.name;
+        pushHist(); setEdit(false); var c = cur(), wasFrame = c.prof.place === 'frame'; c.prof = C.clone(L.prof); c.prof.libId = L.id; c.prof.name = L.name;
         if (c.prof.place === 'frame') c.lay.type = 'panel'; else if (c.prof.place === 'edge') c.lay.type = 'edges'; else if (wasFrame || c.lay.type === 'panel' || c.lay.type === 'edges') c.lay.type = 'frame';
         sel = -1; view = null; renderAll(); toast('Взят профиль «' + L.name + '»');
       });
@@ -2005,7 +2540,6 @@
     ml_rect: ML, ml_round: ML, ml_chamf: ML, ml_double: Object.assign({}, ML, { f: 'От края до первой рейки', g: 'Между рейками' }), ml_panel: Object.assign({}, ML, { g: 'От рейки до филёнки', d: 'Глубина филёнки' }),
     fr_pocket: { f: 'От края до выборки', h: 'Глубина выборки', e: 'Скругление кромки' }, fr_glass: { f: 'Рамка (от края до выреза)', b: 'Ширина четверти', q: 'Глубина четверти' },
     pk_rect: {} };
-  var PRM_HIDE = { fr_glass: { h: 1 } };
   var PRM_HINT = { v: { angle: 'Обычно 90°' }, ball: { h: 'Не больше половины ширины' }, flute: { h: 'Не больше половины ширины' }, dove: { angle: 'Насколько стенки расходятся книзу' },
     fr_ogee: { e: '0 = острая кромка', f: 'Плоская часть рамки' }, fr_slope: { e: '0 = острая кромка' }, fr_double: { e: '0 = острая кромка' }, fr_vslope: { angle: 'Ширина фаски = глубина × тангенс половины угла' } };
   // радиус внутреннего угла: стоит рядом с размерами фрезеровки, есть у всех рамок и выборок
@@ -2042,10 +2576,9 @@
     if (pr.place === 'frame' && !pr.panel) pr.panel = C.panelOf(pr);
     if (pr.kind === 'pk_handle') PRM_LABELS.rect = { w: 'Ширина углубления', h: 'Глубина углубления' }; else delete PRM_LABELS.rect;
     if (pr.kind === 'custom') {
-      var m = C.metrics(pr);
-      box.innerHTML = '<p class="hint f wide">Свой профиль правится на разрезе: двигайте точки, задайте точные числа в полях под разрезом. Сейчас ширина ' + C.nf(m.width) + ' мм, глубина ' + C.nf(m.depth) + ' мм.</p>' + radFields();
+      box.innerHTML = radFields();
     } else {
-      box.innerHTML = Object.keys(pr.prm).filter(function (k) { return !(PRM_HIDE[C.shapeOf(pr.kind)] || {})[k]; }).map(function (k) {
+      box.innerHTML = Object.keys(pr.prm).filter(function (k) { return C.handles(p).some(function (h) { return h.key === k && h.k === 'x'; }); }).map(function (k) {
         var sk = C.shapeOf(pr.kind), D = C.PRM[k], l = (PRM_LABELS[sk] || {})[k] || D.l, h = (PRM_HINT[sk] || {})[k];
         return '<label class="f"><span>' + l + '</span><span class="unit" data-u="' + (D.u || 'мм') + '"><input class="inp" type="number" inputmode="decimal" data-p="' + k + '" value="' + pr.prm[k] + '" min="' + D.min + '" max="' + D.max + '" step="' + (D.int ? 1 : 0.5) + '"></span>' + (h ? '<small>' + h + '</small>' : '') + '</label>';
       }).join('') + radFields();
@@ -2136,7 +2669,6 @@
     if (frame) L.type = 'panel'; else if (L.type === 'panel') L.type = edge ? 'edges' : 'frame';
     var type = frame ? 'panel' : edge ? 'edges' : L.type, h = '';
     $('layType').hidden = frame;
-    $('layTitle').textContent = frame ? 'Филёнка и углы' : 'Где на детали';
     document.querySelectorAll('[data-lay]').forEach(function (b) {
       var isE = b.dataset.lay === 'edges'; b.disabled = edge ? !isE : isE;
       b.setAttribute('aria-pressed', String(b.dataset.lay === type));
@@ -2197,34 +2729,155 @@
   };
   var editing = false;
   function setEdit(on) {
-    editing = on; $('edTools').hidden = !on; ed.classList.toggle('look', !on); document.querySelector('.duo').classList.toggle('editing', on);
-    $('edit').setAttribute('aria-expanded', String(on)); $('edit').textContent = on ? 'Закончить правку' : 'Править разрез'; if (!on) sel = -1; view = null;
+    editing = on; if (on) setView('sec'); $('edTools').hidden = !on; ed.classList.toggle('look', !on); document.querySelector('.duo').classList.toggle('editing', on);
+    $('edit').setAttribute('aria-expanded', String(on)); $('edit').textContent = on ? 'Закончить правку точек' : 'Точки разреза вручную'; if (!on) sel = -1; view = null;
   }
-  $('edit').addEventListener('click', function () { setEdit(!editing); drawEditor(); renderInfo(); });
+  $('edit').addEventListener('click', function () { setEdit(!editing); drawEditor(); renderInfo(); if (editing) $('cSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   function setMode(m) {
     mode = m; document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
     $('edHint').textContent = HINTS[m]; ed.style.cursor = m === 'move' ? 'grab' : 'crosshair';
   }
   document.querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
-  function pushHist() { hist.u.push(JSON.stringify(cur().prof)); if (hist.u.length > 80) hist.u.shift(); hist.r = []; updHistBtns(); }
+  function snap() { return JSON.stringify([cur().prof, cur().lay]); }
+  function unsnap(s) { s = JSON.parse(s); cur().prof = s[0]; cur().lay = s[1]; }
+  function pushHist() { var s = snap(); if (hist.u[hist.u.length - 1] === s) return; hist.u.push(s); if (hist.u.length > 80) hist.u.shift(); hist.r = []; updHistBtns(); }
   function updHistBtns() { $('undo').disabled = !hist.u.length; $('redo').disabled = !hist.r.length; }
-  $('undo').addEventListener('click', function () { if (!hist.u.length) return; hist.r.push(JSON.stringify(cur().prof)); cur().prof = JSON.parse(hist.u.pop()); sel = -1; renderAll(); });
-  $('redo').addEventListener('click', function () { if (!hist.r.length) return; hist.u.push(JSON.stringify(cur().prof)); cur().prof = JSON.parse(hist.r.pop()); sel = -1; renderAll(); });
+  $('undo').addEventListener('click', function () { if (!hist.u.length) return; while (hist.u.length > 1 && hist.u[hist.u.length - 1] === snap()) hist.u.pop(); hist.r.push(snap()); unsnap(hist.u.pop()); if (cur().prof.kind !== 'custom' || cur().prof.blocks) setEdit(false); sel = -1; renderAll(); });
+  $('redo').addEventListener('click', function () { if (!hist.r.length) return; hist.u.push(snap()); unsnap(hist.r.pop()); sel = -1; renderAll(); });
   $('sym').addEventListener('click', function () { var p = cur(); if (p.prof.place !== 'groove') { toast(p.prof.place === 'frame' ? 'Разрез от края идёт от кромки к центру: симметрии нет' : 'У кромки симметрии нет'); return; } pushHist(); C.symmetric(p.prof); sel = -1; renderAll(); toast('Правая половина повторяет левую'); });
   $('flip').addEventListener('click', function () { var p = cur(); if (p.prof.place !== 'groove') { toast(p.prof.place === 'frame' ? 'Разрез от края отразить нельзя' : 'Кромку отразить нельзя'); return; } pushHist(); C.flipProf(p.prof); sel = -1; renderAll(); });
 
   var edBox = null;
   function drawEditor() {
     var F = fitCanvas(ed), p = cur(); edBox = F;
-    if (!view) view = fitView(p, F.w, F.h, true);
-    drawSection(F.c, p, { x: 0, y: 0, w: F.w, h: F.h }, { view: view, grid: true, dims: true, handles: editing, tool: editing, sel: sel, numbers: true });
-    var m = C.metrics(p.prof);
     $('secTitle').textContent = (st.list.length > 1 ? (st.list.indexOf(p) + 1) + '. ' : '') + C.fullName(p.prof);
-    $('secSub').textContent = p.prof.place === 'frame' ? 'от края ' + C.nf(m.width) + ' · глубина ' + C.nf(m.depth) + ' мм' : (p.prof.place === 'edge' ? 'кромка ' : 'ширина ') + C.nf(m.width) + ' · глубина ' + C.nf(m.depth) + ' мм';
+    if (F.w < 2) { renderPt(); return; }
+    var m = C.metrics(p.prof), hs = editing ? [] : C.handles(p).filter(function (h) { return h.k !== 'x'; });
+    if (hs.length || !editing) { drawHandles(F, p, hs, m); if (!hs.length) label(F.c, 12, 18, (p.prof.place === 'frame' ? 'от края ' : 'ширина ') + C.nf(m.width) + ', глубина ' + C.nf(m.depth) + ' мм', DARK, 13, 'left'); }
+    else { $('hds').innerHTML = ''; if (!view) view = fitView(p, F.w, F.h, true); drawSection(F.c, p, { x: 0, y: 0, w: F.w, h: F.h }, { view: view, grid: editing, dims: true, handles: editing, tool: editing, sel: sel, numbers: editing }); }
     $('edHint').textContent = (p.prof.place === 'frame' ? 'Разрез от края фасада: слева кромка, вправо к центру. Последняя точка начинает филёнку. ' : '') + HINTS[mode];
     ed.setAttribute('aria-label', 'Разрез: ' + C.profName(p.prof) + ', ширина ' + C.nf(m.width) + ' мм, глубина ' + C.nf(m.depth) + ' мм');
     renderPt();
   }
+  // Разрез с размерами-полями: число правится прямо на чертеже.
+  var HW = 76, HH = 42;
+  function drawHandles(F, p, hs, m) {
+    C.sync(p);
+    var fr = p.prof.place === 'frame', cps = C.copies(p.prof), mid = cps[Math.floor((cps.length - 1) / 2)] || cps[0], b0 = C.basePts(p.prof), off = mid && p.prof.place === 'groove' ? mid[0][0] - b0[0][0] : 0;
+    var xs = [], ys = [0]; (cps.length ? cps : [b0]).forEach(function (c) { C.flatten(c).forEach(function (q) { xs.push(q[0]); ys.push(q[1]); }); });
+    var a = fr ? 0 : Math.min.apply(null, xs), b = fr ? m.width : Math.max.apply(null, xs), up = Math.max(0, -Math.min.apply(null, ys)), W = F.w, H = F.h;
+    if (!fr && p.prof.place === 'groove') { var pad = Math.max(3, (b - a) * 0.25); a -= pad; b += pad; } else if (!fr) a -= Math.max(6, (b - a) * 0.4);
+    var H1 = hs.filter(function (h) { return h.k === 'h'; }).sort(function (x, y) { return (x.a + x.b) - (y.a + y.b); }), V1 = hs.filter(function (h) { return h.k === 'v'; });
+    // пересекающиеся размеры на разных уровнях
+    var lev = []; H1.slice().sort(function (x, y) { return (x.b - x.a) - (y.b - y.a); }).forEach(function (h) { var k = 0; while ((lev[k] || []).some(function (z) { return z.a < h.b - 0.01 && z.b > h.a + 0.01; })) k++; (lev[k] = lev[k] || []).push(h); h.lev = k; });
+    var L = 40, R = V1.length ? HW + 34 : 20, rows = 1, sc, ox, X, top, place;
+    for (var pass = 0; pass < 3; pass++) {
+      top = H1.length ? 8 + rows * (HH + 5) + 14 + lev.length * 14 : 16;
+      sc = Math.min((W - L - R) / (b - a), (H - top - 26) / (p.t + up), 24);
+      ox = L + (W - L - R - (b - a) * sc) / 2 - a * sc; X = function (x) { return ox + x * sc; };
+      var ends = []; place = {}; rows = 1;
+      H1.forEach(function (h) { var c = X((h.a + h.b) / 2 + off), x0 = Math.max(4, Math.min(W - HW - 4, c - HW / 2)), r = 0; while (ends[r] != null && x0 < ends[r] + 4 && ends[r] + 4 - x0 > 26) r++; if (ends[r] != null) x0 = Math.max(x0, ends[r] + 4); if (x0 > W - HW - 4) { r++; x0 = W - HW - 4; } ends[r] = x0 + HW; place[h.key] = [x0, r]; rows = Math.max(rows, r + 1); });
+    }
+    var y0 = top + up * sc + Math.max(0, (H - top - 26 - (p.t + up) * sc) / 2), Y = function (y) { return y0 + y * sc; };
+    view = { sc: sc, cx: (W / 2 - ox) / sc, cy: (H / 2 - y0) / sc };
+    drawSection(F.c, p, { x: 0, y: 0, w: W, h: H }, { view: view, tool: false });
+    view = null;
+    var c = F.c, topY = Y(0) - up * sc; c.save(); c.strokeStyle = c.fillStyle = DARK.ink; c.lineWidth = 1;
+    H1.forEach(function (h) {
+      var y = topY - 10 - h.lev * 14, xa = X(h.a + off), xb = X(h.b + off), q = place[h.key], cx = Math.max(q[0] + 8, Math.min(q[0] + HW - 8, (xa + xb) / 2));
+      c.globalAlpha = 0.5; c.beginPath(); c.moveTo(xa, topY - 2); c.lineTo(xa, y - 4); c.moveTo(xb, topY - 2); c.lineTo(xb, y - 4); c.moveTo((xa + xb) / 2, y); c.lineTo(cx, 8 + q[1] * (HH + 5) + HH); c.stroke();
+      c.globalAlpha = 1; c.beginPath(); c.moveTo(xa, y); c.lineTo(xb, y); c.stroke(); if (xb - xa > 12) { arrow(c, xb, y, 0, 6); arrow(c, xa, y, Math.PI, 6); }
+    });
+    V1.forEach(function (h) {
+      var x = Math.min(W - HW - 18, X(h.x + off) + 14), ya = Y(h.a), yb = Y(h.b); if (yb < ya) { var z = ya; ya = yb; yb = z; }
+      c.globalAlpha = 0.5; c.beginPath(); c.moveTo(X(h.x + off), ya); c.lineTo(x + 4, ya); c.moveTo(X(h.x + off), yb); c.lineTo(x + 4, yb); c.stroke();
+      c.globalAlpha = 1; c.beginPath(); c.moveTo(x, ya); c.lineTo(x, yb); c.stroke(); if (yb - ya > 12) { arrow(c, x, yb, Math.PI / 2, 6); arrow(c, x, ya, -Math.PI / 2, 6); }
+      place[h.key] = [x + 10, null, Math.max(topY + 2, Math.min(H - HH - 4, (ya + yb) / 2 - HH / 2))];
+    });
+    c.restore();
+    label(c, 14, H - 11, fr ? 'край фасада' : 'толщина ' + C.nf(p.t), DARK, 11, 'left'); if (fr) label(c, W - 34, H - 11, 'к центру', DARK, 11);
+    var box = $('hds'), sig = p.id + p.prof.kind + hs.map(function (h) { return h.key; }).join();
+    if (box.dataset.sig !== sig || !box.children.length) {
+      box.dataset.sig = sig; box.innerHTML = '';
+      hs.forEach(function (h) {
+        var D = C.PRM[h.key], el = document.createElement('label'); el.className = 'hd'; el.dataset.h = h.key;
+        el.innerHTML = '<span></span><input type="number" inputmode="decimal" step="0.5" min="' + D.min + '" max="' + D.max + '">';
+        var inp = el.lastChild;
+        inp.addEventListener('focus', function () { pushHist(); inp.select(); });
+        inp.addEventListener('input', function () { var v = parseFloat(inp.value); if (isFinite(v) && v >= D.min && v <= D.max) { cur().prof.prm[h.key] = v; syncToolFromPrm(); upd2(); renderKnobs(); renderLive(); } });
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
+        inp.addEventListener('blur', function () { if (!inp.isConnected) return; inp.value = cur().prof.prm[h.key]; if (softTools()) { renderPrm(); renderLive(); } });
+        box.appendChild(el);
+      });
+    }
+    hs.forEach(function (h) { var el = box.querySelector('[data-h="' + h.key + '"]'), q = place[h.key], inp = el.lastChild; el.style.left = q[0] + 'px'; el.style.top = (q[1] == null ? q[2] : 8 + q[1] * (HH + 5)) + 'px'; el.firstChild.textContent = h.l; inp.setAttribute('aria-label', h.l + ', мм'); if (document.activeElement !== inp) inp.value = p.prof.prm[h.key]; });
+  }
+  // Число изменили, прежняя фреза не подходит: меняем фрезу, сам размер не трогаем.
+  function softTools() {
+    var p = cur(), n = C.warnings(p).length; if (!n) return false;
+    var q = C.autoTools(C.clone(p), shopArg()); if (JSON.stringify(q.prof.prm) !== JSON.stringify(p.prof.prm) || C.warnings(q).length >= n) return false;
+    p.prof = q.prof; toast('Фреза подобрана под новый размер'); return true;
+  }
+  function setView(v) { document.querySelector('.duo').dataset.view = v; document.querySelectorAll('[data-view][aria-pressed]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); }); }
+  document.querySelectorAll('.vtabs [data-view]').forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); drawEditor(); renderInfo(); }); });
+
+  // ---------- простые выборы
+  function renderKnobs() {
+    var box = $('knobs'), K = C.knobs(cur()), act = document.activeElement, keep = act && act.dataset && act.dataset.kn ? [act.dataset.kn, act.dataset.v] : null; box.innerHTML = '';
+    K.forEach(function (k) {
+      var d = document.createElement('div'); d.className = 'knob' + (k.opts[0][3] ? ' pic' : ''); d.innerHTML = '<span id="k_' + k.id + '">' + k.label + '</span><div class="chips" role="group" aria-labelledby="k_' + k.id + '"></div>';
+      k.opts.forEach(function (o) {
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.kn = k.id; b.dataset.v = o[0]; b.innerHTML = (o[3] ? '<svg viewBox="' + o[3].vb + '" aria-hidden="true"><path class="b" d="' + o[3].line + o[3].close + '"/><path class="l" d="' + o[3].line + '"/></svg>' : '') + esc(o[1]) + (o[2] ? '<small>' + esc(o[2]) + '</small>' : ''); b.setAttribute('aria-pressed', String(o[0] === k.cur));
+        b.addEventListener('click', function () { pushHist(); C.setKnob(cur(), k.id, o[0], shopArg()); setView(/^(depth|bit|edge)$/.test(k.id) ? 'sec' : 'front'); renderKnobs(); renderPrm(); renderLay(); renderLive(); });
+        d.lastChild.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    if (keep) { var f = box.querySelector('[data-kn="' + keep[0] + '"][data-v="' + keep[1] + '"]'); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  // ---------- свой профиль из частей
+  function renderOwn() {
+    var pr = cur().prof, own = pr.kind === 'custom', B = pr.blocks; $('own').hidden = !own; $('mkOwn').hidden = own || pr.place === 'edge' || C.isMold(pr) || C.shapeOf(pr.kind) === 'fr_glass' || C.shapeOf(pr.kind) === 'wave'; if (!own) return;
+    $('ownNew').hidden = !!B || pr.place === 'edge'; $('blkAdd').hidden = !B;
+    $('ownH').textContent = !B ? 'Этот профиль нарисован точками. Правьте их в «Точной настройке» или соберите заново из частей.' : pr.place === 'frame' ? 'По порядку от края фасада к центру.' : 'От лица до середины канавки. Вторая половина такая же.';
+    var ul = $('blk'); ul.innerHTML = ''; if (!B) return;
+    function redo() { C.setBlocks(pr, B); view = null; renderLive(); }
+    B.forEach(function (b, i) {
+      var D = C.BLOCKS[b.t], li = document.createElement('li');
+      li.innerHTML = '<b>' + D.n + '</b>' + ['w', 'h'].map(function (k) { return D[k] == null ? '<span></span>' : '<label class="f"><span>' + (k === 'w' ? 'Ширина' : 'Глубина') + '</span><input class="inp" data-k="' + k + '" type="number" inputmode="decimal" min="0.5" max="600" step="0.5" value="' + b[k] + '"></label>'; }).join('') +
+        '<button type="button" class="x" ' + (/slope|ogee|cove|bump|step/.test(b.t) ? '' : 'disabled ') + 'aria-label="' + (b.up ? 'Идёт вверх, сделать вниз' : 'Идёт вниз, сделать вверх') + '" title="Вниз или вверх"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (b.up ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') + '"/></svg></button>' +
+        '<button type="button" class="x" aria-label="Убрать: ' + D.n + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      li.querySelectorAll('input').forEach(function (el) {
+        el.addEventListener('focus', function () { pushHist(); el.select(); setView('sec'); drawEditor(); });
+        el.addEventListener('input', function () { var v = parseFloat(el.value); if (isFinite(v) && v >= 0.5 && v <= 600) { b[el.dataset.k] = v; redo(); } });
+        el.addEventListener('blur', function () { el.value = b[el.dataset.k]; });
+      });
+      var bs = li.querySelectorAll('button');
+      bs[0].addEventListener('click', function () { pushHist(); b.up = !b.up; redo(); renderOwn(); });
+      bs[1].addEventListener('click', function () { if (B.length < 2) { toast('Оставьте хотя бы одну часть'); return; } pushHist(); B.splice(i, 1); redo(); renderOwn(); });
+      ul.appendChild(li);
+    });
+    document.querySelectorAll('#blkAdd button').forEach(function (b) { b.hidden = b.dataset.b === 'edge' && (pr.place !== 'frame' || B.some(function (x) { return x.t === 'edge'; })); });
+  }
+  Object.keys(C.BLOCKS).forEach(function (k) {
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.b = k; b.textContent = '+ ' + C.BLOCKS[k].n;
+    b.addEventListener('click', function () { var pr = cur().prof, x = { t: k, w: C.BLOCKS[k].w, h: C.BLOCKS[k].h }; pushHist(); if (k === 'edge') pr.blocks.unshift(x); else pr.blocks.push(x); C.setBlocks(pr, pr.blocks); view = null; setView('sec'); renderOwn(); renderLive(); });
+    $('blkAdd').appendChild(b);
+  });
+  $('mkOwn').addEventListener('click', function () { pickTile(cur().prof.place === 'frame' ? 'custom_frame' : 'custom'); });
+  $('ownNew').addEventListener('click', function () { pushHist(); var pr = cur().prof; setEdit(false); C.setBlocks(pr, pr.place === 'frame' ? [{ t: 'flat', w: 60 }, { t: 'ogee', w: 20, h: 6 }] : [{ t: 'step', h: 4 }, { t: 'flat', w: 4 }]); renderAll(); });
+
+  // фрезы, которые есть в цехе
+  [['shF', 'flat'], ['shB', 'ball']].forEach(function (a) {
+    var el = $(a[0]); el.value = shop[a[1]].join(', ');
+    el.addEventListener('change', function () {
+      shop[a[1]] = (el.value.replace(/(\d),(\d)(?!\d)/g, function (m, x, y) { return y === '5' && !/,\s/.test(el.value) ? x + '.' + y : m; }).match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(function (d) { return d >= 1 && d <= 100; });
+      el.value = shop[a[1]].join(', '); try { localStorage.setItem('aivoChpuShop', JSON.stringify(shop)); } catch (e) {}
+      pushHist(); C.heal(cur(), shopArg()); renderAll(); toast('Фрезы подобраны из ваших');
+    });
+  });
+
   function toMm(px, py) { return { x: view.cx + (px - edBox.w / 2) / view.sc, y: view.cy + (py - edBox.h / 2) / view.sc }; }
   function toPx(x, y) { return { x: edBox.w / 2 + (x - view.cx) * view.sc, y: edBox.h / 2 + (y - view.cy) * view.sc }; }
   function snapV(v) { var s = parseFloat($('snap').value) || 1; return Math.round(v / s) * s; }
@@ -2254,7 +2907,8 @@
   }
   function ensureCustom() {
     var p = cur().prof;
-    if (p.kind !== 'custom') { C.toCustom(p); p.libId = null; renderGallery(); renderPrm(); toast('Профиль стал своим: правьте точки'); }
+    if (p.blocks) { delete p.blocks; renderOwn(); }
+    if (p.kind !== 'custom') { C.toCustom(p); p.libId = null; renderGallery(); renderPrm(); renderOwn(); renderKnobs(); toast('Профиль стал своим: правьте точки'); }
     return p;
   }
   ed.addEventListener('pointerdown', function (e) {
@@ -2333,7 +2987,7 @@
     $('ptR').disabled = !nxt;
     if (document.activeElement !== $('ptR')) { var A = nxt && q[2] ? C.arc(q, nxt, q[2]) : null; $('ptR').value = A ? Math.round(A.r * 100) / 100 : ''; }
   }
-  ['ptX', 'ptY', 'ptR'].forEach(function (id) { $(id).addEventListener('focus', function () { pushHist(); }); });
+  ['ptX', 'ptY', 'ptR'].forEach(function (id) { $(id).addEventListener('focus', function () { pushHist(); }); $(id).addEventListener('input', function () { if (cur().prof.blocks) { delete cur().prof.blocks; renderOwn(); } }); });
   $('ptX').addEventListener('input', function () { var v = parseFloat(this.value), pr = cur().prof; if (isFinite(v) && sel >= 0) { pr.pts[sel][0] = v; C.constrain(pr); renderLiveFast(); } });
   $('ptY').addEventListener('input', function () { var v = parseFloat(this.value), pr = cur().prof; if (isFinite(v) && v >= 0 && sel >= 0) { pr.pts[sel][1] = v; C.constrain(pr); renderLiveFast(); } });
   $('ptR').addEventListener('input', function () {
@@ -2347,7 +3001,7 @@
   // фаска или скругление угла в выбранной точке; новое число сразу меняет только что сделанный срез
   var cutLast = null;
   function cutDo(kind) {
-    var pr = cur().prof, sz = parseFloat($('cutS').value), before = JSON.stringify(pr), i = sel;
+    var pr = cur().prof, sz = parseFloat($('cutS').value), before = snap(), i = sel; if (sz > 0) delete pr.blocks;
     if (!(sz > 0)) { toast('Впишите размер среза, мм'); return; }
     var r = C.cutCorner(pr, i, kind, sz);
     if (r.err) { toast(r.err === 'arc' ? 'Рядом дуга: сначала сделайте её прямой кнопкой «Дуга»' : 'Здесь нет угла: линия прямая'); return; }
@@ -2360,17 +3014,25 @@
   $('cutR').addEventListener('click', function () { cutDo('round'); });
   $('cutS').addEventListener('input', function () {
     var c = cutLast, p = cur(), v = parseFloat(this.value); if (!c || !(v > 0) || c.id !== p.id || JSON.stringify(p.prof.pts) !== c.after) return;
-    p.prof = JSON.parse(c.before); var r = C.cutCorner(p.prof, c.i, c.kind, v); sel = r.at; c.after = JSON.stringify(p.prof.pts); renderLive();
+    unsnap(c.before); delete p.prof.blocks; var r = C.cutCorner(p.prof, c.i, c.kind, v); sel = r.at; c.after = JSON.stringify(p.prof.pts); renderLive();
   });
 
   // ---------- вывод
   var warnIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1.8 15 14H1z" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 12v.01" stroke-linecap="round"/></svg>';
   function renderInfo() {
     var p = cur();
-    $('warns').innerHTML = C.warnings(p).map(function (w) { return '<div class="warn">' + warnIcon + '<span>' + esc(w) + '</span></div>'; }).join('');
-    var f = C.front(p), L = C.millLength(p);
+    var W = C.warnings(p);
+    $('warns').innerHTML = W.map(function (w) { return '<div class="warn">' + warnIcon + '<span>' + esc(w) + '</span></div>'; }).join('') + (W.length ? '<button type="button" class="btn btn-sm btn-primary" id="heal">Исправить</button>' : '');
+    if (W.length) $('heal').addEventListener('click', function () {
+      var q = C.heal(C.clone(p), shopArg()), left = C.warnings(q).length; if (left >= W.length) { toast('Само не исправить: измените числа по подсказке'); return; }
+      pushHist(); p.prof = q.prof; p.lay = q.lay; p.fit = q.fit; sel = -1; view = null; renderAll(); toast(left ? 'Исправлено частично, посмотрите подсказку' : 'Исправлено');
+    });
+    var q = shown(), f = C.front(q), L = C.millLength(q);
+    $('fitn').hidden = !q.fitted; if (q.fitted) $('fitn').textContent = 'Под размер ' + C.sizeText(q) + ' подогнано: ' + q.fitted + '.';
     $('facts').textContent = f.facts.join('. ') + (L > 0 ? '. Фрезеровка около ' + C.nf(L / 1000) + ' м на деталь.' : '');
-    var F = fitCanvas($('fr')); drawFront(F.c, p, { x: 6, y: 6, w: F.w - 12, h: F.h - 12 });
+    $('toolSum').textContent = (C.isPocket(p.prof) ? '' : C.toolShort(p.prof.tool)) + (p.prof.place === 'frame' && p.prof.tool2 && (C.metrics(p.prof).field > 0.01 || C.shapeOf(p.prof.kind) === 'fr_raise') ? (C.isPocket(p.prof) ? '' : ', ') + C.toolShort(p.prof.tool2) : '') + (p.prof.place === 'frame' && p.prof.tool3 && p.prof.tool3.on ? ', углы Ø' + C.nf(p.prof.tool3.d) : '');
+    $('frCap').textContent = C.sizeText(q) + ' мм';
+    var F = fitCanvas($('fr')); if (F.w > 2) drawFront(F.c, q, { x: 10, y: 10, w: F.w - 20, h: F.h - 40 }, { clean: true });
     updHistBtns();
     upd2();
   }
@@ -2383,7 +3045,7 @@
   var fastT = 0;
   function renderLiveFast() { drawEditor(); clearTimeout(fastT); fastT = setTimeout(function () { renderList(); renderInfo(); save(); }, 120); }
   function renderLive() { drawEditor(); renderList(); renderInfo(); save(); }
-  function renderAll() { fillForm(); renderGallery(); renderPrm(); renderLay(); renderLive(); }
+  function renderAll() { fillForm(); renderGallery(); renderKnobs(); renderOwn(); renderPrm(); renderLay(); renderLive(); }
 
   [['oName', 'name'], ['oDate', 'date'], ['oPhone', 'phone'], ['oNote', 'note']].forEach(function (a) {
     $(a[0]).value = st.order[a[1]] || '';
@@ -2409,12 +3071,12 @@
     return y + 52 - y0;
   }
   function posBlock(ctx, pos, i, y, draw) {
-    var y0 = y, d = C.describe(pos, i), w = CW - 2 * PAD;
+    var y0 = y, d = C.describe(pos, i), w = CW - 2 * PAD, fits = C.expand(pos).slice(1).filter(function (q) { return q.fitted; }), more0 = pos.more; pos = C.fit(pos);
     if (draw) { ctx.fillStyle = '#d5d9e0'; ctx.fillRect(PAD, y, w, 2); }
     y += 26; ctx.font = '700 34px ' + FONT;
     wrap(ctx, d.title, w).forEach(function (l) { if (draw) { ctx.fillStyle = '#10141c'; ctx.fillText(l, PAD, y + 34); } y += 44; });
     // разрез крупно
-    var isFr = pos.prof.place === 'frame', szNote = (pos.more || []).length ? '. Показан ' + C.sizeText(pos) + ', остальные в списке' : '';
+    var isFr = pos.prof.place === 'frame', szNote = (more0 || []).length ? '. Показан ' + C.sizeText(pos) + ', остальные в списке' : '';
     ctx.font = '600 22px ' + FONT; if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText(isFr ? 'Разрез от края фасада к центру (половина), размеры от края, мм' : 'Разрез (вид с торца), мм', PAD, y + 24); } y += 36;
     var sh = 460;
     if (draw) { ctx.save(); ctx.scale(2, 2); drawSection(ctx, pos, { x: PAD / 2, y: y / 2, w: w / 2, h: sh / 2 }, { dims: true, paper: true, grid: true, numbers: true, fs: 12 }); ctx.restore(); ctx.strokeStyle = '#d5d9e0'; ctx.lineWidth = 2; ctx.strokeRect(PAD, y, w, sh); }
@@ -2429,6 +3091,15 @@
       ctx.fillStyle = '#4a5363'; ctx.font = '500 20px ' + FONT; ctx.fillText('3D, для наглядности', bx + 10, y + fh - 12);
     }
     y += fh + 16;
+    // фасады, где рамку пришлось подогнать: у каждого свой рисунок
+    if (fits.length) {
+      ctx.font = '600 22px ' + FONT; if (draw) { ctx.fillStyle = '#4a5363'; ctx.fillText('Подогнаны под размер', PAD, y + 24); } y += 36;
+      for (var fi = 0; fi < fits.length; fi += 2) {
+        if (draw) fits.slice(fi, fi + 2).forEach(function (q, k) { ctx.save(); ctx.scale(2, 2); drawFront(ctx, q, { x: PAD / 2 + k * w / 4, y: y / 2, w: w / 4 - 6, h: 170 }, { paper: true, fs: 11 }); ctx.restore(); });
+        y += 350;
+      }
+      y += 8;
+    }
     ctx.font = '400 26px ' + FONT;
     d.lines.forEach(function (l) {
       wrap(ctx, l, w - 24).forEach(function (s, k) {
@@ -2582,7 +3253,7 @@
   }
   function d3Fail(t) { $('d3Msg').hidden = false; $('d3Msg').textContent = t; ['d3Spin', 'd3Reset', 'd3Light'].forEach(function (id) { $(id).disabled = true; }); }
   function open3d() {
-    var dl = $('dlg3'), pos = cur(); d3.pos = pos;
+    var dl = $('dlg3'), pos = shown(); d3.pos = pos;
     if (dl.showModal) dl.showModal(); else dl.setAttribute('open', '');
     $('d3T').textContent = 'Фасад в 3D: ' + C.fullName(pos.prof);
     $('d3Msg').hidden = false; $('d3Msg').textContent = 'Строим фасад…';
@@ -2632,7 +3303,9 @@
 
   var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { view = null; drawEditor(); renderInfo(); }, 80); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawEditor(); });
-  setMode('move'); setEdit(false);
+  setMode('move'); setView('front'); setEdit(false);
+  try { $('fine').open = localStorage.getItem('aivoChpuFine') === '1'; } catch (e) {}
+  $('fine').addEventListener('toggle', function () { try { localStorage.setItem('aivoChpuFine', this.open ? '1' : '0'); } catch (e) {} });
   renderAll();
 })();
 </script>
