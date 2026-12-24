@@ -12,6 +12,7 @@ import {
   isDarkTheme, setAutoRotate, setNeedsRender
 } from './state.js';
 import { STAGES, hardwareBySteps } from './order.js';
+import { askConfirm } from './dialog.js';
 
 let _startSmoothZoom = null;
 let _updateSheet = null;
@@ -30,6 +31,8 @@ let _links = null;
 let stageOf = new Map();     // id детали -> этап
 let hardwareAt = new Map();  // id детали -> крепёж этого шага
 let _onStop = null;
+let _projectId = null, _mark = null;
+let marked = new Set();      // что отметила сама сборка: только эти отметки снимает «Назад»
 
 export function initAssembly(deps) {
   _startSmoothZoom = deps.startSmoothZoom;
@@ -47,16 +50,77 @@ export function initAssembly(deps) {
   _links = deps.links || (() => []);
   _onStart = deps.onStart || function(){};
   _onStop = deps.onStop || function(){};
+  _projectId = deps.projectId || (() => null);
+  _mark = deps.mark || (() => false);
 }
 
-export function toggleAssembly() {
+// === Место, где остановились: своё у каждого проекта (и у отдельно показанного модуля) ===
+const KEY = 'aivoAsm:';
+const placeKey = () => { const id = _projectId(); return id ? KEY + id + ':' + (isolatedModule || '') : null; };
+function readPlace() {
+  try { return JSON.parse(localStorage.getItem(placeKey()) || 'null'); } catch (e) { return null; }
+}
+function savePlace() {
+  const k = placeKey(), p = assemblyOrder[assemblyIndex];
+  if (!k || !p) return;
+  try {
+    if (assemblyIndex === 0) localStorage.removeItem(k);
+    else localStorage.setItem(k, JSON.stringify({ part: p.id, marked: [...marked] }));
+  } catch (e) {}
+}
+function forgetPlace() { try { localStorage.removeItem(placeKey()); } catch (e) {} }
+// «Снять отметки»: сборка этого проекта начинается заново.
+export function resetAssemblyPlace(project) {
+  const id = project || _projectId();
+  if (id === _projectId()) marked.clear();
+  if (!id) return;
+  try { Object.keys(localStorage).filter(k => k.startsWith(KEY + id + ':')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+}
+
+// Кнопка «Сборка»: продолжить с места остановки или пройти с начала.
+export async function openAssembly() {
+  if (assemblyMode) { toggleAssembly(); return; }
+  buildAssemblyOrder();
+  const place = readPlace(), at = place ? assemblyOrder.findIndex(p => p.id === place.part) : -1;
+  marked = new Set();
+  if (at > 0) {
+    const go = await askConfirm('В прошлый раз остановились на шаге ' + (at + 1) + ' из ' + assemblyOrder.length + '.',
+      { ok: 'Продолжить', cancel: 'С начала', dismiss: null });
+    if (go === null || assemblyMode) return;
+    if (go) { marked = new Set(place.marked || []); toggleAssembly(at); return; }
+  }
+  toggleAssembly();
+}
+// «Дальше»: деталь поставлена — отмечаем её собранной.
+export function assemblyNext() {
+  const p = assemblyOrder[assemblyIndex];
+  if (!p) return;
+  stopAssemblyPlay();
+  const last = assemblyIndex >= assemblyOrder.length - 1;
+  if (_mark(p.id, true)) marked.add(p.id);
+  if (last) { forgetPlace(); toggleAssembly(); return; }
+  setAssemblyIndex(assemblyIndex + 1);
+  savePlace();
+  updateAssemblyStep();
+}
+export function assemblyBack() {
+  if (assemblyIndex <= 0) return;
+  stopAssemblyPlay();
+  setAssemblyIndex(assemblyIndex - 1);
+  const p = assemblyOrder[assemblyIndex];
+  if (marked.delete(p.id)) _mark(p.id, false);
+  savePlace();
+  updateAssemblyStep();
+}
+
+export function toggleAssembly(from) {
   setAssemblyMode(!assemblyMode);
   document.getElementById('assembleBtn').classList.toggle('active', assemblyMode);
   document.getElementById('assemblyOverlay').classList.toggle('active', assemblyMode);
   if (assemblyMode) {
     _onStart();
     buildAssemblyOrder();
-    setAssemblyIndex(0);
+    setAssemblyIndex(from > 0 ? from : 0);
     setAssemblyPrevIndex(-1);
     updateAssemblyStep();
     setAutoRotate(false);

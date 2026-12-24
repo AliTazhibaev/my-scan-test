@@ -4,13 +4,13 @@
 import {
   selectedId, setSelectedId, idMode, setIdMode,
   autoRotate, setAutoRotate, isSmoothZoom, setIsSmoothZoom,
-  assemblyOrder, assemblyIndex, setAssemblyIndex,
+  assemblyOrder,
   hiddenSet, scannedSet, blockMode, setBlockMode,
   assemblyMode
 } from './state.js';
 import { renderPartsList, showToast, closeDrawer, closeSheet, openDrawer } from './ui.js';
 import { startSmoothZoom } from './camera.js';
-import { toggleAssembly, toggleAssemblyPlay, updateAssemblyStep, openAssemblyCard } from './assembly.js';
+import { toggleAssembly, toggleAssemblyPlay, openAssembly, assemblyNext, assemblyBack, openAssemblyCard } from './assembly.js';
 
 export function initEvents(deps) {
   const {
@@ -77,7 +77,7 @@ export function initEvents(deps) {
   });
   document.getElementById('xrayBtn').addEventListener('click', toggleXray);
   document.getElementById('explodeBtn').addEventListener('click', toggleExplode);
-  document.getElementById('assembleBtn').addEventListener('click', toggleAssembly);
+  document.getElementById('assembleBtn').addEventListener('click', openAssembly);
   document.getElementById('resetProgressBtn').addEventListener('click', resetProgress);
   document.getElementById('printBtn').addEventListener('click', printSpecification);
   document.getElementById('statsBtn').addEventListener('click', showStats);
@@ -105,19 +105,10 @@ export function initEvents(deps) {
   document.querySelector('.id-mode-btn[data-mode="' + idMode + '"]')?.classList.add('active');
 
   // === Assembly navigation ===
-  document.getElementById('asmPrev').addEventListener('click', () => {
-    if (assemblyIndex <= 0) return;
-    setAssemblyIndex(assemblyIndex - 1);
-    updateAssemblyStep();
-  });
-  document.getElementById('asmNext').addEventListener('click', () => {
-    if (assemblyOrder.length === 0) return;
-    if (assemblyIndex >= assemblyOrder.length - 1) { toggleAssembly(); showToast('Сборка пройдена до конца'); return; }
-    setAssemblyIndex(assemblyIndex + 1);
-    updateAssemblyStep();
-  });
+  document.getElementById('asmPrev').addEventListener('click', assemblyBack);
+  document.getElementById('asmNext').addEventListener('click', assemblyNext);
   document.getElementById('asmPlay').addEventListener('click', toggleAssemblyPlay);
-  document.getElementById('asmClose').addEventListener('click', toggleAssembly);
+  document.getElementById('asmClose').addEventListener('click', () => toggleAssembly());
   document.getElementById('assemblyInfo').addEventListener('click', openAssemblyCard);
 
   // === Block Mode ===
@@ -200,15 +191,13 @@ export function initEvents(deps) {
       case 'ArrowLeft':
         if (assemblyMode && assemblyOrder.length > 0) {
           e.preventDefault();
-          setAssemblyIndex((assemblyIndex - 1 + assemblyOrder.length) % assemblyOrder.length);
-          updateAssemblyStep();
+          assemblyBack();
         }
         break;
       case 'ArrowRight':
         if (assemblyMode && assemblyOrder.length > 0) {
           e.preventDefault();
-          setAssemblyIndex((assemblyIndex + 1) % assemblyOrder.length);
-          updateAssemblyStep();
+          assemblyNext();
         }
         break;
       case ' ':

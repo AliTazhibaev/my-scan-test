@@ -29,9 +29,11 @@ export function askConfirm(text, options) {
   var cancelBtn = box.querySelector('.confirm-cancel');
   box.querySelector('.confirm-text').textContent = text;
   okBtn.textContent = options.ok || 'Да';
+  cancelBtn.textContent = options.cancel || 'Отмена';
+  var away = options.dismiss === undefined ? false : options.dismiss; // закрыли окно, ничего не выбрав
   okBtn.classList.toggle('danger', !!options.danger);
   box.classList.remove('hidden');
-  setTimeout(function () { cancelBtn.focus(); }, 0);
+  setTimeout(function () { (options.cancel ? okBtn : cancelBtn).focus(); }, 0);
 
   return new Promise(function (resolve) {
     function finish(value) {
@@ -44,9 +46,9 @@ export function askConfirm(text, options) {
     }
     function onOk() { finish(true); }
     function onCancel() { finish(false); }
-    function onBackdrop(e) { if (e.target === box) finish(false); }
+    function onBackdrop(e) { if (e.target === box) finish(away); }
     function onKey(e) {
-      if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
+      if (e.key === 'Escape') { e.stopPropagation(); finish(away); }
       if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); finish(true); }
     }
     okBtn.addEventListener('click', onOk);

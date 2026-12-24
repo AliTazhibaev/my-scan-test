@@ -19,7 +19,7 @@ import {
   startSmoothZoom, startSmoothZoomMany, animateSmoothZoom, deselectPart, flyToBox, boxOf, layoutChanged, isHomeView, invalidateVisibleCache,
   startRulerMode, stopRulerMode
 } from './src/camera.js';
-import { initAssembly } from './src/assembly.js';
+import { initAssembly, resetAssemblyPlace } from './src/assembly.js';
 import { assemblyPlan, fastenerLinks, hardwareOf, neighborsOf } from './src/order.js';
 import {
   initUI, showToast, escapeHtml, updateStats, updateSummary,
@@ -2205,6 +2205,7 @@ function resetProgress() {
     closeSheet();
     updateStats();
     renderPartsList();
+    resetAssemblyPlace();
     saveProjectProgress(currentProjectId, [], []).then(renderProjects);
     showToast("Отметки сняты");
   }
@@ -2324,6 +2325,16 @@ function toggleScannedManually(partId) {
   renderPartsList();
   setNeedsRender(true);
 }
+// Отметка из пошаговой сборки. true — если что-то изменилось.
+function markFromAssembly(id, on) {
+  if (document.body.classList.contains("view-only") || scannedSet.has(id) === on) return false;
+  if (on) scannedSet.add(id); else scannedSet.delete(id);
+  updateStats();
+  saveProgress();
+  if (_checklistOpen) renderChecklist();
+  if (on && scannedSet.size >= parts.length) { celebrate(true); showToast("Все детали собраны"); }
+  return true;
+}
 function handleChecklistScan(scanData) {
   var found = findPartByScan(parts, scannedSet, scanData, idMode);
   var foundPart = found ? found.part : null;
@@ -2374,6 +2385,7 @@ function resetChecklist() {
   updateStats();
   renderChecklist();
   renderPartsList();
+  resetAssemblyPlace();
   saveProjectProgress(currentProjectId, [], []).then(renderProjects);
   showToast("🔄 Чеклист сброшен");
   });
@@ -2669,6 +2681,7 @@ function renderProjects() {
         askConfirm("Удалить «" + (p.title || "проект") + "» из списка? Прогресс сборки этого проекта тоже удалится.", { ok: "Удалить", danger: true })
           .then(function(ok) {
             if (!ok) return;
+            resetAssemblyPlace(p.id);
             if (p.id === currentProjectId) currentProjectId = null;
             deleteProject(p.id).then(renderProjects);
           });
@@ -2877,6 +2890,8 @@ initAssembly({
   startSmoothZoom: startSmoothZoom,
   showEdgePart: _showEdgePart,
   plan: planAssembly,
+  projectId: function() { return currentProjectId; },
+  mark: markFromAssembly,
   links: getLinks,
   isHidden: function(id) { return hiddenSet.has(id); },
   onStart: function() { closeDrawer(); if (explodeActive) toggleExplode(); deselectPart(); closeSheet(); },
