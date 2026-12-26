@@ -264,6 +264,10 @@
     <div class="orders-head"><span class="section-title-accent" style="color:#ef4444">Заявки на удаление аккаунта</span></div>
     <div class="user-list" id="delReqList" style="margin-bottom:28px"></div>
   </div>
+  <div id="newBlock" style="display:none">
+    <div class="orders-head"><span class="section-title-accent">Новые пользователи (зарегистрировались сами) <span id="newCount"></span></span></div>
+    <div class="user-list" id="newList" style="margin-bottom:28px"></div>
+  </div>
   <div class="orders-head"><span class="section-title-accent">Аккаунты</span></div>
 
   <!-- USER LIST -->
@@ -598,7 +602,7 @@ async function doDeadline() {
     const uid = snap.docs[0].id;
     const update = deadline
       ? { expiresAt: firebase.firestore.Timestamp.fromDate(deadline), frozen: false }
-      : { expiresAt: firebase.firestore.FieldValue.delete(), frozen: false };
+      : { expiresAt: firebase.firestore.FieldValue.delete(), trial: firebase.firestore.FieldValue.delete(), frozen: false };
     await db.collection('users').doc(uid).set(update, { merge: true });
     closeModal('deadlineModal');
     toast('✅ Срок обновлён');
@@ -791,14 +795,20 @@ async function loadUsers() {
     let totalDevices = 0;
     let activeCount = 0;
     let expiredCount = 0;
+    let newHtml = '', newCount = 0;
+    // новые пользователи — сверху самые свежие
+    const born = d => { const c = d.data().createdAt; return c && c.toMillis ? c.toMillis() : 0; };
 
-    for (const doc of snap.docs) {
+    for (const doc of [...snap.docs].sort((a, b) => born(b) - born(a))) {
       const data = doc.data();
       const uid = doc.id;
       const email = data.email || uid.substring(0, 16) + '...';
       const limit = data.deviceLimit || 5;
       const frozen = data.frozen === true;
-      const dl = formatDeadline(data.expiresAt);
+      const trialEnd = data.trial && !data.expiresAt && data.createdAt ? data.createdAt.toMillis() + 86400000 : 0;
+      const dl = trialEnd
+        ? (trialEnd > Date.now() ? { text: 'Проба идёт', cls: 'badge-frozen' } : { text: 'Проба закончилась', cls: 'badge-expired', days: -1 })
+        : formatDeadline(data.expiresAt);
       const isAdmin = data.isAdmin || data.admin;
 
       // Get devices
@@ -828,36 +838,43 @@ async function loadUsers() {
         devHtml = '<div class="user-devices">';
         for (const d of devicesSnap.docs) {
           const dd = d.data();
-          const seen = dd.lastSeen ? new Date(dd.lastSeen.toDate()).toLocaleString('ru-RU') : dd.lastAccess ? new Date(dd.lastAccess.toDate()).toLocaleString('ru-RU') : '?';
+          const seen = dd.lastSeen && dd.lastSeen.toDate ? new Date(dd.lastSeen.toDate()).toLocaleString('ru-RU') : dd.lastAccess && dd.lastAccess.toDate ? new Date(dd.lastAccess.toDate()).toLocaleString('ru-RU') : '?';
           devHtml += '<div class="user-device">📱 ' + esc(dd.name || 'unknown') + ' — ' + esc(seen) +
-            ' <button class="dev-unlink" onclick="unlinkDevice(\'' + esc(uid) + '\',\'' + esc(d.id) + '\')">отвязать</button></div>';
+            ' <button class="dev-unlink" onclick="unlinkDevice(\'' + q(uid) + '\',\'' + q(d.id) + '\')">отвязать</button></div>';
         }
         devHtml += '</div>';
       }
 
+      const isNew = data.trial === true && !data.expiresAt;
+      const listStart = html.length;
       html += '<div class="user-card' + (frozen ? ' frozen' : '') + '">';
       html += '<div class="user-top">';
-      html += '<div class="user-email">' + email + (isAdmin ? ' <span style="color:var(--accent);font-size:11px">👑</span>' : '') + '</div>';
+      html += '<div class="user-email">' + esc(email) + (isAdmin ? ' <span style="color:var(--accent);font-size:11px">👑</span>' : '') + '</div>';
       html += statusBadge;
       html += '</div>';
       html += '<div class="user-meta">';
+      if (isNew && data.createdAt) html += '<span>🆕 ' + data.createdAt.toDate().toLocaleString('ru-RU') + '</span>';
       html += '<span>📱 ' + devCount + ' / ' + limit + ' устройств</span>';
       if (data.crewSeats) html += '<span>🔗 По ссылке, до ' + (+data.crewSeats) + ' человек на проект</span>';
       html += '</div>';
       html += devHtml;
       html += '<div class="user-actions">';
-      html += '<button class="btn btn-ghost btn-sm" onclick="openDeadline(\'' + email + '\')">📅 Срок</button>';
-      if (!isAdmin) html += '<button class="btn btn-ghost btn-sm" onclick="openKind(\'' + email + '\',' + (+data.crewSeats || 0) + ')">🔗 Вид</button>';
-      html += '<button class="btn btn-ghost btn-sm" onclick="openFreeze(\'' + email + '\',' + frozen + ')">' + (frozen ? '🔓 Разморозить' : '🔒 Заморозить') + '</button>';
-      html += '<button class="btn btn-ghost btn-sm" onclick="openReset(\'' + email + '\')">🔄 Сбросить</button>';
+      html += '<button class="btn btn-ghost btn-sm" onclick="openDeadline(\'' + q(email) + '\')">📅 Срок</button>';
+      if (!isAdmin) html += '<button class="btn btn-ghost btn-sm" onclick="openKind(\'' + q(email) + '\',' + (+data.crewSeats || 0) + ')">🔗 Вид</button>';
+      html += '<button class="btn btn-ghost btn-sm" onclick="openFreeze(\'' + q(email) + '\',' + frozen + ')">' + (frozen ? '🔓 Разморозить' : '🔒 Заморозить') + '</button>';
+      html += '<button class="btn btn-ghost btn-sm" onclick="openReset(\'' + q(email) + '\')">🔄 Сбросить</button>';
       if (!isAdmin) {
-        html += '<button class="btn btn-danger btn-sm" onclick="doDelete(\'' + uid + '\',\'' + email + '\')">🗑 Удалить</button>';
+        html += '<button class="btn btn-danger btn-sm" onclick="doDelete(\'' + q(uid) + '\',\'' + q(email) + '\')">🗑 Удалить</button>';
       }
       html += '</div>';
       html += '</div>';
+      if (isNew) { newHtml += html.slice(listStart); html = html.slice(0, listStart); newCount++; }
     }
 
-    container.innerHTML = html;
+    container.innerHTML = html || '<div class="empty"><p>Аккаунтов пока нет</p></div>';
+    document.getElementById('newList').innerHTML = newHtml;
+    document.getElementById('newCount').textContent = '· ' + newCount;
+    document.getElementById('newBlock').style.display = newCount ? '' : 'none';
     updateStats(snap.size, activeCount, expiredCount, totalDevices);
   } catch (e) {
     container.innerHTML = '<div class="empty"><p>Ошибка: ' + e.message + '</p></div>';
@@ -877,6 +894,8 @@ function updateStats(total, active, expired, devices) {
 // для установки пароля.
 const ordersById = new Map();
 
+// значение внутри onclick="f('…')": сначала защита строки JS, потом HTML
+function q(v) { return esc(String(v).replace(/[\\']/g, '\\$&')); }
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -978,6 +997,7 @@ async function confirmOrder(id, btn) {
       email,
       expiresAt: firebase.firestore.Timestamp.fromDate(until),
       deviceLimit: limit,
+      trial: firebase.firestore.FieldValue.delete(),
       crewSeats: plan.crew || firebase.firestore.FieldValue.delete(),
       frozen: false,
       plan: o.plan,

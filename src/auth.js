@@ -9,7 +9,6 @@ import { askConfirm, askPassword } from './dialog.js';
 import { isNative } from './native.js';
 import { crewLink, startCrew } from './crew.js';
 import { tidyCrews } from './crewadmin.js';
-import { TRIAL_MIN, trialState, startTrial, touchTrial } from './trial.js';
 
 let currentUser = null;
 let crewSeats = 0;            // мест по ссылке для сборщиков (мини-админ), 0 = обычный логин
@@ -89,18 +88,25 @@ export async function handleLogin() {
   const password = document.getElementById('authPassword').value;
   const errorEl = document.getElementById('loginError');
   const loginBtn = document.getElementById('loginBtn');
-  if (!email || !password) {
-    errorEl.textContent = 'Введите email и пароль';
+  let problem = '';
+  if (!email || !password) problem = 'Введите email и пароль';
+  else if (regMode && password.length < 6) problem = 'Пароль: не меньше 6 знаков';
+  if (problem) {
+    errorEl.textContent = problem;
     errorEl.classList.add('show');
     return;
   }
   loginBtn.disabled = true;
-  loginBtn.querySelector('span').textContent = 'Вход...';
+  loginBtn.querySelector('span').textContent = regMode ? 'Создаём аккаунт…' : 'Вход...';
   errorEl.classList.remove('show');
   let finishLogin;
   loginPromise = new Promise(r => { finishLogin = r; });
   try {
-    const cred = await auth.signInWithEmailAndPassword(email, password);
+    const cred = regMode
+      ? await auth.createUserWithEmailAndPassword(email, password)
+      : await auth.signInWithEmailAndPassword(email, password);
+    // Если запись не создалась (нет связи), её создаст проверка доступа.
+    if (regMode) await createTrialDoc(cred.user);
     const deviceResult = await checkDeviceLimit(cred.user);
     if (!deviceResult.allowed) {
       await auth.signOut();
@@ -110,17 +116,12 @@ export async function handleLogin() {
     currentUser = cred.user;
     // Дальше доступ проверяет runGate (onAuthStateChanged).
   } catch (authErr) {
-    let errMsg = 'Ошибка авторизации';
-    if (authErr.code === 'auth/user-not-found') errMsg = 'Пользователь не найден';
-    else if (authErr.code === 'auth/wrong-password') errMsg = 'Неверный пароль';
-    else if (authErr.code === 'auth/invalid-email') errMsg = 'Некорректный email';
-    else if (authErr.code === 'auth/too-many-requests') errMsg = 'Слишком много попыток. Подождите';
-    else errMsg = authErr.message;
+    const errMsg = authMessage(authErr);
     errorEl.textContent = errMsg;
     errorEl.classList.add('show');
   } finally {
     loginBtn.disabled = false;
-    loginBtn.querySelector('span').textContent = 'Войти';
+    loginBtn.querySelector('span').textContent = regMode ? 'Зарегистрироваться' : 'Войти';
     finishLogin();
     loginPromise = null;
   }
@@ -191,23 +192,28 @@ async function verifyDevice(user) {
 // Проверка в сети: новый пропуск + устройство. Нет сети — ошибка.
 async function refreshPass(user) {
   let serverNow = isNative() ? null : await fetchServerTime();
-  const doc = await withTimeout(db.collection('users').doc(user.uid).get(), 8000);
+  let doc = await withTimeout(db.collection('users').doc(user.uid).get(), 8000);
   // Аккаунт удалён администратором (по заявке или вручную): данных нет, а метка удаления есть.
   if (!doc.exists) {
     let mark = null;
     try { mark = await withTimeout(db.collection('deleteRequests').doc(user.uid).get(), 8000); } catch (e) {}
     if (mark && mark.exists && mark.data().status === 'done') return { deleted: true };
+    if (user.email && Date.parse(user.metadata.creationTime) > REG_SINCE) doc = await createTrialDoc(user);
   }
   if (!serverNow) { try { serverNow = await firestoreTime(user); } catch (e) {} }
   const deviceNow = Date.now();
   const data = doc.exists ? doc.data() : {};
+  // страница оплаты на этом же сайте подставит email сама
+  try { if (user.email) localStorage.setItem('aivoEmail', user.email); } catch (e) {}
   userDeviceLimit = data.deviceLimit || 5;
   crewSeats = data.crewSeats || 0;
   document.body.classList.toggle('crew-admin', crewSeats > 0);
   if (crewSeats) tidyCrews(db, user.uid, crewSeats, serverNow).catch(() => {});
   let exp = null;
   if (data.expiresAt) exp = (data.expiresAt.toDate ? data.expiresAt.toDate() : new Date(data.expiresAt)).getTime();
-  const pass = makePass(user.uid, { expiresAt: exp, frozen: data.frozen === true }, serverNow || deviceNow, deviceNow);
+  const trial = data.trial === true && !data.expiresAt;
+  if (trial) exp = (data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : 0) + TRIAL_MIN * 60000 || 1;
+  const pass = makePass(user.uid, { expiresAt: exp, frozen: data.frozen === true, trial }, serverNow || deviceNow, deviceNow);
   lastRefresh = Date.now();
   let device = 'ok';
   try { device = await verifyDevice(user); } catch (e) { /* не удалось проверить устройство — не мешаем работать */ }
@@ -250,6 +256,7 @@ async function runGate(user) {
       showGate(verdict.reason, verdict);
     }
     updateAccountInfo();
+    paintTrialChip(user);
   } finally {
     gateRunning = false;
   }
@@ -272,10 +279,30 @@ function startWatch(user) {
     const now = passNow(p);
     touchPass(p, now);
     const v = evaluatePass(p, now);
+    paintTrialChip(user);
     if (!v.ok) showGate(v.reason, v);
     else warnOffline(v);
     if (Date.now() - lastRefresh > 3600000) runGate(user);
   }, 60000);
+}
+
+// Плашка «сколько осталось пробы».
+function paintTrialChip(user) {
+  const p = readPass(user.uid);
+  const left = p && p.trial && p.expiresAt ? p.expiresAt - passNow(p) : 0;
+  let chip = document.getElementById('trialChip');
+  if (left <= 0) { if (chip) chip.remove(); return; }
+  if (!chip) {
+    chip = document.createElement(isNative() ? 'div' : 'a');
+    chip.id = 'trialChip';
+    chip.className = 'trial-chip';
+    if (!isNative()) { chip.href = 'buy.html'; chip.target = '_blank'; chip.rel = 'noopener'; }
+    document.getElementById('mainApp').appendChild(chip);
+  }
+  const m = Math.min(TRIAL_MIN, Math.ceil(left / 60000));
+  chip.textContent = 'Проба: ' + (m > 60 ? Math.ceil(m / 60) + ' ч' : m + ' мин');
+  chip.classList.toggle('low', m <= 60);
+  if (m <= 60 && !trialWarned) { trialWarned = true; showToast('Проба закончится через ' + m + ' мин'); }
 }
 
 // Выход: удаляем это устройство из аккаунта (если просили) и перезапускаем страницу.
@@ -335,11 +362,13 @@ async function askDeleteAccount() {
 
 // ---------- экран «нет доступа» ----------
 let gateEl = null;
+let trialWarned = false;
 function fmtDate(ms) { return new Date(ms).toLocaleDateString('ru-RU'); }
 
 function gateContent(reason, v) {
   const buy = { label: 'Продлить доступ', href: 'buy.html', primary: true };
   const retry = { label: 'Проверить снова', action: 'retry' };
+  const site = { label: 'На сайт', href: 'https://aivoscan.work/' };
   const wa = { label: 'Написать в WhatsApp', href: 'https://wa.me/' + WA_NUMBER };
   switch (reason) {
     case 'checking': return { icon: '', title: 'Проверяем доступ…', text: 'Это займёт пару секунд.', buttons: [] };
@@ -347,8 +376,9 @@ function gateContent(reason, v) {
     case 'offline': return { icon: '', title: 'Подключитесь к интернету', text: 'Без интернета Aivo Scan работает до ' + OFFLINE_DAYS + ' дней. Этот срок прошёл: подключитесь на минуту, чтобы проверить подписку. Проекты и отметки сохранены.', buttons: [Object.assign({}, retry, { primary: true })] };
     case 'clock': return { icon: '', title: 'Проверьте дату и время', text: 'Похоже, часы на устройстве переведены назад. Включите автоматическую дату и время и подключитесь к интернету.', buttons: [Object.assign({}, retry, { primary: true })] };
     case 'expired':
+      if (v.trial) return { icon: '', title: 'Пробный день закончился', text: isNative() ? 'Открытые проекты и отметки сохранены. Когда доступ продлят, нажмите «Проверить снова».' : 'Чтобы работать дальше, выберите тариф и укажите тот же email. Проекты и отметки сохранены. Если уже оплатили, нажмите «Проверить снова» после подтверждения.', buttons: isNative() ? [Object.assign({}, retry, { primary: true }), site] : [Object.assign({}, buy, { label: 'Выбрать тариф' }), retry] };
       // В приложении из магазинов ссылок на оплату быть не должно (правила Google/Apple).
-      if (isNative()) return { icon: '', title: 'Срок доступа закончился', text: 'Доступ был до ' + fmtDate(v.expiresAt) + '. Чтобы продлить, обратитесь к администратору вашего аккаунта. Когда доступ продлят, нажмите «Проверить снова».', buttons: [Object.assign({}, retry, { primary: true })] };
+      if (isNative()) return { icon: '', title: 'Срок доступа закончился', text: 'Доступ был до ' + fmtDate(v.expiresAt) + '. Чтобы продлить, обратитесь к администратору вашего аккаунта. Когда доступ продлят, нажмите «Проверить снова».', buttons: [Object.assign({}, retry, { primary: true }), site] };
       return { icon: '', title: 'Срок доступа закончился', text: 'Доступ был оплачен до ' + fmtDate(v.expiresAt) + '. Продлите его на сайте. Если уже оплатили, нажмите «Проверить снова» после подтверждения.', buttons: [buy, retry] };
     case 'frozen': return { icon: '', title: 'Доступ приостановлен', text: 'Свяжитесь с нами, чтобы возобновить доступ.', buttons: [Object.assign({}, wa, { primary: true }), retry] };
     case 'limit': return { icon: '', title: 'Лимит устройств', text: 'На этом аккаунте уже занято ' + userDeviceLimit + ' из ' + userDeviceLimit + ' устройств. Выйдите из аккаунта на старом телефоне или попросите администратора отвязать его.', buttons: [retry] };
@@ -395,7 +425,7 @@ function updateAccountInfo() {
   const p = readPass(user.uid);
   let line = '';
   if (p) {
-    line = p.expiresAt ? 'доступ до ' + fmtDate(p.expiresAt) : 'доступ бессрочный';
+    line = p.trial ? 'пробный доступ' : p.expiresAt ? 'доступ до ' + fmtDate(p.expiresAt) : 'доступ бессрочный';
     const v = evaluatePass(p, passNow(p));
     if (v.ok && Date.now() - lastRefresh > 3600000) line += ' · без интернета ещё ' + daysLeft(v.offlineLeftMs) + ' дн.';
   }
@@ -407,85 +437,67 @@ function updateAccountInfo() {
 }
 
 // ============================================================
-// ПРОБА БЕЗ РЕГИСТРАЦИИ (см. trial.js). В приложениях из магазинов её нет.
+// РЕГИСТРАЦИЯ И ПРОБА. Новый аккаунт получает TRIAL_MIN минут; начало пробы — createdAt
+// в users/{uid}, его ставит сервер (см. firestore.rules). Оплата ставит expiresAt, он главнее.
 // ============================================================
-let trialOn = false, trialTimer = null, trialWarned = false;
-const TRIAL_OUT = 'aivoTrialOut';       // вышел на экран входа, пока проба ещё идёт
+export const TRIAL_MIN = 24 * 60;          // 1 день
+const TRIAL_DEVICES = 2;
+// Аккаунты старше этой даты без записи users не трогаем: они заведены до регистрации.
+const REG_SINCE = Date.parse('2026-12-26T00:00:00Z');
+let regMode = false;
 
-function minutes(ms) { return Math.max(1, Math.ceil(ms / 60000)); }
-
-function paintTrialEntry() {
-  const btn = document.getElementById('trialBtn'), note = document.getElementById('trialNote');
-  if (!btn || isNative()) return;
-  const t = trialState();
-  btn.hidden = t.state === 'over';
-  note.hidden = false;
-  btn.textContent = t.state === 'active' ? 'Продолжить пробу' : 'Попробовать ' + TRIAL_MIN + ' минут';
-  note.textContent = t.state === 'over' ? 'Проба на этом устройстве уже использована.'
-    : t.state === 'active' ? 'Осталось ' + minutes(t.left) + ' мин.' : 'Без регистрации, со своим файлом Базиса. Один раз на устройство.';
+async function createTrialDoc(user) {
+  const ref = db.collection('users').doc(user.uid);
+  await withTimeout(ref.set({
+    email: user.email,
+    trial: true,
+    deviceLimit: TRIAL_DEVICES,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }), 8000);
+  return withTimeout(ref.get(), 8000);
 }
 
-async function beginTrial() {
-  const btn = document.getElementById('trialBtn');
-  if (btn.disabled) return;
-  btn.disabled = true;
-  try { sessionStorage.removeItem(TRIAL_OUT); } catch (e) {}
-  if (trialState().state === 'new') {
-    btn.textContent = 'Открываем…';
-    let now = null;
-    try { now = await fetchServerTime(); } catch (e) {}
-    startTrial(now);
+function setRegMode(on) {
+  regMode = on;
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  document.getElementById('forgotBtn').hidden = on;
+  const pass = document.getElementById('authPassword');
+  pass.autocomplete = on ? 'new-password' : 'current-password';
+  pass.placeholder = on ? 'Не меньше 6 знаков' : '••••••••';
+  set('authPasswordLabel', on ? 'Придумайте пароль' : 'Пароль');
+  set('loginBtnText', on ? 'Зарегистрироваться' : 'Войти');
+  set('regBtn', on ? 'Уже есть аккаунт? Войти' : 'Регистрация: 1 день бесплатно');
+  document.getElementById('regNote').hidden = !on;
+  document.getElementById('loginError').classList.remove('show');
+}
+
+async function forgotPassword() {
+  const email = document.getElementById('authEmail').value.trim();
+  const box = document.getElementById('loginError');
+  const say = text => { box.textContent = text; box.classList.add('show'); };
+  if (!email) { say('Впишите email, на который регистрировались, и нажмите ещё раз.'); return; }
+  try {
+    auth.languageCode = 'ru';
+    await auth.sendPasswordResetEmail(email);
+  } catch (e) {
+    if (e.code !== 'auth/user-not-found') { say(authMessage(e)); return; }
   }
-  btn.disabled = false;
-  if (!enterTrial()) { showLoginPage(); paintTrialEntry(); }
+  say('Если такой email зарегистрирован, на него ушло письмо для смены пароля. Проверьте и папку «Спам».');
 }
 
-function enterTrial() {
-  if (isNative() || trialState().state !== 'active') return false;
-  trialOn = true;
-  openApp();
-  let chip = document.getElementById('trialChip');
-  if (!chip) {
-    chip = document.createElement('a');
-    chip.id = 'trialChip';
-    chip.className = 'trial-chip';
-    chip.href = 'buy.html';
-    chip.target = '_blank';
-    chip.rel = 'noopener';
-    document.getElementById('mainApp').appendChild(chip);
+function authMessage(e) {
+  switch (e.code) {
+    case 'auth/user-not-found': return 'Пользователь не найден';
+    case 'auth/wrong-password': return 'Неверный пароль';
+    case 'auth/invalid-credential':
+    case 'auth/invalid-login-credentials': return 'Неверный email или пароль';
+    case 'auth/invalid-email': return 'Некорректный email';
+    case 'auth/email-already-in-use': return 'Этот email уже зарегистрирован. Нажмите «Войти».';
+    case 'auth/weak-password': return 'Пароль слишком простой: не меньше 6 знаков';
+    case 'auth/too-many-requests': return 'Слишком много попыток. Подождите';
+    case 'auth/network-request-failed': return 'Нет интернета';
   }
-  const box = document.getElementById('accountInfo');
-  if (box) {
-    box.querySelector('.account-email').textContent = 'Пробный доступ';
-    document.getElementById('logoutBtn').textContent = 'Войти';
-    box.style.display = '';
-  }
-  clearInterval(trialTimer);
-  trialTimer = setInterval(tickTrial, 5000);
-  tickTrial();
-  return true;
-}
-
-function tickTrial() {
-  if (!trialOn) return;
-  const t = trialState();
-  if (t.state !== 'active') { endTrial(); return; }
-  touchTrial();
-  const m = minutes(t.left), chip = document.getElementById('trialChip');
-  chip.textContent = 'Проба: ' + m + ' мин';
-  chip.setAttribute('aria-label', 'Пробный доступ, осталось ' + m + ' мин. Открыть тарифы');
-  chip.classList.toggle('low', m <= 5);
-  const meta = document.querySelector('#accountInfo .account-meta');
-  if (meta) meta.textContent = 'осталось ' + m + ' мин';
-  if (m <= 5 && !trialWarned) { trialWarned = true; showToast('Проба закончится через ' + m + ' мин'); }
-}
-
-function endTrial() {
-  trialOn = false;
-  clearInterval(trialTimer);
-  touchTrial();
-  try { sessionStorage.setItem('aivoLoginMsg', 'Пробные ' + TRIAL_MIN + ' минут закончились. Чтобы работать дальше, выберите тариф ниже. Открытый проект сохранён на этом устройстве.'); } catch (e) {}
-  location.reload();
+  return e.message || 'Ошибка авторизации';
 }
 
 // === Onboarding ===
@@ -554,17 +566,12 @@ export function initAuth() {
       currentUser = null;
       clearInterval(watchTimer);
       hideGate();
-      if (trialOn) return;
       if (mainShown) { location.reload(); return; }
-      // пришли с лендинга по кнопке «Попробовать»: проба начинается сразу
+      // пришли с лендинга по кнопке «Попробовать»: сразу регистрация
       const want = location.hash === '#proba';
       if (want) history.replaceState(null, '', location.pathname + location.search);
-      if (want && !isNative() && trialState().state !== 'over') { beginTrial(); return; }
-      let out = false;
-      try { out = sessionStorage.getItem(TRIAL_OUT) === '1'; } catch (e) {}
-      if (!out && enterTrial()) return;
       showLoginPage();
-      paintTrialEntry();
+      if (want) setRegMode(true);
     }
   });
 
@@ -575,15 +582,9 @@ export function initAuth() {
   });
 
   const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) logoutBtn.addEventListener('click', () => {
-    if (!trialOn) { askLogout(); return; }
-    try { sessionStorage.setItem(TRIAL_OUT, '1'); } catch (e) {}
-    location.reload();
-  });
-  const trialBtn = document.getElementById('trialBtn');
-  if (trialBtn) trialBtn.addEventListener('click', beginTrial);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tickTrial(); });
-  window.addEventListener('pageshow', tickTrial);
+  if (logoutBtn) logoutBtn.addEventListener('click', askLogout);
+  const regBtn = document.getElementById('regBtn');
+  if (regBtn) regBtn.addEventListener('click', () => setRegMode(!regMode));
   const deleteBtn = document.getElementById('deleteAccountBtn');
   if (deleteBtn) deleteBtn.addEventListener('click', askDeleteAccount);
 
@@ -601,6 +602,14 @@ export function initAuth() {
   document.getElementById('authPassword').addEventListener('keypress', e => {
     if (e.key === 'Enter') handleLogin();
   });
+  const eye = document.getElementById('eyeBtn');
+  eye.addEventListener('click', () => {
+    const f = document.getElementById('authPassword'), show = f.type === 'password';
+    f.type = show ? 'text' : 'password';
+    eye.setAttribute('aria-pressed', show);
+    eye.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+  });
+  document.getElementById('forgotBtn').addEventListener('click', forgotPassword);
   document.getElementById('authEmail').addEventListener('keypress', e => {
     if (e.key === 'Enter') document.getElementById('authPassword').focus();
   });

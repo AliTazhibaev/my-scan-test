@@ -51,6 +51,7 @@ export function makePass(uid, info, serverNow, deviceNow) {
     uid: uid,
     expiresAt: info.expiresAt || null,      // null = бессрочно
     frozen: !!info.frozen,
+    trial: !!info.trial,
     checkedAt: serverNow,
     offset: serverNow - deviceNow,
     maxSeen: serverNow
@@ -62,7 +63,7 @@ export function evaluatePass(p, now) {
   if (!p) return { ok: false, reason: 'first' };
   if (now < (p.maxSeen || 0) - SKEW || p.checkedAt > now + SKEW) return { ok: false, reason: 'clock' };
   if (p.frozen) return { ok: false, reason: 'frozen' };
-  if (p.expiresAt && now > p.expiresAt) return { ok: false, reason: 'expired', expiresAt: p.expiresAt };
+  if (p.expiresAt && now > p.expiresAt) return { ok: false, reason: 'expired', expiresAt: p.expiresAt, trial: !!p.trial };
   var left = OFFLINE_DAYS * DAY - (now - p.checkedAt);
   if (left <= 0) return { ok: false, reason: 'offline' };
   return { ok: true, offlineLeftMs: left, expiresAt: p.expiresAt };

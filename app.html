@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=30">
 <link rel="stylesheet" href="v2.css?v=91">
 </head>
 <body>
@@ -63,20 +63,23 @@
         </div>
       </div>
       <div class="form-group">
-        <label>Пароль</label>
+        <label id="authPasswordLabel">Пароль</label>
         <div class="input-wrapper">
           <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="eye-btn" id="eyeBtn" aria-label="Показать пароль" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
       <button class="login-btn" id="loginBtn" onclick="handleLogin()">
-        <span>Войти</span>
+        <span id="loginBtnText">Войти</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
+      <button type="button" class="login-forgot" id="forgotBtn">Забыли пароль?</button>
       <div class="login-error" id="loginError"></div>
-      <button type="button" class="login-trial" id="trialBtn" hidden></button>
-      <p class="login-trial-note" id="trialNote" hidden></p>
+      <button type="button" class="login-trial" id="regBtn">Регистрация: 1 день бесплатно</button>
+      <p class="login-trial-note" id="regNote" hidden>Email будет вашим логином. Бесплатный день начнётся сразу.</p>
       <a class="login-buy" href="buy.html">Нет доступа? Тарифы и оплата</a>
+      <a class="login-site" href="https://aivoscan.work/" target="_blank" rel="noopener">На сайт</a>
       <a class="login-privacy" href="https://aivoscan.work/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a>
     </div>
     <div class="login-footer">
@@ -93,6 +96,7 @@
     <div class="empty-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
     <h2 class="empty-title">Откройте проект</h2>
     <p class="empty-text">Выберите файл из Базиса или SketchUp. Модель появится в 3D, а детали из Базиса можно искать по QR-коду.</p>
+    <p class="empty-text">Файл лежит на компьютере? Отправьте его себе в WhatsApp, сохраните на телефон и откройте здесь.</p>
     <div class="empty-formats">
       <div><b>Базис</b><i>.b3d</i><span>3D, QR, фурнитура</span></div>
       <div><b>SketchUp</b><i>.skp</i><span>просмотр, ссылка клиенту</span></div>
@@ -404,7 +408,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=53"></script>
+<script type="module" src="app.js?v=55"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {

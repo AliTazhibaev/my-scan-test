@@ -232,7 +232,7 @@
         <div class="field wide">
           <label for="fEmail">Email — это логин в приложении</label>
           <input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="ceh@example.com" required>
-          <span class="hint">Если аккаунт уже есть, укажите тот же email: продлим его. Если нет, создадим новый и пришлём письмо для установки пароля.</span>
+          <span class="hint">Уже регистрировались в приложении? Укажите тот же email: откроем этот аккаунт. Если нет, создадим новый и пришлём письмо для установки пароля.</span>
         </div>
         <div class="field">
           <label for="fName" id="fNameLabel">Название цеха</label>
@@ -471,9 +471,10 @@
   // ---------- восстановление (после перехода в M Bank страница может перезагрузиться) ----------
   var saved = load();
   var fromUrl = new URLSearchParams(location.search).get('plan');
+  try { $('fEmail').value = localStorage.getItem('aivoEmail') || ''; } catch (e) {}
   if (saved && saved.plan && PLANS[saved.plan]) {
     state = saved;
-    $('fEmail').value = state.email || '';
+    $('fEmail').value = state.email || $('fEmail').value;
     $('fName').value = state.name || '';
     $('fPhone').value = state.phone || '';
     choosePlan(state.plan, false);
