@@ -112,6 +112,7 @@
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
     /* ---------- оплата ---------- */
+    .scan-hint { margin-top: 12px; color: var(--accent); }
     .pay { display: grid; grid-template-columns: 260px 1fr; gap: clamp(20px, 4vw, 44px); align-items: start; }
     .qr { background: #fff; border-radius: 18px; padding: 14px; width: 100%; max-width: 260px; }
     .qr img { width: 100%; height: auto; image-rendering: pixelated; }
@@ -124,7 +125,6 @@
     .copy { margin-left: 8px; font: 600 12px var(--body); color: var(--accent); background: none; border: 0; cursor: pointer; min-height: 32px; padding: 0 4px; }
     ol.how { padding-left: 22px; display: grid; gap: 8px; color: var(--text-2); }
     ol.how b { color: var(--text); }
-    .pay-btn { display: none; }
     .email-field { margin-bottom: 20px; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(255,255,255,0.05); margin-bottom: 22px; }
     .tabs button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: 600 14px var(--body); cursor: pointer; }
@@ -138,8 +138,7 @@
     @media (max-width: 760px) {
       .pay { grid-template-columns: 1fr; }
       .qr-wrap { order: 2; }
-      .pay-btn { display: inline-flex; width: 100%; margin-bottom: 18px; }
-      #paidBtn { width: 100%; }
+      #bankBtn, #cardPayBtn, #paidBtn { width: 100%; }
       .big { grid-template-columns: 1fr; }
     }
 
@@ -257,13 +256,12 @@
             <p class="qr-cap">Получатель: <span id="receiver"></span></p>
           </div>
           <div>
-            <a class="btn btn-primary pay-btn" id="bankBtn" href="#" rel="noopener">Открыть банк и оплатить</a>
             <div class="big">
               <div><span>Сумма <button type="button" class="copy" id="copySum">копировать</button></span><b id="payAmount"></b></div>
               <div class="code"><span>Код заявки <button type="button" class="copy" id="copyCode">копировать</button></span><b id="payCode"></b></div>
             </div>
             <ol class="how">
-              <li>Отсканируйте QR в приложении <b>своего банка</b> или нажмите кнопку на телефоне.</li>
+              <li>Отсканируйте QR в приложении <b>своего банка</b>. Если вы с телефона, просто нажмите «Оплатить» внизу.</li>
               <li>Проверьте: сумма <b id="howAmount"></b>, в комментарии код <b id="howCode"></b>. Если пусто, впишите.</li>
               <li>После оплаты нажмите «Я оплатил».</li>
             </ol>
@@ -301,7 +299,12 @@
       </details>
 
       <div class="err" id="payErr" role="alert"></div>
-      <div class="actions"><button class="btn btn-primary" type="submit" id="paidBtn">Я оплатил</button></div>
+      <p class="scan-hint hidden" id="scanHint" role="status">Откройте на телефоне приложение своего банка, нажмите «Сканировать QR» и наведите на код выше.</p>
+      <div class="actions">
+        <a class="btn btn-primary" id="bankBtn" href="#" rel="noopener">Оплатить</a>
+        <button class="btn btn-primary hidden" type="button" id="cardPayBtn">Скопировать карту для оплаты</button>
+        <button class="btn btn-ghost" type="submit" id="paidBtn">Я оплатил</button>
+      </div>
       <p class="note">Доступ включаем после проверки оплаты, обычно в течение рабочего дня.</p>
     </form>
   </section>
@@ -465,6 +468,9 @@
     $('tabAbroad').setAttribute('aria-selected', String(abroad));
     $('paneKg').classList.toggle('hidden', abroad);
     $('paneAbroad').classList.toggle('hidden', !abroad);
+    $('bankBtn').classList.toggle('hidden', abroad);
+    $('cardPayBtn').classList.toggle('hidden', !abroad);
+    if (abroad) $('scanHint').classList.add('hidden');
     save();
   }
   $('tabKg').addEventListener('click', function () { tab(false); });
@@ -496,6 +502,22 @@
   }
   copyOn('copyCode', function () { return state.code; });
   copyOn('copyCard', function () { return PAY.card.replace(/ /g, ''); });
+  $('cardPayBtn').addEventListener('click', function () {
+    var btn = this;
+    if (navigator.clipboard) navigator.clipboard.writeText(PAY.card.replace(/ /g, '')).then(function () {
+      btn.textContent = 'Номер скопирован. Откройте свой банк';
+    }, function () {});
+  });
+  // На компьютере приложений банков нет: кнопка показывает QR, его сканируют телефоном
+  var onPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!onPhone) {
+    $('bankBtn').textContent = 'Оплатить по QR';
+    $('bankBtn').addEventListener('click', function (e) {
+      e.preventDefault();
+      $('scanHint').classList.remove('hidden');
+      $('qrBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
   copyOn('copySum', function () { return String(PLANS[state.plan].price); });
 
   function waLink() {
