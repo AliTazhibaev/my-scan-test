@@ -129,7 +129,8 @@
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(255,255,255,0.05); margin-bottom: 22px; }
     .tabs button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: 600 14px var(--body); cursor: pointer; }
     .tabs button[aria-selected="true"] { background: var(--accent-dim); color: var(--accent); }
-    .abroad p { color: var(--text-2); max-width: 60ch; margin-bottom: 8px; }
+    .big span .inline { display: inline; margin: 0; }
+    .big b.card-num { font-family: var(--mono); font-size: clamp(17px, 4.6vw, 24px); white-space: nowrap; }
     .more { margin-top: 18px; color: var(--text-2); }
     .more summary { cursor: pointer; font-size: 14px; min-height: 32px; }
     .more .fields { margin-top: 10px; }
@@ -272,9 +273,17 @@
       </div>
 
       <div id="paneAbroad" class="abroad hidden">
-        <p>Оплату картой на сайте пока не принимаем. Напишите нам в WhatsApp: подскажем, как перевести деньги из вашей страны.</p>
-        <p>После оплаты вернитесь сюда и нажмите «Я оплатил».</p>
-        <div class="actions"><a class="btn btn-ghost" id="abroadBtn" href="#" target="_blank" rel="noopener">Написать в WhatsApp</a></div>
+        <div class="big">
+          <div><span>Карта Visa, получатель <span class="inline" id="cardName"></span> <button type="button" class="copy" id="copyCard">копировать</button></span><b class="card-num" id="cardNum"></b></div>
+          <div><span>Сумма</span><b id="abroadAmount"></b></div>
+        </div>
+        <ol class="how">
+          <li>В приложении своего банка выберите перевод на карту или перевод за границу и вставьте номер.</li>
+          <li>Отправьте сумму в долларах или столько же в своей валюте.</li>
+          <li>Пришлите чек в WhatsApp и нажмите «Я оплатил».</li>
+        </ol>
+        <p class="note">Из стран Евросоюза перевод на эту карту может не пройти. Если банк не даёт перевести, напишите нам, подберём другой способ.</p>
+        <div class="actions"><a class="btn btn-ghost" id="abroadBtn" href="#" target="_blank" rel="noopener">Отправить чек в WhatsApp</a></div>
       </div>
 
       <details class="more">
@@ -319,7 +328,7 @@
   </div>
 </footer>
 
-<script src="plans.js?v=3"></script>
+<script src="plans.js?v=4"></script>
 <script src="elqr.js?v=1"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
@@ -427,6 +436,9 @@
     $('payCode').textContent = state.code;
     $('howCode').textContent = state.code;
     $('receiver').textContent = PAY.receiver;
+    $('cardName').textContent = PAY.receiver;
+    $('cardNum').textContent = PAY.card;
+    $('abroadAmount').textContent = '$' + p.usd;
     $('plainBtn').href = PAY.mbankUrl;
     $('payErr').textContent = '';
     updateAbroad();
@@ -443,7 +455,7 @@
   function updateAbroad() {
     var p = PLANS[state.plan];
     if (!p) return;
-    var text = 'Здравствуйте! Хочу оплатить Aivo Scan из другой страны.\nТариф: ' + p.title + ', $' + p.usd + '\nЗаявка: ' + state.code + (state.email ? '\nEmail: ' + state.email : '');
+    var text = 'Здравствуйте! Оплачиваю Aivo Scan из другой страны (чек прикладываю).\nТариф: ' + p.title + ', $' + p.usd + '\nЗаявка: ' + state.code + (state.email ? '\nEmail: ' + state.email : '');
     $('abroadBtn').href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent(text);
   }
 
@@ -483,6 +495,7 @@
     });
   }
   copyOn('copyCode', function () { return state.code; });
+  copyOn('copyCard', function () { return PAY.card.replace(/ /g, ''); });
   copyOn('copySum', function () { return String(PLANS[state.plan].price); });
 
   function waLink() {
