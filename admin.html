@@ -88,6 +88,16 @@
 
     .search { width:100%; min-height:48px; padding:0 16px; border-radius:14px; border:1px solid transparent; background:var(--s1); outline:none; font-size:16px; }
     .search:focus { border-color:var(--accent); }
+    .kinds { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; margin-bottom:10px; background:var(--s1); border-radius:14px; }
+    .kinds button { min-height:42px; border:0; border-radius:10px; background:none; color:var(--text2); font-weight:600; font-size:14px; }
+    .kinds button[aria-pressed="true"] { background:var(--accent); color:var(--ink); }
+    .line { display:flex; gap:8px; align-items:stretch; min-width:0; }
+    .line .row { flex:1; min-width:0; }
+    @media (max-width:760px) { .line .ava, .line .pill { display:none; } }
+    .line .btn { flex:none; flex-direction:column; gap:0; padding:0 14px; border-radius:14px; font-size:14px; }
+    .line .btn small { font-size:11px; font-weight:400; color:var(--text3); }
+    .hint { margin-top:8px; font-size:14px; color:var(--accent); }
+    .hint.warn { color:var(--yellow); }
     .chips { display:flex; gap:6px; overflow-x:auto; padding:12px 0; scrollbar-width:none; }
     .chip { flex:none; min-height:38px; padding:0 14px; border-radius:19px; border:0; background:var(--s1); color:var(--text2); font-weight:600; font-size:14px; }
     .chip[aria-pressed="true"] { background:var(--text); color:var(--bg); }
@@ -158,7 +168,7 @@
       <div><h1 id="hello">Здравствуйте</h1><p id="summary">Загружаю…</p></div>
       <div class="top-actions">
         <button class="btn" onclick="reload()">Обновить</button>
-        <button class="btn btn-primary" onclick="openModal('createModal')">Новый клиент</button>
+        <button class="btn btn-primary" onclick="createPass.value = randomPassword().slice(0, 8); openModal('createModal')">Новый клиент</button>
         <button class="btn only-phone" onclick="doLogout()">Выйти</button>
       </div>
     </div>
@@ -173,11 +183,14 @@
       <h2>Оплаты <label><input type="checkbox" id="ordersAll" onchange="loadOrders()"> с обработанными</label></h2>
       <div class="list" id="orderList"></div>
       <div id="delReqBlock" style="display:none"><h2>Просят удалить аккаунт</h2><div class="list" id="delReqList"></div></div>
-      <div id="soonBlock" class="hidden"><h2>Скоро кончится срок</h2><div class="list" id="soonList"></div></div>
+      <div id="soonBlock" class="hidden"><h2>Напомнить: кончается срок</h2><div class="list" id="soonList"></div></div>
+      <div id="lapsedBlock" class="hidden"><h2>Напомнить: не продлили и не купили</h2><div class="list" id="lapsedList"></div></div>
+      <div id="fullBlock" class="hidden"><h2>Заняты все устройства</h2><div class="list" id="fullList"></div></div>
       <div id="newBlock" class="hidden"><h2>Недавно зарегистрировались</h2><div class="list" id="newList"></div></div>
     </section>
 
     <section id="pageClients" class="hidden">
+      <div class="kinds" id="kinds"></div>
       <input class="search" id="search" type="search" placeholder="Найти: email, имя или телефон" aria-label="Поиск клиента" oninput="renderClients()">
       <div class="chips" id="chips"></div>
       <div class="list" id="userList"></div>
@@ -485,7 +498,9 @@ async function doCreate() {
     if (deadline) userData.expiresAt = firebase.firestore.Timestamp.fromDate(deadline);
     await db.collection('users').doc(uid).set(userData);
     closeModal('createModal');
-    toast('✅ Аккаунт создан: ' + email);
+    let copied = false;
+    try { await navigator.clipboard.writeText('Aivo Scan: https://aivoscan.work/app.html\nЛогин: ' + email + '\nПароль: ' + pass); copied = true; } catch (e) {}
+    toast(copied ? 'Создан. Логин и пароль скопированы, отправьте клиенту' : 'Аккаунт создан: ' + email);
     document.getElementById('createEmail').value = '';
     document.getElementById('createPass').value = '';
     document.getElementById('createDeadline').value = '';
@@ -692,7 +707,7 @@ async function rejectDelete(uid) {
 }
 
 // === КЛИЕНТЫ ===
-let clients = [], openUid = null, filter = 'all', delCount = 0, newOrders = 0;
+let clients = [], openUid = null, filter = 'all', kind = 'all', delCount = 0, newOrders = 0;
 const DAY = 86400000;
 const toDate = v => v && v.toDate ? v.toDate() : null;
 const ruDate = d => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
@@ -741,7 +756,7 @@ async function loadUsers() {
 function rowHtml(c) {
   const d = c.data;
   const title = d.name || c.email;
-  const sub = [d.name ? c.email : '', c.admin ? 'админ' : c.status.until, d.crewSeats ? 'по ссылке до ' + (+d.crewSeats) : '', plural(c.devices.length, 'устройство', 'устройства', 'устройств')].filter(Boolean).join(' · ');
+  const sub = [c.admin ? 'админ' : c.status.until, d.name ? c.email : '', d.crewSeats ? 'по ссылке до ' + (+d.crewSeats) : '', plural(c.devices.length, 'устройство', 'устройства', 'устройств')].filter(Boolean).join(' · ');
   return '<button class="row" onclick="openClient(\'' + q(c.uid) + '\')"><span class="ava">' + esc(String(title).charAt(0)) + '</span>' +
     '<span class="who"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></span>' +
     '<span class="pill ' + (c.admin ? '' : c.status.cls) + '">' + esc(c.admin ? 'Админ' : c.status.text) + '</span></button>';
@@ -752,16 +767,24 @@ const FILTERS = [
   ['active', 'Работают', c => c.status.kind === 'active' || c.status.kind === 'soon'],
   ['soon', 'Скоро кончится', c => c.status.kind === 'soon'],
   ['trial', 'Проба', c => c.data.trial === true && !c.data.expiresAt],
-  ['expired', 'Без доступа', c => c.status.kind === 'expired' || c.status.kind === 'frozen'],
-  ['link', 'По ссылке', c => !!c.data.crewSeats]
+  ['expired', 'Без доступа', c => c.status.kind === 'expired' || c.status.kind === 'frozen']
 ];
+// обычные входят по логину, «по ссылке» раздают проекты сборщикам (crewSeats)
+const KINDS = [
+  ['all', 'Все', () => true],
+  ['login', 'Обычные', c => !c.admin && !c.data.crewSeats],
+  ['link', 'По ссылке', c => !c.admin && !!c.data.crewSeats]
+];
+const ofKind = (list, key) => list.filter(KINDS.find(x => x[0] === key)[2]);
 const matches = key => { const f = FILTERS.find(x => x[0] === key)[2]; return clients.filter(c => f(c) && (key === 'all' || !c.admin)); };
 
 function renderClients() {
+  document.getElementById('kinds').innerHTML = KINDS.map(([key, label]) =>
+    '<button aria-pressed="' + (key === kind) + '" onclick="kind=\'' + key + '\'; renderClients()">' + label + ' ' + ofKind(matches('all'), key).length + '</button>').join('');
   document.getElementById('chips').innerHTML = FILTERS.map(([key, label]) =>
-    '<button class="chip" aria-pressed="' + (key === filter) + '" onclick="filter=\'' + key + '\'; renderClients()">' + label + ' ' + matches(key).length + '</button>').join('');
+    '<button class="chip" aria-pressed="' + (key === filter) + '" onclick="filter=\'' + key + '\'; renderClients()">' + label + ' ' + ofKind(matches(key), kind).length + '</button>').join('');
   const text = document.getElementById('search').value.trim().toLowerCase();
-  const found = matches(filter).filter(c => !text || [c.email, c.data.name, c.data.phone].join(' ').toLowerCase().includes(text));
+  const found = ofKind(matches(filter), kind).filter(c => !text || [c.email, c.data.name, c.data.phone].join(' ').toLowerCase().includes(text));
   document.getElementById('userList').innerHTML = found.map(rowHtml).join('') ||
     '<div class="calm"><b>Никого не нашлось</b>' + (text ? 'Проверьте, как написано, или сбросьте фильтр.' : 'Здесь пока пусто.') + '</div>';
 }
@@ -772,8 +795,16 @@ function renderStats() {
   set('statTrial', matches('trial').filter(c => c.status.kind === 'trial').length);
   set('statExpired', matches('expired').length);
   const soon = matches('soon').sort((a, b) => a.status.days - b.status.days);
-  const fresh = matches('trial').slice(0, 5);
-  document.getElementById('soonList').innerHTML = soon.map(rowHtml).join('');
+  const fresh = matches('trial').filter(c => c.status.kind === 'trial').slice(0, 5);
+  document.getElementById('soonList').innerHTML = soon.map(remindRow).join('');
+  // кончилось за последние две недели: ещё есть смысл напомнить
+  const lapsed = clients.filter(c => !c.admin && c.status.kind === 'expired' && accessEnd(c) && Date.now() - accessEnd(c) < 14 * DAY);
+  const full = clients.filter(c => !c.admin && c.devices.length >= (+c.data.deviceLimit || 5));
+  document.getElementById('lapsedList').innerHTML = lapsed.map(remindRow).join('');
+  document.getElementById('lapsedBlock').classList.toggle('hidden', !lapsed.length);
+  document.getElementById('fullList').innerHTML = full.map(rowHtml).join('');
+  document.getElementById('fullBlock').classList.toggle('hidden', !full.length);
+  renderOrderHints();
   document.getElementById('soonBlock').classList.toggle('hidden', !soon.length);
   document.getElementById('newList').innerHTML = fresh.map(rowHtml).join('');
   document.getElementById('newBlock').classList.toggle('hidden', !fresh.length);
@@ -789,6 +820,73 @@ function renderSummary() {
   document.getElementById('summary').textContent = parts.join(', ') || 'Срочных дел нет';
 }
 
+// === ПОДСКАЗКИ И БЫСТРЫЕ ДЕЙСТВИЯ ===
+// номер для WhatsApp: местные 0700… и 700… дополняем кодом Кыргызстана
+function waPhone(v) {
+  const n = String(v || '').replace(/\D/g, '');
+  if (n.length === 10 && n[0] === '0') return '996' + n.slice(1);
+  if (n.length === 9) return '996' + n;
+  return n;
+}
+function accessEnd(c) {
+  if (c.data.expiresAt) return toDate(c.data.expiresAt);
+  return c.data.trial && c.born ? new Date(c.born + DAY) : null;
+}
+function remindLink(c) {
+  const end = accessEnd(c), over = end && end < new Date();
+  const what = c.data.trial && !c.data.expiresAt ? (over ? 'Пробный доступ закончился' : 'Пробный доступ скоро закончится')
+    : end ? 'Доступ ' + (over ? 'закончился ' : 'заканчивается ') + ruDate(end) : 'Напоминаем про доступ';
+  const link = 'https://aivoscan.work/buy.html' + (c.data.plan ? '?plan=' + encodeURIComponent(c.data.plan) : '');
+  const text = 'Здравствуйте! Это Aivo Scan. ' + what + ' (' + c.email + '). Продлить можно здесь: ' + link + '\nЕсли есть вопросы, напишите.';
+  const phone = waPhone(c.data.phone);
+  return phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text)
+    : 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Aivo Scan: доступ') + '&body=' + encodeURIComponent(text);
+}
+const reminded = () => { try { return JSON.parse(localStorage.getItem('aivoReminded') || '{}'); } catch (e) { return {}; } };
+function markReminded(uid) {
+  const all = reminded(); all[uid] = Date.now();
+  try { localStorage.setItem('aivoReminded', JSON.stringify(all)); } catch (e) {}
+  setTimeout(() => { renderStats(); if (openUid) renderClient(); }, 300);
+}
+function remindButton(c) {
+  const at = reminded()[c.uid];
+  return '<a class="btn" href="' + esc(remindLink(c)) + '" target="_blank" rel="noopener" onclick="markReminded(\'' + q(c.uid) + '\')">Напомнить<small>' +
+    (at ? 'писали ' + esc(ruDate(new Date(at))) : waPhone(c.data.phone) ? 'WhatsApp' : 'письмом') + '</small></a>';
+}
+const remindRow = c => '<div class="line">' + rowHtml(c) + remindButton(c) + '</div>';
+
+async function quickExtend(uid, months) {
+  const c = clients.find(x => x.uid === uid);
+  if (!c) return;
+  const end = c.data.expiresAt ? toDate(c.data.expiresAt) : null;
+  const until = addMonths(end && end > new Date() ? end : new Date(), months);
+  if (!confirm('Продлить ' + c.email + ' до ' + ruDate(until) + '?')) return;
+  try {
+    await db.collection('users').doc(uid).set({ expiresAt: firebase.firestore.Timestamp.fromDate(until), trial: firebase.firestore.FieldValue.delete(), frozen: false }, { merge: true });
+    toast('Продлено до ' + ruDate(until));
+    loadUsers();
+  } catch (e) { toast('❌ ' + e.message); }
+}
+
+// под каждой заявкой: новый это клиент или продление, и нет ли второй заявки с того же email
+function renderOrderHints() {
+  const low = v => String(v || '').trim().toLowerCase();
+  document.querySelectorAll('[data-hint]').forEach(el => {
+    const o = ordersById.get(el.dataset.hint);
+    const plan = o && (window.AIVO_PLANS || {})[o.plan];
+    if (!o || o.status !== 'new' || !clients.length) return;
+    const c = clients.find(x => low(x.email) === low(o.email));
+    const twins = [...ordersById.values()].filter(x => x.status === 'new' && low(x.email) === low(o.email)).length;
+    let text = 'Новый клиент: аккаунт создастся сам';
+    if (c) {
+      const end = c.data.expiresAt ? toDate(c.data.expiresAt) : null;
+      const until = plan && addMonths(end && end > new Date() ? end : new Date(), plan.months);
+      text = 'Уже клиент (' + c.status.until + ')' + (until ? '. После оплаты будет до ' + ruDate(until) : '');
+    }
+    el.innerHTML = '<div class="hint">' + esc(text) + '</div>' + (twins > 1 ? '<div class="hint warn">От этого email ' + twins + ' заявки. Проверьте, сколько раз пришли деньги.</div>' : '');
+  });
+}
+
 // === КАРТОЧКА КЛИЕНТА ===
 function openClient(uid) { openUid = uid; renderClient(); document.getElementById('sheetBg').classList.add('show'); document.getElementById('sheet').scrollTop = 0; }
 function closeClient() { openUid = null; document.getElementById('sheetBg').classList.remove('show'); }
@@ -797,15 +895,18 @@ function renderClient() {
   const c = clients.find(x => x.uid === openUid);
   if (!c) { closeClient(); return; }
   const d = c.data, email = q(c.email), uid = q(c.uid);
-  const phone = String(d.phone || '').replace(/\D/g, '');
+  const phone = waPhone(d.phone);
   const fact = (k, v) => v ? '<div class="fact"><span>' + k + '</span><b>' + esc(v) + '</b></div>' : '';
   const plan = (window.AIVO_PLANS || {})[d.plan];
   let h = '<div class="sheet-head"><span class="ava">' + esc(String(d.name || c.email).charAt(0)) + '</span><span class="who"><b>' + esc(d.name || c.email) + '</b><span>' + esc(d.name ? c.email : '') + '</span></span><button class="btn" onclick="closeClient()">Закрыть</button></div>';
   h += '<div class="facts">' + fact('Доступ', c.status.until) + fact('Тариф', plan && plan.title) +
     fact('Вход', d.crewSeats ? 'по ссылке, до ' + (+d.crewSeats) + ' человек на проект' : 'по логину') +
     fact('Телефон', d.phone) + fact('Зарегистрирован', c.born ? ruDate(new Date(c.born)) : '') + '</div>';
-  h += '<div class="actions"><button class="btn btn-primary" onclick="openDeadline(\'' + email + '\')">Изменить срок</button>' +
-    (phone ? '<a class="btn" href="https://wa.me/' + phone + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>';
+  if (!c.admin && (d.expiresAt || d.trial)) {
+    h += '<h2>Продлить</h2><div class="grid2"><button class="btn btn-primary" onclick="quickExtend(\'' + uid + '\',1)">+ 1 месяц</button><button class="btn btn-primary" onclick="quickExtend(\'' + uid + '\',12)">+ 1 год</button></div>';
+  }
+  h += '<div class="actions">' + (!c.admin && (c.data.trial || (accessEnd(c) && accessEnd(c) - Date.now() < 14 * DAY)) ? remindButton(c) : '') + '<button class="btn" onclick="openDeadline(\'' + email + '\')">Другой срок</button>' +
+    (phone ? '<a class="btn" href="https://wa.me/' + phone + '" target="_blank" rel="noopener">Написать в WhatsApp</a>' : '') + '</div>';
   h += '<h2>Устройства ' + c.devices.length + ' из ' + (+d.deviceLimit || 5) + '</h2><div class="list">';
   h += c.devices.map(dev => {
     const seen = toDate(dev.lastSeen) || toDate(dev.lastAccess);
@@ -828,7 +929,7 @@ function showPage(page) {
   document.getElementById('tabClients').setAttribute('aria-selected', String(!home));
   window.scrollTo(0, 0);
 }
-function showClients(key) { filter = key; renderClients(); showPage('clients'); }
+function showClients(key) { filter = key; kind = 'all'; renderClients(); showPage('clients'); }
 function reload() { loadOrders(); loadDeleteRequests(); loadUsers(); }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -881,13 +982,14 @@ async function loadOrders() {
       const plan = (window.AIVO_PLANS || {})[o.plan];
       const st = ORDER_STATUS[o.status] || [o.status, ''];
       const when = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toLocaleString('ru-RU') : '';
-      const phone = String(o.phone || '').replace(/\D/g, '');
+      const phone = waPhone(o.phone);
       html += '<div class="card"><div class="order-top"><div class="sum">' + esc(plan ? plan.price : o.amount) + ' сом' + (plan ? ' <small>$' + plan.usd + '</small>' : '') + '</div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>';
       html += '<div><b>' + esc(o.name || o.email) + '</b></div>';
       html += '<div class="meta">' + esc([o.name ? o.email : '', plan ? plan.title : o.plan, when].filter(Boolean).join(' · ')) + '</div>';
       html += '<div class="meta">Код в комментарии к переводу: <span class="code">' + esc(o.code) + '</span></div>';
       if (o.status === 'confirmed' && o.expiresAt) html += '<div class="meta">Доступ до ' + esc(o.expiresAt.toDate().toLocaleDateString('ru-RU')) + (o.newAccount ? ' · новый аккаунт' : ' · продлён') + '</div>';
       const wa = phone ? '<a class="btn" href="https://wa.me/' + phone + '" target="_blank" rel="noopener">WhatsApp ' + esc(o.phone) + '</a>' : '';
+      html += '<div data-hint="' + esc(doc.id) + '"></div>';
       if (o.status === 'new') {
         html += '<div class="actions"><button class="btn btn-primary" onclick="confirmOrder(\'' + q(doc.id) + '\', this)">Деньги пришли, включить</button>' + wa + '<button class="btn btn-danger" onclick="rejectOrder(\'' + q(doc.id) + '\')">Отклонить</button></div>';
       } else if (wa) html += '<div class="actions">' + wa + '</div>';
@@ -896,6 +998,7 @@ async function loadOrders() {
     box.innerHTML = html || '<div class="calm"><b>' + (showAll ? 'Заявок пока нет' : 'Всё разобрано') + '</b>' + (showAll ? '' : 'Новых оплат нет, можно выпить чаю.') + '</div>';
     document.getElementById('statMoney').textContent = window.aivoFormatSom(month);
     renderSummary();
+    renderOrderHints();
   } catch (e) {
     box.innerHTML = '<div class="calm">Заявки не загрузились: ' + esc(e.message) + '<br>Проверьте, что в правилах Firestore добавлен блок для orders.</div>';
   }
