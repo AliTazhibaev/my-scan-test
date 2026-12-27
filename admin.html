@@ -931,7 +931,7 @@ async function loadOrders() {
       html += '<div class="user-card order-card ' + (o.status === 'new' ? 'new' : 'done') + '">';
       html += '<div class="user-top"><div class="user-email"><span class="order-code">' + esc(o.code) + '</span> · ' + esc(o.email) + '</div><span class="user-badge ' + st[1] + '">' + esc(st[0]) + '</span></div>';
       html += '<div class="user-meta"><span class="order-sum">' + esc(plan ? plan.price : o.amount) + ' сом' + (plan ? ' · $' + plan.usd : '') + '</span><span>' + esc(plan ? plan.title : o.plan) + '</span><span>' + esc(when) + '</span></div>';
-      html += '<div class="user-meta"><span>👤 ' + esc(o.name) + '</span><span>📞 <a href="https://wa.me/' + esc(String(o.phone || '').replace(/\D/g, '')) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(o.phone) + '</a></span></div>';
+      html += '<div class="user-meta"><span>👤 ' + esc(o.name || 'без имени') + '</span><span>📞 <a href="https://wa.me/' + esc(String(o.phone || '').replace(/\D/g, '')) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(o.phone) + '</a></span></div>';
       if (o.status === 'confirmed' && o.expiresAt) html += '<div class="user-meta"><span>✅ Доступ до ' + esc(o.expiresAt.toDate().toLocaleDateString('ru-RU')) + (o.newAccount ? ' · новый аккаунт' : ' · продлён') + '</span></div>';
       if (o.status === 'new') {
         html += '<div class="user-actions">';

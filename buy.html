@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Тарифы и оплата — Aivo Scan</title>
-  <meta name="description" content="Тарифы Aivo Scan для цехов и сборщиков. Оплата по QR через M Bank.">
+  <meta name="description" content="Тарифы Aivo Scan для цехов и сборщиков. Оплата по QR из любого банка Кыргызстана.">
   <link rel="canonical" href="https://aivoscan.work/buy.html">
   <meta name="theme-color" content="#07090b">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -124,11 +124,21 @@
     .copy { margin-left: 8px; font: 600 12px var(--body); color: var(--accent); background: none; border: 0; cursor: pointer; min-height: 32px; padding: 0 4px; }
     ol.how { padding-left: 22px; display: grid; gap: 8px; color: var(--text-2); }
     ol.how b { color: var(--text); }
-    .mbank-btn { display: none; }
+    .pay-btn { display: none; }
+    .email-field { margin-bottom: 20px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(255,255,255,0.05); margin-bottom: 22px; }
+    .tabs button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: 600 14px var(--body); cursor: pointer; }
+    .tabs button[aria-selected="true"] { background: var(--accent-dim); color: var(--accent); }
+    .abroad p { color: var(--text-2); max-width: 60ch; margin-bottom: 8px; }
+    .more { margin-top: 18px; color: var(--text-2); }
+    .more summary { cursor: pointer; font-size: 14px; min-height: 32px; }
+    .more .fields { margin-top: 10px; }
+    .alt { display: inline-block; margin-top: 12px; color: var(--accent); font-size: 14px; }
     @media (max-width: 760px) {
       .pay { grid-template-columns: 1fr; }
       .qr-wrap { order: 2; }
-      .mbank-btn { display: inline-flex; width: 100%; margin-bottom: 18px; }
+      .pay-btn { display: inline-flex; width: 100%; margin-bottom: 18px; }
+      #paidBtn { width: 100%; }
       .big { grid-template-columns: 1fr; }
     }
 
@@ -160,7 +170,7 @@
   <div class="head">
     <span class="eyebrow">Тарифы</span>
     <h1>Доступ к <span class="accent">Aivo Scan</span></h1>
-    <p class="lead">Выберите тариф, оплатите по QR через M Bank, и мы откроем доступ. Если аккаунт уже есть, оплата продлит его.</p>
+    <p class="lead">Выберите тариф и оплатите из приложения своего банка. Если аккаунт уже есть, оплата продлит его.</p>
   </div>
 
   <!-- 1. ТАРИФ -->
@@ -223,68 +233,71 @@
     </div>
   </section>
 
-  <!-- 2. ДАННЫЕ -->
-  <section class="block hidden" id="stepForm" aria-labelledby="t2">
-    <h2 class="step-title" id="t2"><b>2</b>Ваши данные</h2>
+  <!-- 2. ОПЛАТА: всё на одном экране -->
+  <section class="block hidden" id="stepPay" aria-labelledby="t2">
+    <h2 class="step-title" id="t2"><b>2</b>Оплата</h2>
     <form class="card" id="orderForm" novalidate>
       <div class="summary"><span class="summary-plan" id="sumPlan"></span><span class="summary-price" id="sumPrice"></span></div>
-      <div class="fields">
-        <div class="field wide">
-          <label for="fEmail">Email — это логин в приложении</label>
-          <input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="ceh@example.com" required>
-          <span class="hint">Уже регистрировались в приложении? Укажите тот же email: откроем этот аккаунт. Если нет, создадим новый и пришлём письмо для установки пароля.</span>
-        </div>
-        <div class="field">
-          <label for="fName" id="fNameLabel">Название цеха</label>
-          <input id="fName" type="text" autocomplete="organization" maxlength="100" required>
-        </div>
-        <div class="field">
-          <label for="fPhone">Телефон или WhatsApp</label>
-          <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+996 ..." maxlength="30" required>
+      <div class="field email-field">
+        <label for="fEmail">Email — это логин в приложении</label>
+        <input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="ceh@example.com" required>
+        <span class="hint">Уже есть аккаунт? Укажите тот же email: продлим его. Если нет, создадим и пришлём письмо для пароля.</span>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabKg" aria-selected="true">Из Кыргызстана</button>
+        <button type="button" role="tab" id="tabAbroad" aria-selected="false">Из другой страны</button>
+      </div>
+
+      <div id="paneKg">
+        <div class="pay">
+          <div class="qr-wrap">
+            <div class="qr" id="qrBox"></div>
+            <p class="qr-cap">Получатель: <span id="receiver"></span></p>
+          </div>
+          <div>
+            <a class="btn btn-primary pay-btn" id="bankBtn" href="#" rel="noopener">Открыть банк и оплатить</a>
+            <div class="big">
+              <div><span>Сумма <button type="button" class="copy" id="copySum">копировать</button></span><b id="payAmount"></b></div>
+              <div class="code"><span>Код заявки <button type="button" class="copy" id="copyCode">копировать</button></span><b id="payCode"></b></div>
+            </div>
+            <ol class="how">
+              <li>Отсканируйте QR в приложении <b>своего банка</b> или нажмите кнопку на телефоне.</li>
+              <li>Проверьте: сумма <b id="howAmount"></b>, в комментарии код <b id="howCode"></b>. Если пусто, впишите.</li>
+              <li>После оплаты нажмите «Я оплатил».</li>
+            </ol>
+            <a class="alt" id="plainBtn" href="#" rel="noopener">Не открывается? M Bank без подстановки суммы</a>
+          </div>
         </div>
       </div>
-      <div class="err" id="formErr" role="alert"></div>
-      <div class="actions">
-        <button class="btn btn-primary" type="submit">Перейти к оплате
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
+
+      <div id="paneAbroad" class="abroad hidden">
+        <p>Оплату картой на сайте пока не принимаем. Напишите нам в WhatsApp: подскажем, как перевести деньги из вашей страны.</p>
+        <p>После оплаты вернитесь сюда и нажмите «Я оплатил».</p>
+        <div class="actions"><a class="btn btn-ghost" id="abroadBtn" href="#" target="_blank" rel="noopener">Написать в WhatsApp</a></div>
       </div>
+
+      <details class="more">
+        <summary>Оставить имя и телефон (по желанию)</summary>
+        <div class="fields">
+          <div class="field">
+            <label for="fName" id="fNameLabel">Название цеха</label>
+            <input id="fName" type="text" autocomplete="organization" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="fPhone">Телефон или WhatsApp</label>
+            <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+996 ..." maxlength="30">
+          </div>
+        </div>
+      </details>
+
+      <div class="err" id="payErr" role="alert"></div>
+      <div class="actions"><button class="btn btn-primary" type="submit" id="paidBtn">Я оплатил</button></div>
+      <p class="note">Доступ включаем после проверки оплаты, обычно в течение рабочего дня.</p>
     </form>
   </section>
 
-  <!-- 3. ОПЛАТА -->
-  <section class="block hidden" id="stepPay" aria-labelledby="t3">
-    <h2 class="step-title" id="t3"><b>3</b>Оплата через M Bank</h2>
-    <div class="card">
-      <div class="pay">
-        <div class="qr-wrap">
-          <div class="qr"><img src="img/pay-mbank-qr.svg" alt="QR-код для оплаты в M Bank" width="232" height="232"></div>
-          <p class="qr-cap">Получатель: <span id="receiver"></span></p>
-        </div>
-        <div>
-          <a class="btn btn-primary mbank-btn" id="mbankBtn" href="#" rel="noopener">Открыть M Bank и оплатить</a>
-          <div class="big">
-            <div><span>Сумма к оплате</span><b id="payAmount"></b></div>
-            <div class="code"><span>Код заявки <button type="button" class="copy" id="copyCode">копировать</button></span><b id="payCode"></b></div>
-          </div>
-          <ol class="how">
-            <li>Отсканируйте QR в приложении <b>M Bank</b> или нажмите кнопку на телефоне.</li>
-            <li>Введите сумму <b id="howAmount"></b>.</li>
-            <li>В комментарии к переводу напишите код <b id="howCode"></b>.</li>
-            <li>После оплаты нажмите «Я оплатил».</li>
-          </ol>
-          <div class="err" id="payErr" role="alert"></div>
-          <div class="actions">
-            <button class="btn btn-primary" type="button" id="paidBtn">Я оплатил</button>
-            <button class="btn btn-ghost" type="button" id="backBtn">Изменить данные</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <p class="note">Доступ включаем вручную после проверки оплаты, обычно в течение рабочего дня.</p>
-  </section>
-
-  <!-- 4. ГОТОВО -->
+  <!-- 3. ГОТОВО -->
   <section class="block hidden" id="stepDone" aria-live="polite">
     <div class="card done">
       <div class="done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
@@ -307,6 +320,8 @@
 </footer>
 
 <script src="plans.js?v=3"></script>
+<script src="elqr.js?v=1"></script>
+<script src="vendor/qrcode.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script>
@@ -365,18 +380,18 @@
     var firm = p.group === 'shop' || p.crew > 2;
     $('fNameLabel').textContent = firm ? 'Название цеха' : 'Ваше имя';
     $('fName').setAttribute('autocomplete', firm ? 'organization' : 'name');
-    show('form');
-    if (scroll) $('stepForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!state.code) state.code = makeCode();
+    fillPay();
+    show('pay');
+    if (scroll) $('stepPay').scrollIntoView({ behavior: 'smooth', block: 'start' });
     save();
   }
 
   function show(step) {
     state.step = step;
-    $('stepForm').classList.toggle('hidden', !(step === 'form' || step === 'pay'));
     $('stepPay').classList.toggle('hidden', step !== 'pay');
     $('stepDone').classList.toggle('hidden', step !== 'done');
     $('stepPlan').classList.toggle('hidden', step === 'done');
-    if (step === 'pay' || step === 'done') $('stepForm').classList.add('hidden');
   }
 
   // ---------- данные ----------
@@ -388,49 +403,87 @@
     return 'AV-' + s;
   }
 
-  $('orderForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var email = $('fEmail').value.trim().toLowerCase();
-    var name = $('fName').value.trim();
-    var phone = $('fPhone').value.trim();
-    var bad = null;
-    ['fEmail', 'fName', 'fPhone'].forEach(function (id) { $(id).removeAttribute('aria-invalid'); });
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad = ['fEmail', 'Проверьте email: на него придёт письмо для входа.'];
-    else if (name.length < 2) bad = ['fName', 'Укажите ' + ($('fNameLabel').textContent.toLowerCase()) + '.'];
-    else if (phone.replace(/\D/g, '').length < 9) bad = ['fPhone', 'Укажите телефон, чтобы мы могли связаться.'];
-    if (bad) { $(bad[0]).setAttribute('aria-invalid', 'true'); $(bad[0]).focus(); $('formErr').textContent = bad[1]; return; }
-    $('formErr').textContent = '';
-    state.email = email; state.name = name; state.phone = phone;
-    if (!state.code) state.code = makeCode();
-    fillPay();
-    show('pay');
-    save();
-    $('stepPay').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
   // ---------- оплата ----------
+  function setQr(data) {
+    var q = window.qrcode(0, 'M');
+    q.addData(data);
+    q.make();
+    $('qrBox').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    $('qrBox').firstChild.setAttribute('role', 'img');
+    $('qrBox').firstChild.setAttribute('aria-label', 'QR-код для оплаты');
+  }
+
+  // Если ссылку с суммой собрать не удалось, остаётся обычный QR M Bank
+  function plainQr() {
+    $('qrBox').innerHTML = '<img src="img/pay-mbank-qr.svg" alt="QR-код для оплаты в M Bank" width="232" height="232">';
+    $('bankBtn').href = PAY.mbankUrl;
+  }
+
+  var qrTurn = 0;
   function fillPay() {
-    var p = PLANS[state.plan];
-    $('payAmount').innerHTML = som(p.price) + ' <small>($' + p.usd + ')</small>';
+    var p = PLANS[state.plan], turn = ++qrTurn;
+    $('payAmount').textContent = som(p.price);
     $('howAmount').textContent = som(p.price);
     $('payCode').textContent = state.code;
     $('howCode').textContent = state.code;
     $('receiver').textContent = PAY.receiver;
-    $('mbankBtn').href = PAY.mbankUrl;
+    $('plainBtn').href = PAY.mbankUrl;
     $('payErr').textContent = '';
+    updateAbroad();
+    plainQr();
+    try {
+      window.aivoElqr(PAY.mbankUrl, p.price, state.code).then(function (frag) {
+        if (turn !== qrTurn) return;
+        setQr('https://app.mbank.kg/qr/#' + frag);
+        $('bankBtn').href = 'https://pay.payqr.kg/#' + frag;
+      }).catch(plainQr);
+    } catch (e) { plainQr(); }
   }
 
-  $('copyCode').addEventListener('click', function () {
-    var btn = this;
-    function ok() { btn.textContent = 'скопировано'; setTimeout(function () { btn.textContent = 'копировать'; }, 1500); }
-    if (navigator.clipboard) navigator.clipboard.writeText(state.code).then(ok, function () {});
-  });
+  function updateAbroad() {
+    var p = PLANS[state.plan];
+    if (!p) return;
+    var text = 'Здравствуйте! Хочу оплатить Aivo Scan из другой страны.\nТариф: ' + p.title + ', $' + p.usd + '\nЗаявка: ' + state.code + (state.email ? '\nEmail: ' + state.email : '');
+    $('abroadBtn').href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent(text);
+  }
 
-  $('backBtn').addEventListener('click', function () {
-    show('form');
-    $('stepForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function tab(abroad) {
+    state.abroad = abroad;
+    $('tabKg').setAttribute('aria-selected', String(!abroad));
+    $('tabAbroad').setAttribute('aria-selected', String(abroad));
+    $('paneKg').classList.toggle('hidden', abroad);
+    $('paneAbroad').classList.toggle('hidden', !abroad);
+    save();
+  }
+  $('tabKg').addEventListener('click', function () { tab(false); });
+  $('tabAbroad').addEventListener('click', function () { tab(true); });
+
+  function readFields() {
+    state.email = $('fEmail').value.trim().toLowerCase();
+    state.name = $('fName').value.trim();
+    state.phone = $('fPhone').value.trim();
+  }
+
+  // Данные запоминаем сразу: из приложения банка страница может вернуться перезагруженной
+  $('orderForm').addEventListener('input', function () {
+    readFields();
+    $('fEmail').removeAttribute('aria-invalid');
+    $('payErr').textContent = '';
+    updateAbroad();
     save();
   });
+
+  function copyOn(id, value) {
+    $(id).addEventListener('click', function () {
+      var btn = this;
+      if (navigator.clipboard) navigator.clipboard.writeText(value()).then(function () {
+        btn.textContent = 'скопировано';
+        setTimeout(function () { btn.textContent = 'копировать'; }, 1500);
+      }, function () {});
+    });
+  }
+  copyOn('copyCode', function () { return state.code; });
+  copyOn('copySum', function () { return String(PLANS[state.plan].price); });
 
   function waLink() {
     var p = PLANS[state.plan];
@@ -438,9 +491,18 @@
     return 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent(text);
   }
 
-  $('paidBtn').addEventListener('click', function () {
-    var btn = this;
+  $('orderForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('paidBtn');
     var p = PLANS[state.plan];
+    readFields();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email)) {
+      $('fEmail').setAttribute('aria-invalid', 'true');
+      $('fEmail').focus();
+      $('payErr').textContent = 'Укажите email: по нему откроем доступ.';
+      return;
+    }
+    save();
     if (!db) { $('payErr').innerHTML = 'Не удалось отправить заявку. <a href="' + waLink() + '" target="_blank" rel="noopener">Напишите нам в WhatsApp</a>, указав код ' + state.code + '.'; return; }
     btn.disabled = true;
     btn.textContent = 'Отправляем…';
@@ -468,17 +530,18 @@
     });
   });
 
-  // ---------- восстановление (после перехода в M Bank страница может перезагрузиться) ----------
+  // ---------- восстановление (после перехода в банк страница может перезагрузиться) ----------
   var saved = load();
   var fromUrl = new URLSearchParams(location.search).get('plan');
   try { $('fEmail').value = localStorage.getItem('aivoEmail') || ''; } catch (e) {}
+  state.email = $('fEmail').value;
   if (saved && saved.plan && PLANS[saved.plan]) {
     state = saved;
     $('fEmail').value = state.email || $('fEmail').value;
     $('fName').value = state.name || '';
     $('fPhone').value = state.phone || '';
     choosePlan(state.plan, false);
-    if (saved.step === 'pay' && state.code && state.email) { fillPay(); show('pay'); save(); }
+    tab(!!state.abroad);
   } else if (fromUrl && PLANS[fromUrl]) {
     choosePlan(fromUrl, false);
   }
