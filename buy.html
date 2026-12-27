@@ -112,6 +112,8 @@
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
     /* ---------- оплата ---------- */
+    .pay-bar { position: sticky; bottom: 0; z-index: 5; margin: 16px -12px 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(12, 16, 19, 0.96); border-radius: 16px; flex-wrap: nowrap; }
+    .pay-bar .btn { flex: 1 1 0; padding: 0 12px; text-align: center; }
     .scan-hint { margin-top: 12px; color: var(--accent); }
     .pay { display: grid; grid-template-columns: 260px 1fr; gap: clamp(20px, 4vw, 44px); align-items: start; }
     .qr { background: #fff; border-radius: 18px; padding: 14px; width: 100%; max-width: 260px; }
@@ -138,7 +140,6 @@
     @media (max-width: 760px) {
       .pay { grid-template-columns: 1fr; }
       .qr-wrap { order: 2; }
-      #bankBtn, #cardPayBtn, #paidBtn { width: 100%; }
       .big { grid-template-columns: 1fr; }
     }
 
@@ -261,7 +262,7 @@
               <div class="code"><span>Код заявки <button type="button" class="copy" id="copyCode">копировать</button></span><b id="payCode"></b></div>
             </div>
             <ol class="how">
-              <li>Отсканируйте QR в приложении <b>своего банка</b>. Если вы с телефона, просто нажмите «Оплатить» внизу.</li>
+              <li>Отсканируйте QR в приложении <b>своего банка</b>. Если вы с телефона, просто нажмите «Оплатить».</li>
               <li>Проверьте: сумма <b id="howAmount"></b>, в комментарии код <b id="howCode"></b>. Если пусто, впишите.</li>
               <li>После оплаты нажмите «Я оплатил».</li>
             </ol>
@@ -300,9 +301,9 @@
 
       <div class="err" id="payErr" role="alert"></div>
       <p class="scan-hint hidden" id="scanHint" role="status">Откройте на телефоне приложение своего банка, нажмите «Сканировать QR» и наведите на код выше.</p>
-      <div class="actions">
+      <div class="actions pay-bar">
         <a class="btn btn-primary" id="bankBtn" href="#" rel="noopener">Оплатить</a>
-        <button class="btn btn-primary hidden" type="button" id="cardPayBtn">Скопировать карту для оплаты</button>
+        <button class="btn btn-primary hidden" type="button" id="cardPayBtn">Скопировать карту</button>
         <button class="btn btn-ghost" type="submit" id="paidBtn">Я оплатил</button>
       </div>
       <p class="note">Доступ включаем после проверки оплаты, обычно в течение рабочего дня.</p>
@@ -575,10 +576,14 @@
     $('fEmail').value = state.email || $('fEmail').value;
     $('fName').value = state.name || '';
     $('fPhone').value = state.phone || '';
-    choosePlan(state.plan, false);
+    choosePlan(fromUrl && PLANS[fromUrl] ? fromUrl : state.plan, false);
     tab(!!state.abroad);
   } else if (fromUrl && PLANS[fromUrl]) {
     choosePlan(fromUrl, false);
+  }
+  if (fromUrl && PLANS[fromUrl]) {
+    // после загрузки шрифтов и тарифов, иначе прокрутка промахивается
+    window.addEventListener('load', function () { $('stepPay').scrollIntoView({ block: 'start' }); });
   }
 })();
 </script>
