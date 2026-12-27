@@ -114,6 +114,12 @@
     /* ---------- оплата ---------- */
     .pay-bar { position: sticky; bottom: 0; z-index: 5; margin: 16px -12px 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(12, 16, 19, 0.96); border-radius: 16px; flex-wrap: nowrap; }
     .pay-bar .btn { flex: 1 1 0; padding: 0 12px; text-align: center; }
+    .banks { width: min(440px, 100%); max-width: 100%; max-height: 85vh; margin: auto auto 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 22px 22px 0 0; background: var(--bg-3); color: var(--text); overflow-y: auto; overscroll-behavior: contain; }
+    .banks::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .banks-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; background: var(--bg-3); font-weight: 700; }
+    .banks-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .banks-list a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.07); font-weight: 600; font-size: 15px; text-decoration: none; }
+    .banks-list a:active { background: var(--accent-dim); }
     .scan-hint { margin-top: 12px; color: var(--accent); }
     .pay { display: grid; grid-template-columns: 260px 1fr; gap: clamp(20px, 4vw, 44px); align-items: start; }
     .qr { background: #fff; border-radius: 18px; padding: 14px; width: 100%; max-width: 260px; }
@@ -325,6 +331,12 @@
   </section>
 </main>
 
+<dialog class="banks" id="banks" aria-labelledby="banksTitle">
+  <div class="banks-head"><span id="banksTitle">Выберите свой банк</span><button type="button" class="btn btn-ghost" id="banksClose">Закрыть</button></div>
+  <div class="banks-list" id="banksList"></div>
+  <p class="note">Ничего не открылось? Значит, этого приложения нет на телефоне: выберите другой банк.</p>
+</dialog>
+
 <footer>
   <div class="wrap">
     <span>© Aivo Scan</span>
@@ -432,6 +444,34 @@
     $('bankBtn').href = PAY.mbankUrl;
   }
 
+  // Свой список банков: чужая страница выбора (pay.payqr.kg) на телефонах тормозит. Адреса приложений взяты с неё.
+  var BANKS = [
+    ['MBANK', 'elqr-mbank://payqr.kg'], ['O!Bank', 'elqr-obank://payqr.kg/'], ['Optima24', 'elqr-optima://payqr.kg'],
+    ['Компаньон', 'elqr-kompanion://payqr.kg'], ['Simbank', 'elqr-simbank://payqr.kg'], ['Элкарт Мобайл', 'elqr-mobile://payqr.kg'],
+    ['BakAi', 'elqr-bakai://payqr.kg'], ['DemirBank', 'elqr-demirbank://payqr.kg'], ['KICB', 'kicb-elqr://payqr.kg'],
+    ['Capital Online', 'mb.capital.bank://payqr.kg/'], ['ABank', 'abank-elqr://payqr.kg'], ['BTB', 'elqr-btb://payqr.kg'],
+    ['Kolumda Beeline', 'elqr-balance://payqr.kg'], ['Береке', 'elqr-bereke.ab.kg://payqr.kg'], ['Finik', 'elqr-finik://payqr.kg'],
+    ['Namba One', 'elqr-nambaone://payqr.kg/'], ['FINCA Mobile', 'elqr-fincabank://payqr.kg'], ['xPay', 'elqr-xpay://payqr.kg'],
+    ['O!Business', 'elqr-obusiness://payqr.kg/'], ['MBusiness', 'elqr-mbusiness://payqr.kg'], ['OptimaBusiness', 'elqr-optimabusiness://payqr.kg'],
+    ['BTB Business', 'elqr-btb-business://payqr.kg'], ['xPay Business', 'elqr-xpaybusiness://payqr.kg']
+  ];
+  if (/Android/i.test(navigator.userAgent)) BANKS.push(['ESB', 'elqr-esb://payqr.kg']);
+  var payFrag = ''; // платёжные данные с суммой и кодом, пусто = не собрались
+
+  function openBanks() {
+    var list = $('banksList');
+    list.textContent = '';
+    BANKS.forEach(function (bank) {
+      var a = document.createElement('a');
+      a.textContent = bank[0];
+      a.href = bank[1] + '#' + payFrag;
+      list.appendChild(a);
+    });
+    $('banks').showModal();
+  }
+  $('banksClose').addEventListener('click', function () { $('banks').close(); });
+  $('banks').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
   var qrTurn = 0;
   function fillPay() {
     var p = PLANS[state.plan], turn = ++qrTurn;
@@ -446,12 +486,14 @@
     $('plainBtn').href = PAY.mbankUrl;
     $('payErr').textContent = '';
     updateAbroad();
+    payFrag = '';
     plainQr();
     try {
       window.aivoElqr(PAY.mbankUrl, p.price, state.code).then(function (frag) {
         if (turn !== qrTurn) return;
         setQr('https://app.mbank.kg/qr/#' + frag);
-        $('bankBtn').href = 'https://pay.payqr.kg/#' + frag;
+        payFrag = frag;
+        $('bankBtn').href = 'https://pay.payqr.kg/#' + frag; // запасной путь для старых телефонов без <dialog>
       }).catch(plainQr);
     } catch (e) { plainQr(); }
   }
@@ -511,7 +553,13 @@
   });
   // На компьютере приложений банков нет: кнопка показывает QR, его сканируют телефоном
   var onPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!onPhone) {
+  if (onPhone) {
+    $('bankBtn').addEventListener('click', function (e) {
+      if (!payFrag || !$('banks').showModal) return;
+      e.preventDefault();
+      openBanks();
+    });
+  } else {
     $('bankBtn').textContent = 'Оплатить по QR';
     $('bankBtn').addEventListener('click', function (e) {
       e.preventDefault();
