@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aivo-scan-v97';
+const CACHE_NAME = 'aivo-scan-v98';
 // Всё, что нужно приложению для работы без интернета (после первого открытия).
 const STATIC_ASSETS = [
   '/',
@@ -75,6 +75,9 @@ self.addEventListener('fetch', event => {
 
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
+
+  // Ответы сервера оплаты не храним: в них живой статус платежа
+  if (url.pathname.startsWith('/api/')) return;
 
   // CDN resources (Three.js, jsQR, Firebase) — network-first with cache fallback
   if (url.origin !== location.origin) {

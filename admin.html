@@ -327,7 +327,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="plans.js?v=4"></script>
+<script src="plans.js?v=5"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyC1zdM8WU5C29Skn7WUhzsX3VzKUlT7dxo",
@@ -983,10 +983,14 @@ async function loadOrders() {
       const st = ORDER_STATUS[o.status] || [o.status, ''];
       const when = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toLocaleString('ru-RU') : '';
       const phone = waPhone(o.phone);
-      html += '<div class="card"><div class="order-top"><div class="sum">' + esc(plan ? plan.price : o.amount) + ' сом' + (plan ? ' <small>$' + plan.usd + '</small>' : '') + '</div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>';
+      html += '<div class="card"><div class="order-top"><div class="sum">' + esc(plan && o.via !== 'finik' ? plan.price : o.amount) + ' сом' + (plan ? ' <small>$' + plan.usd + '</small>' : '') + '</div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>';
       html += '<div><b>' + esc(o.name || o.email) + '</b></div>';
       html += '<div class="meta">' + esc([o.name ? o.email : '', plan ? plan.title : o.plan, when].filter(Boolean).join(' · ')) + '</div>';
-      html += '<div class="meta">Код в комментарии к переводу: <span class="code">' + esc(o.code) + '</span></div>';
+      html += '<div class="meta">' + (o.via === 'finik' ? 'Оплата через Finik' : 'Код в комментарии к переводу') + ': <span class="code">' + esc(o.code) + '</span></div>';
+      if (o.status === 'new' && o.finikNote) html += '<div class="hint warn">' + esc(o.finikNote) + '. Само не включилось.</div>';
+      if (o.finikPaid) html += '<div class="hint warn">Доступ включили вручную, а потом Finik подтвердил оплату по этой же заявке. Второй раз не продлевали.</div>';
+      if (o.finikTwice) html += '<div class="hint warn">По этой ссылке заплатили дважды. Доступ продлён один раз, вторую оплату верните или продлите вручную.</div>';
+      if (o.mailFailed) html += '<div class="hint warn">Письмо для пароля не ушло. Напишите клиенту: при входе нажать «Забыли пароль?».</div>';
       if (o.status === 'confirmed' && o.expiresAt) html += '<div class="meta">Доступ до ' + esc(o.expiresAt.toDate().toLocaleDateString('ru-RU')) + (o.newAccount ? ' · новый аккаунт' : ' · продлён') + '</div>';
       const wa = phone ? '<a class="btn" href="https://wa.me/' + phone + '" target="_blank" rel="noopener">WhatsApp ' + esc(o.phone) + '</a>' : '';
       html += '<div data-hint="' + esc(doc.id) + '"></div>';
@@ -1004,12 +1008,23 @@ async function loadOrders() {
   }
 }
 
+// Finik мог закрыть заявку, пока страница была открыта: перед включением смотрим свежую
+async function stillNew(id) {
+  const now = (await db.collection('orders').doc(id).get({ source: 'server' })).data();
+  if (now && now.status === 'new') return true;
+  toast('Эта заявка уже разобрана');
+  loadOrders();
+  loadUsers();
+  return false;
+}
+
 async function confirmOrder(id, btn) {
   const o = ordersById.get(id);
   const plan = o && (window.AIVO_PLANS || {})[o.plan];
   if (!o || !plan) { toast('❌ Неизвестный тариф в заявке'); return; }
   const email = String(o.email || '').trim().toLowerCase();
   try {
+    if (!await stillNew(id)) return;
     let snap = await db.collection('users').where('email', '==', email).get();
     if (snap.empty && o.email !== email) snap = await db.collection('users').where('email', '==', o.email).get();
     const now = new Date();
@@ -1032,6 +1047,7 @@ async function confirmOrder(id, btn) {
       ? 'Создать НОВЫЙ аккаунт ' + email + '\nдоступ до ' + until.toLocaleDateString('ru-RU') + ', устройств: ' + limit + kindLine + '\n\nНа email уйдёт письмо для установки пароля.'
       : 'Продлить аккаунт ' + email + '\nсейчас: ' + (current ? 'до ' + current.toLocaleDateString('ru-RU') : 'бессрочно') + '\nстанет: до ' + until.toLocaleDateString('ru-RU') + ', устройств: ' + limit + kindLine;
     if (!confirm('Оплата ' + plan.price + ' сом (' + o.code + ') пришла?\n\n' + what)) return;
+    if (!await stillNew(id)) return;
     if (btn) { btn.disabled = true; btn.textContent = 'Включаем…'; }
     let tempPass = null;
     if (snap.empty) {

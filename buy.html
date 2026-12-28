@@ -121,6 +121,8 @@
     .banks-list a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.07); font-weight: 600; font-size: 15px; text-decoration: none; }
     .banks-list a:active { background: var(--accent-dim); }
     .scan-hint { margin-top: 12px; color: var(--accent); }
+    .off-note { margin: 0 0 18px; color: var(--groove); }
+    #stepFinik .done { padding-left: 16px; padding-right: 16px; }
     .pay { display: grid; grid-template-columns: 260px 1fr; gap: clamp(20px, 4vw, 44px); align-items: start; }
     .qr { background: #fff; border-radius: 18px; padding: 14px; width: 100%; max-width: 260px; }
     .qr img { width: 100%; height: auto; image-rendering: pixelated; }
@@ -143,6 +145,7 @@
     .more summary { cursor: pointer; font-size: 14px; min-height: 32px; }
     .more .fields { margin-top: 10px; }
     .alt { display: inline-block; margin-top: 12px; color: var(--accent); font-size: 14px; }
+    button.alt { padding: 0; min-height: 44px; border: 0; background: none; font-family: var(--body); text-align: left; text-decoration: underline; cursor: pointer; }
     @media (max-width: 760px) {
       .pay { grid-template-columns: 1fr; }
       .qr-wrap { order: 2; }
@@ -256,7 +259,17 @@
         <button type="button" role="tab" id="tabAbroad" aria-selected="false">Из другой страны</button>
       </div>
 
-      <div id="paneKg">
+      <div id="paneFinik">
+        <ol class="how">
+          <li>Нажмите «Оплатить». Откроется страница Finik, сумма <b id="finikAmount"></b> уже указана.</li>
+          <li>Выберите там удобный способ и заплатите.</li>
+          <li>Доступ включится сам, обычно в течение минуты.</li>
+        </ol>
+        <button type="button" class="alt" id="toQr">Заплатить переводом по QR, доступ включим вручную</button>
+      </div>
+
+      <div id="paneKg" class="hidden">
+        <p class="scan-hint off-note hidden" id="offNote" role="status"></p>
         <div class="pay">
           <div class="qr-wrap">
             <div class="qr" id="qrBox"></div>
@@ -273,6 +286,7 @@
               <li>После оплаты нажмите «Я оплатил».</li>
             </ol>
             <a class="alt" id="plainBtn" href="#" rel="noopener">Не открывается? M Bank без подстановки суммы</a>
+            <button type="button" class="alt" id="toFinik">Вернуться к оплате с автоматическим включением</button>
           </div>
         </div>
       </div>
@@ -308,11 +322,12 @@
       <div class="err" id="payErr" role="alert"></div>
       <p class="scan-hint hidden" id="scanHint" role="status">Откройте на телефоне приложение своего банка, нажмите «Сканировать QR» и наведите на код выше.</p>
       <div class="actions pay-bar">
-        <a class="btn btn-primary" id="bankBtn" href="#" rel="noopener">Оплатить</a>
+        <button class="btn btn-primary" type="button" id="finikBtn">Оплатить</button>
+        <a class="btn btn-primary hidden" id="bankBtn" href="#" rel="noopener">Оплатить</a>
         <button class="btn btn-primary hidden" type="button" id="cardPayBtn">Скопировать карту</button>
-        <button class="btn btn-ghost" type="submit" id="paidBtn">Я оплатил</button>
+        <button class="btn btn-ghost hidden" type="submit" id="paidBtn">Я оплатил</button>
       </div>
-      <p class="note">Доступ включаем после проверки оплаты, обычно в течение рабочего дня.</p>
+      <p class="note hidden" id="manualNote">Доступ включаем после проверки оплаты, обычно в течение рабочего дня.</p>
     </form>
   </section>
 
@@ -326,6 +341,20 @@
       <div class="actions">
         <a class="btn btn-primary" id="waBtn" href="#" target="_blank" rel="noopener">Отправить чек в WhatsApp</a>
         <a class="btn btn-ghost" href="app.html">Войти в приложение</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ОПЛАТА ЧЕРЕЗ FINIK: ждём подтверждение, доступ включает сервер -->
+  <section class="block hidden" id="stepFinik" aria-live="polite">
+    <div class="card done">
+      <div class="done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="finikIcon" d="M12 7v5l3.5 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg></div>
+      <h2 id="finikTitle"></h2>
+      <p id="finikText"></p>
+      <div class="actions">
+        <a class="btn btn-primary hidden" id="finikApp" href="app.html">Войти в приложение</a>
+        <a class="btn btn-primary hidden" id="finikWa" href="#" target="_blank" rel="noopener">Написать в WhatsApp</a>
+        <button class="btn btn-ghost hidden" type="button" id="finikBack">Вернуться к оплате</button>
       </div>
     </div>
   </section>
@@ -344,7 +373,7 @@
   </div>
 </footer>
 
-<script src="plans.js?v=4"></script>
+<script src="plans.js?v=5"></script>
 <script src="elqr.js?v=1"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
@@ -416,7 +445,8 @@
     state.step = step;
     $('stepPay').classList.toggle('hidden', step !== 'pay');
     $('stepDone').classList.toggle('hidden', step !== 'done');
-    $('stepPlan').classList.toggle('hidden', step === 'done');
+    $('stepFinik').classList.toggle('hidden', step !== 'finik');
+    $('stepPlan').classList.toggle('hidden', step === 'done' || step === 'finik');
   }
 
   // ---------- данные ----------
@@ -477,6 +507,7 @@
     var p = PLANS[state.plan], turn = ++qrTurn;
     $('payAmount').textContent = som(p.price);
     $('howAmount').textContent = som(p.price);
+    $('finikAmount').textContent = som(p.price);
     $('payCode').textContent = state.code;
     $('howCode').textContent = state.code;
     $('receiver').textContent = PAY.receiver;
@@ -505,17 +536,25 @@
     $('abroadBtn').href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent(text);
   }
 
-  function tab(abroad) {
-    state.abroad = abroad;
-    $('tabKg').setAttribute('aria-selected', String(!abroad));
-    $('tabAbroad').setAttribute('aria-selected', String(abroad));
-    $('paneKg').classList.toggle('hidden', abroad);
-    $('paneAbroad').classList.toggle('hidden', !abroad);
-    $('bankBtn').classList.toggle('hidden', abroad);
-    $('cardPayBtn').classList.toggle('hidden', !abroad);
-    if (abroad) $('scanHint').classList.add('hidden');
-    save();
+  // Три способа: Finik (доступ включается сам), перевод по QR и карта из другой страны (проверяем вручную).
+  // Сервер Finik не отвечает: остаётся QR, как раньше.
+  var finikOk = true;
+  function way() { return state.abroad ? 'abroad' : finikOk && !state.qr ? 'finik' : 'qr'; }
+  function layout() {
+    var w = way();
+    function only(id, on) { $(id).classList.toggle('hidden', !on); }
+    $('tabKg').setAttribute('aria-selected', String(w !== 'abroad'));
+    $('tabAbroad').setAttribute('aria-selected', String(w === 'abroad'));
+    only('paneFinik', w === 'finik'); only('finikBtn', w === 'finik');
+    only('paneKg', w === 'qr'); only('bankBtn', w === 'qr'); only('toFinik', finikOk);
+    only('paneAbroad', w === 'abroad'); only('cardPayBtn', w === 'abroad');
+    only('paidBtn', w !== 'finik'); only('manualNote', w !== 'finik');
+    if (w !== 'qr') $('scanHint').classList.add('hidden');
   }
+  function tab(abroad) { state.abroad = abroad; $('payErr').textContent = ''; layout(); save(); }
+  function useQr(on) { state.qr = on; $('payErr').textContent = ''; layout(); save(); }
+  $('toQr').addEventListener('click', function () { useQr(true); });
+  $('toFinik').addEventListener('click', function () { useQr(false); });
   $('tabKg').addEventListener('click', function () { tab(false); });
   $('tabAbroad').addEventListener('click', function () { tab(true); });
 
@@ -575,17 +614,107 @@
     return 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent(text);
   }
 
+  function emailOk() {
+    readFields();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email)) return true;
+    badEmail('Укажите email: по нему откроем доступ.');
+    return false;
+  }
+  function badEmail(text) {
+    $('fEmail').setAttribute('aria-invalid', 'true');
+    $('fEmail').focus();
+    $('payErr').textContent = text;
+  }
+
+  // ---------- Finik: платёж создаёт наш сервер, он же включает доступ после подтверждения ----------
+  var FINIK = 'aivoFinik'; // последний начатый платёж: { id, email }
+  function finikApi(path, body, ms) {
+    var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, ms);
+    return fetch(PAY.finikApi + path, {
+      method: body ? 'POST' : 'GET', signal: stop.signal, cache: 'no-store',
+      headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) { return r.json(); }).then(function (d) { clearTimeout(timer); return d; }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function finikOff(text) { finikOk = false; layout(); $('offNote').textContent = text || ''; $('offNote').classList.toggle('hidden', !text); }
+  function finikBusy(on) { $('finikBtn').disabled = on; $('finikBtn').textContent = on ? 'Открываем…' : 'Оплатить'; }
+
+  function payFinik() {
+    if ($('finikBtn').disabled || !emailOk()) return;
+    var email = state.email;
+    save();
+    $('payErr').textContent = '';
+    finikBusy(true);
+    finikApi('/create', { plan: state.plan, price: PLANS[state.plan].price, email: email, name: state.name, phone: state.phone, code: state.code }, 20000).then(function (d) {
+      if (d.url && /^https:\/\//.test(d.url)) {
+        try { localStorage.setItem(FINIK, JSON.stringify({ id: d.id, email: email })); } catch (e) {}
+        location.href = d.url;
+        return;
+      }
+      finikBusy(false);
+      if (d.error === 'bad') badEmail('Проверьте email: похоже, в нём ошибка.');
+      else if (d.error === 'often') $('payErr').textContent = 'Слишком много попыток. Подождите 10 минут или заплатите переводом по QR.';
+      else if (d.error === 'manual') finikOff('Для этого email доступ включаем вручную. Заплатите по QR и нажмите «Я оплатил».');
+      else finikOff('Finik сейчас не отвечает. Заплатите по QR и нажмите «Я оплатил».');
+    }).catch(function () {
+      finikBusy(false);
+      finikOff('Finik сейчас не отвечает. Заплатите по QR и нажмите «Я оплатил».');
+    });
+  }
+  $('finikBtn').addEventListener('click', payFinik);
+  // «Назад» со страницы Finik может вернуть эту же страницу с застывшей кнопкой
+  window.addEventListener('pageshow', function (e) { if (e.persisted) finikBusy(false); });
+
+  function finikShow(state_, pay, until, fresh) {
+    var paid = state_ === 'paid', who = pay.email ? ' ' + pay.email : '';
+    $('finikIcon').setAttribute('d', paid ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 7v5l3.5 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z');
+    $('finikTitle').textContent = paid ? 'Доступ включён' + (until ? ' до ' + until : '')
+      : state_ === 'check' ? 'Оплату проверяем' : state_ === 'slow' ? 'Подтверждение ещё не пришло' : 'Ждём подтверждение оплаты';
+    $('finikText').textContent = paid
+      ? (fresh ? 'На ваш email' + who + ' отправили письмо, чтобы задать пароль. Не видно письма? Проверьте «Спам» или нажмите «Забыли пароль?» при входе.'
+        : 'Войдите с email' + (who || ', который указали при оплате') + '. Если приложение уже открыто, нажмите в нём «Проверить снова».')
+      : state_ === 'check' ? 'Включим доступ вручную, обычно в течение рабочего дня. Платить ещё раз не нужно.'
+      : state_ === 'slow' ? 'Если деньги списались, второй раз не платите: доступ включится сам, как только Finik пришлёт подтверждение. Можно написать нам, проверим.'
+      : 'Обычно это занимает до минуты. Страницу можно закрыть, доступ включится и без неё.';
+    $('finikApp').classList.toggle('hidden', !paid);
+    $('finikWa').classList.toggle('hidden', paid || state_ === 'wait');
+    $('finikBack').classList.toggle('hidden', paid || state_ === 'check');
+    $('finikWa').href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent('Здравствуйте! Оплатил Aivo Scan через Finik, доступ ещё не включён.\nПлатёж: ' + pay.id + (pay.email ? '\nEmail: ' + pay.email : ''));
+  }
+
+  var watching = 0;
+  // quiet: человек вернулся сам, без перехода от Finik. Показываем итог, только если деньги дошли.
+  function watchFinik(pay, quiet) {
+    var turn = ++watching, began = Date.now();
+    if (!quiet) { finikShow('wait', pay); show('finik'); window.scrollTo(0, 0); }
+    (function ask() {
+      finikApi('/status?id=' + encodeURIComponent(pay.id), null, 10000).catch(function () { return {}; }).then(function (d) {
+        if (turn !== watching) return;
+        if (d.state === 'paid' || (d.state === 'check' && !quiet)) {
+          finikShow(d.state, pay, d.until, d.newAccount);
+          show('finik');
+          clearSaved();
+          state.code = '';
+          if (d.state === 'paid') try { localStorage.removeItem(FINIK); } catch (e) {}
+          return;
+        }
+        var waited = Date.now() - began;
+        if (!quiet && waited > 90000) finikShow('slow', pay);
+        if (waited < (quiet ? 60000 : 1800000)) setTimeout(function () { if (turn === watching) ask(); }, waited > 90000 ? 10000 : 3000);
+      });
+    })();
+  }
+  $('finikBack').addEventListener('click', function () {
+    watching++;
+    history.replaceState(null, '', location.pathname);
+    if (state.plan) { show('pay'); $('stepPay').scrollIntoView({ block: 'start' }); } else show('plan');
+  });
+
   $('orderForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (way() === 'finik') { payFinik(); return; } // Enter в поле email
     var btn = $('paidBtn');
     var p = PLANS[state.plan];
-    readFields();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email)) {
-      $('fEmail').setAttribute('aria-invalid', 'true');
-      $('fEmail').focus();
-      $('payErr').textContent = 'Укажите email: по нему откроем доступ.';
-      return;
-    }
+    if (!emailOk()) return;
     save();
     if (!db) { $('payErr').innerHTML = 'Не удалось отправить заявку. <a href="' + waLink() + '" target="_blank" rel="noopener">Напишите нам в WhatsApp</a>, указав код ' + state.code + '.'; return; }
     btn.disabled = true;
@@ -632,6 +761,23 @@
   if (fromUrl && PLANS[fromUrl]) {
     // после загрузки шрифтов и тарифов, иначе прокрутка промахивается
     window.addEventListener('load', function () { $('stepPay').scrollIntoView({ block: 'start' }); });
+  }
+  layout();
+
+  // ---------- возврат со страницы Finik (?paid=номер; Finik может дописать свои параметры) ----------
+  var last = null;
+  try { last = JSON.parse(localStorage.getItem(FINIK) || 'null'); } catch (e) {}
+  var back = location.search.match(/[?&]paid=([0-9a-f-]{36})/);
+  if (back) {
+    var mine = last && last.id === back[1] ? last : { id: back[1], email: '' };
+    if (/[?&]status=failed/i.test(location.search)) {
+      history.replaceState(null, '', location.pathname);
+      $('payErr').textContent = 'Оплата не прошла. Попробуйте ещё раз или заплатите переводом по QR.';
+      watchFinik(mine, true);
+    } else watchFinik(mine, false);
+  } else {
+    if (last && last.id) watchFinik(last, true);
+    finikApi('/health', null, 6000).then(function (d) { if (!d.ok) finikOff(); }).catch(function () { finikOff(); });
   }
 })();
 </script>
