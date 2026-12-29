@@ -4,170 +4,207 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Тарифы и оплата — Aivo Scan</title>
-  <meta name="description" content="Тарифы Aivo Scan для цехов и сборщиков. Оплата по QR из любого банка Кыргызстана.">
+  <meta name="description" content="Тарифы Aivo Scan для цехов и сборщиков. Оплата через Finik, переводом по QR или картой из другой страны.">
   <link rel="canonical" href="https://aivoscan.work/buy.html">
-  <meta name="theme-color" content="#07090b">
+  <meta name="theme-color" content="#0e1013">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <style>
+    /* Графит и изумруд как на главной (index.html): те же цвета, шрифты, кнопки. Изумруд только у выбора и действия. */
     :root {
-      --bg: #07090b; --bg-2: #0c1013; --bg-3: #11161a;
-      --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.14);
-      --text: #f2f5f4; --text-2: rgba(242, 245, 244, 0.7); --text-3: rgba(242, 245, 244, 0.52);
-      --accent: #00D4AA; --accent-2: #3dffd0; --accent-ink: #00140f; --accent-dim: rgba(0, 212, 170, 0.14);
-      --groove: #F5C542; --danger: #ff6b6b;
+      --bg: #0e1013; --bg-2: #14171c; --bg-3: #1a1e24; --bg-4: #242a32;
+      --line-2: rgba(255, 255, 255, 0.18); --line-3: rgba(255, 255, 255, 0.36);
+      --text: #eef1f4; --text-2: #b3bac4;
+      --accent: #00D4AA; --accent-2: #3ee6c4; --accent-ink: #02251d; --accent-dim: #0d2b28;
+      --danger: #ff8a80;
       --display: 'Unbounded', 'Inter', system-ui, sans-serif;
       --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      --gutter: clamp(16px, 4vw, 48px);
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      --gutter: clamp(20px, 4.4vw, 64px);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-text-size-adjust: 100%; }
-    body { font-family: var(--body); background: var(--bg); color: var(--text); line-height: 1.55; font-size: 16px; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--body); background: var(--bg); color: var(--text); line-height: 1.5; font-size: 16px; overflow-x: clip; -webkit-font-smoothing: antialiased; color-scheme: dark; }
     img, svg { display: block; max-width: 100%; }
     a { color: inherit; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
-    .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 var(--gutter); }
-    .backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background: radial-gradient(60% 50% at 78% 10%, rgba(0, 212, 170, 0.14), transparent 70%), radial-gradient(50% 40% at 8% 80%, rgba(0, 120, 200, 0.08), transparent 70%), var(--bg); }
-    .backdrop::after { content: ''; position: absolute; inset: 0;
-      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 56px 56px; -webkit-mask-image: radial-gradient(80% 60% at 60% 20%, #000 30%, transparent 80%); mask-image: radial-gradient(80% 60% at 60% 20%, #000 30%, transparent 80%); }
-
-    .nav { height: 68px; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
-    .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 15px; min-height: 44px; }
-    .brand img { width: 32px; height: 32px; border-radius: 9px; }
-    .nav-link { text-decoration: none; color: var(--text-2); font-size: 14px; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; }
-    .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
-
-    .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 700 12px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
-    .eyebrow::before { content: ''; width: 22px; height: 1px; background: currentColor; }
-    h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5.4vw, 56px); line-height: 1.04; letter-spacing: -0.03em; margin: 16px 0 14px; text-wrap: balance; }
-    h1 .accent { color: var(--accent); }
-    .lead { color: var(--text-2); font-size: clamp(16px, 1.6vw, 18px); max-width: 620px; }
-    .head { padding: clamp(40px, 7vw, 80px) 0 clamp(28px, 4vw, 44px); }
-
-    .step-title { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 700; font-size: clamp(18px, 2.4vw, 24px); margin: 0 0 18px; }
-    .step-title b { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-dim); color: var(--accent); font: 700 15px/1 var(--mono); flex: none; }
-    .block { padding-bottom: clamp(36px, 6vw, 60px); }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+    .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
     .hidden { display: none !important; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font: 600 18px/1 var(--display); letter-spacing: -.01em; min-height: 44px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-link { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; margin-right: -14px; border-radius: 10px; transition: background-color .2s; }
+    .nav-link:hover { background: var(--bg-3); }
+
+    /* Экран «взрыва» из самого приложения: слева на нём пусто, туда встаёт заголовок */
+    .head { display: grid; margin-bottom: clamp(28px, 4vw, 56px); }
+    .head img { width: 100%; height: 116px; object-fit: cover; object-position: 50% 42%; border-radius: 16px; background: #0b1a38; margin-bottom: 24px; }
+    @media (min-width: 760px) {
+      .head { position: relative; min-height: 300px; align-items: center; padding: 40px clamp(28px, 4vw, 56px); border-radius: 24px; overflow: hidden; background: #0b1a38; }
+      .head img { position: absolute; inset: 0 0 0 auto; width: 78%; height: 100%; border-radius: 0; object-position: 50% 45%; margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+      .head > div { position: relative; max-width: min(25em, 40%); }
+    }
+    h1 { font-size: clamp(27px, 3.4vw, 46px); line-height: 1.08; }
+    .lead { font-size: clamp(16px, 1.3vw, 18px); max-width: 36em; margin-top: 16px; text-wrap: pretty; }
+    .lead a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
+
+    /* На компьютере тариф слева, оплата справа и всегда на виду. На телефоне друг под другом. */
+    .flow { display: grid; gap: 40px; padding-bottom: clamp(48px, 7vw, 96px); }
+    .flow > * { min-width: 0; }
+    .side { scroll-margin-top: 16px; }
+    .wait { display: none; }
+    @media (min-width: 1000px) {
+      .flow { grid-template-columns: minmax(0, 1fr) 452px; gap: clamp(40px, 5vw, 72px); align-items: start; }
+      .side { position: sticky; top: var(--side-top, 24px); }
+      .wait { display: block; }
+      .flow.solo { grid-template-columns: minmax(0, 1fr); }
+      .solo .side { position: static; }
+    }
+    .solo { padding-top: clamp(24px, 6vw, 72px); }
+    .step-title { font-size: clamp(20px, 2vw, 26px); line-height: 1.2; }
 
     /* ---------- тарифы ---------- */
-    .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .group { border: 1px solid var(--line-2); border-radius: 22px; padding: clamp(20px, 3vw, 30px); background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)); }
-    .group h2 { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
-    .group .who { color: var(--text-3); font-size: 14px; margin: 4px 0 16px; }
-    .group ul { list-style: none; display: grid; gap: 7px; margin-bottom: 20px; color: var(--text-2); font-size: 15px; }
-    .group li { display: flex; gap: 10px; align-items: baseline; }
-    .group li::before { content: ''; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); flex: none; transform: translateY(-2px); }
-    .options { display: grid; gap: 10px; }
-    .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(255,255,255,0.02); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, background-color .2s, transform .2s var(--ease); }
-    .opt:hover { border-color: rgba(255,255,255,0.3); }
-    .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 0 1px var(--accent) inset; }
-    .opt-name { font-weight: 600; }
-    .opt-note { display: block; font: 600 12px/1.3 var(--mono); color: var(--groove); margin-top: 3px; }
-    .opt-price { font: 700 24px/1 var(--display); white-space: nowrap; text-align: right; }
-    .opt-som { display: block; margin-top: 6px; font: 500 14px/1.3 var(--body); color: var(--text-2); }
-    .opt-price small { font: 500 12px var(--body); color: var(--text-3); }
-    .group h3 { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
-    .by-link { margin: 48px 0 20px; max-width: 68ch; }
-    .by-link h2 { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.25; margin-bottom: 10px; }
-    .by-link p { color: var(--text-2); }
-    .groups-3 { grid-template-columns: repeat(3, 1fr); }
-    .groups-3 .group { display: flex; flex-direction: column; }
-    .groups-3 .options { margin-top: auto; }
-    @media (min-width: 1001px) { .groups-3 .opt { flex-direction: column; align-items: flex-start; } .groups-3 .opt-price { text-align: left; } }
-    @media (max-width: 1000px) { .groups-3 { grid-template-columns: 1fr; } }
-    @media (max-width: 760px) { .groups { grid-template-columns: 1fr; } }
+    .plan-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-3); }
+    .seg button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: 600 15px/1.2 var(--body); cursor: pointer; transition: background-color .2s, color .2s; }
+    .seg button:hover { color: var(--text); }
+    .seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--text); color: var(--bg); }
+    .family + .family { margin-top: 48px; scroll-margin-top: 24px; }
+    .family h3 { font-size: 18px; line-height: 1.3; letter-spacing: -.02em; }
+    .family > p { color: var(--text-2); margin-top: 8px; max-width: 60ch; text-wrap: pretty; }
+    .plans { display: grid; gap: 8px; margin-top: 20px; }
+    .plan { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 96px; padding: 16px 20px; border-radius: 16px; background: var(--bg-3); box-shadow: inset 0 0 0 2px transparent; transition: background-color .2s, box-shadow .2s; }
+    .plan::before { content: ''; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line-3); transition: border-color .2s, border-width .2s var(--ease); }
+    .plan h4 { font: 600 18px/1.25 var(--display); letter-spacing: -.02em; }
+    .plan p { color: var(--text-2); font-size: 15px; line-height: 1.4; margin-top: 4px; }
+    .plan.on { background: var(--accent-dim); box-shadow: inset 0 0 0 2px var(--accent); }
+    .plan.on::before { border: 7px solid var(--accent); }
+    @media (hover: hover) { .plan:not(.on):hover { background: var(--bg-4); } }
+    .opt { border: 0; background: none; text-align: right; cursor: pointer; }
+    .opt::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+    .opt:focus-visible { outline: none; }
+    .opt:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .opt-price { display: block; font: 600 24px/1.1 var(--display); letter-spacing: -.03em; white-space: nowrap; }
+    .opt-som { display: block; margin-top: 6px; font-size: 15px; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .opt-note { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--accent); white-space: nowrap; }
 
-    /* ---------- форма ---------- */
-    .card { border: 1px solid var(--line-2); border-radius: 22px; padding: clamp(20px, 3vw, 32px); background: rgba(255,255,255,0.025); }
-    .summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; padding-bottom: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
-    .summary-plan { font-weight: 600; }
-    .summary-price { font: 700 24px/1 var(--display); color: var(--accent); }
-    .summary-price small, #payAmount small { font: 500 16px/1.3 var(--body); color: var(--text-2); letter-spacing: 0; white-space: nowrap; }
-    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .field { display: grid; gap: 7px; }
-    .field.wide { grid-column: 1 / -1; }
-    .field label { font-size: 14px; font-weight: 600; }
-    .field .hint { font-size: 13px; color: var(--text-3); }
-    .field input { width: 100%; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255,255,255,0.04); color: var(--text); font: 16px var(--body); }
-    .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
-    .field input[aria-invalid="true"] { border-color: var(--danger); }
-    .err { color: var(--danger); font-size: 14px; min-height: 20px; margin-top: 12px; }
-    @media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 14px; font: 700 15px/1 var(--body); text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: transform .2s var(--ease), background-color .2s, border-color .2s, box-shadow .3s; }
-    .btn svg { width: 18px; height: 18px; flex: none; }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 40px -12px rgba(0, 212, 170, 0.7); }
-    .btn-primary:hover { background: var(--accent-2); }
-    .btn-primary:disabled { opacity: .6; cursor: wait; }
-    .btn-ghost { border-color: var(--line-2); color: var(--text); background: rgba(255,255,255,0.03); }
-    .btn-ghost:hover { border-color: rgba(255,255,255,0.3); }
-    .btn:active { transform: scale(0.98); }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    @media (max-width: 520px) { .per { display: none; } .plan { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 14px; padding: 16px; min-height: 88px; } .seg { width: 100%; } }
 
     /* ---------- оплата ---------- */
-    .pay-bar { position: sticky; bottom: 0; z-index: 5; margin: 16px -12px 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(12, 16, 19, 0.96); border-radius: 16px; flex-wrap: nowrap; }
-    .pay-bar .btn { flex: 1 1 0; padding: 0 12px; text-align: center; }
-    .banks { width: min(440px, 100%); max-width: 100%; max-height: 85vh; margin: auto auto 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 22px 22px 0 0; background: var(--bg-3); color: var(--text); overflow-y: auto; overscroll-behavior: contain; }
-    .banks::backdrop { background: rgba(0, 0, 0, 0.7); }
-    .banks-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; background: var(--bg-3); font-weight: 700; }
-    .banks-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .banks-list a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.07); font-weight: 600; font-size: 15px; text-decoration: none; }
-    .banks-list a:active { background: var(--accent-dim); }
-    .scan-hint { margin-top: 12px; color: var(--accent); }
-    .off-note { margin: 0 0 18px; color: var(--groove); }
-    #stepFinik .done { padding-left: 16px; padding-right: 16px; }
-    .pay { display: grid; grid-template-columns: 260px 1fr; gap: clamp(20px, 4vw, 44px); align-items: start; }
-    .qr { background: #fff; border-radius: 18px; padding: 14px; width: 100%; max-width: 260px; }
-    .qr img { width: 100%; height: auto; image-rendering: pixelated; }
-    .qr-cap { text-align: center; color: var(--text-3); font-size: 13px; margin-top: 10px; }
-    .big { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-    .big div { border: 1px solid var(--line-2); border-radius: 14px; padding: 14px 16px; }
-    .big span { display: block; font-size: 13px; color: var(--text-3); margin-bottom: 6px; }
-    .big b { font: 700 clamp(20px, 3vw, 26px)/1.1 var(--display); }
-    .big .code b { font-family: var(--mono); color: var(--groove); letter-spacing: 0.04em; }
-    .copy { margin-left: 8px; font: 600 12px var(--body); color: var(--accent); background: none; border: 0; cursor: pointer; min-height: 32px; padding: 0 4px; }
-    ol.how { padding-left: 22px; display: grid; gap: 8px; color: var(--text-2); }
-    ol.how b { color: var(--text); }
-    .email-field { margin-bottom: 20px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(255,255,255,0.05); margin-bottom: 22px; }
-    .tabs button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: 600 14px var(--body); cursor: pointer; }
-    .tabs button[aria-selected="true"] { background: var(--accent-dim); color: var(--accent); }
-    .big span .inline { display: inline; margin: 0; }
-    .big b.card-num { font-family: var(--mono); font-size: clamp(17px, 4.6vw, 24px); white-space: nowrap; }
-    .more { margin-top: 18px; color: var(--text-2); }
-    .more summary { cursor: pointer; font-size: 14px; min-height: 32px; }
-    .more .fields { margin-top: 10px; }
-    .alt { display: inline-block; margin-top: 12px; color: var(--accent); font-size: 14px; }
-    button.alt { padding: 0; min-height: 44px; border: 0; background: none; font-family: var(--body); text-align: left; text-decoration: underline; cursor: pointer; }
-    @media (max-width: 760px) {
-      .pay { grid-template-columns: 1fr; }
-      .qr-wrap { order: 2; }
-      .big { grid-template-columns: 1fr; }
+    .card { border-radius: 20px; padding: clamp(20px, 2.4vw, 28px); background: var(--bg-2); }
+    .side .step-title { margin-bottom: 16px; }
+    .wait ol { margin-top: 0; }
+    .summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; margin-bottom: 24px; }
+    .summary-plan { grid-column: 1 / -1; font-weight: 600; }
+    .summary-price { grid-row: 2; font: 600 32px/1.15 var(--display); letter-spacing: -.03em; }
+    .summary-price small { font: 400 16px/1.3 var(--body); color: var(--text-2); letter-spacing: 0; white-space: nowrap; }
+    .change { grid-column: 2; grid-row: 2; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--accent); text-underline-offset: 4px; }
+    @media (min-width: 1000px) { .change { display: none; } }
+    .field { display: grid; gap: 8px; }
+    .field label { font-weight: 600; }
+    .field .hint { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+    .field input { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-3); background: var(--bg); color: var(--text); font: 16px var(--body); }
+    .field input::placeholder { color: #8f98a4; opacity: 1; }
+    .field input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+    .field input[aria-invalid="true"] { border-color: var(--danger); outline-color: var(--danger); }
+    .email-field { margin-bottom: 24px; }
+    .err:not(:empty) { color: var(--danger); font-size: 15px; line-height: 1.45; margin-top: 16px; }
+    .email-field .err:not(:empty) { margin-top: 0; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 12px; font: 600 16px/1.2 var(--body); text-align: center; text-decoration: none; cursor: pointer; border: 0; transition: transform .2s var(--ease), background-color .2s; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: var(--accent-2); }
+    .btn:disabled { opacity: .65; cursor: wait; }
+    .btn-ghost { color: var(--text); background: var(--bg-4); }
+    .btn-ghost:hover { background: #2f3640; }
+    .btn:active { transform: scale(.98); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tabs { margin-bottom: 20px; }
+    .tabs { display: flex; }
+    .tabs button { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; }
+
+    ol.how { list-style: none; counter-reset: how; display: grid; gap: 12px; }
+    ol.how li { counter-increment: how; position: relative; padding-left: 40px; min-height: 28px; padding-top: 2px; text-wrap: pretty; }
+    ol.how li::before { content: counter(how); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-4); font: 600 14px/1 var(--body); }
+    ol.how b { font-weight: 600; white-space: nowrap; }
+
+    .big { display: grid; gap: 8px; margin-bottom: 20px; }
+    .big > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; border-radius: 14px; padding: 12px 8px 12px 16px; background: var(--bg-3); }
+    .big .cap { font-size: 14px; color: var(--text-2); }
+    .big b { grid-column: 1; font: 600 20px/1.3 var(--display); letter-spacing: -.02em; }
+    .big b.num { font: 600 21px/1.3 var(--body); letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .copy { grid-column: 2; grid-row: 1 / 3; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--accent); font: 600 14px var(--body); cursor: pointer; }
+    .big > .long { padding-right: 16px; } .long .copy { grid-row: 1; margin: -10px -8px -10px 0; } .long b { grid-column: 1 / -1 !important; }
+    .copy:hover { background: var(--bg-4); }
+    .qr-wrap { margin-bottom: 20px; }
+    .qr { background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 256px; margin: 0 auto; }
+    .qr img, .qr svg { width: 100%; height: auto; image-rendering: pixelated; }
+    .qr-cap { text-align: center; color: var(--text-2); font-size: 14px; margin-top: 8px; }
+    @media (max-width: 760px) { .pay { display: flex; flex-direction: column; } .qr-wrap { order: 2; margin: 20px 0 0; } }
+
+    .alt { display: flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 4px 0; border: 0; background: none; color: var(--accent); font: 500 15px/1.4 var(--body); text-align: left; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+    .off-note { margin: 0 0 20px; padding: 14px 16px; border-radius: 12px; background: var(--bg-4); }
+    .scan-hint:not(.off-note) { margin-top: 16px; color: var(--accent); }
+    .more { margin-top: 8px; }
+    .more summary { display: flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer; font-size: 15px; min-height: 44px; list-style: none; color: var(--text-2); }
+    .more summary::-webkit-details-marker { display: none; }
+    .more summary::before { content: ''; width: 7px; height: 7px; margin: 0 3px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); transition: transform .2s var(--ease); }
+    .more[open] summary::before { transform: rotate(45deg); }
+    .more .fields { display: grid; gap: 16px; margin-top: 8px; }
+    .note { color: var(--text-2); font-size: 14px; margin-top: 16px; }
+    .pay-bar { position: sticky; bottom: 0; z-index: 5; flex-wrap: nowrap; margin: 12px calc(-1 * clamp(20px, 2.4vw, 28px)) 0; padding: 12px clamp(20px, 2.4vw, 28px) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg-2); }
+    .pay-bar .btn { flex: 0 1 auto; padding: 0 18px; }
+    .pay-bar .btn-primary { flex: 1 1 0; padding: 0 12px; }
+    .card > .pay-bar:last-of-type { margin-bottom: -12px; }
+
+    @media (max-width: 380px) {
+      .tabs button { flex: 1 1 0; white-space: normal; font-size: 14px; }
+      .pay-bar .btn { padding: 0 12px; font-size: 15px; } .pay-bar .btn-primary { padding: 0 8px; }
+      .big b.num { font-size: clamp(16px, 5.4vw, 20px); letter-spacing: 0; }
+      .big .cap { font-size: 13px; } .long .copy { padding: 0 8px; }
     }
 
-    .done { text-align: center; padding: clamp(28px, 5vw, 48px) 0; }
-    .done-ic { width: 72px; height: 72px; border-radius: 50%; background: var(--accent-dim); color: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
-    .done-ic svg { width: 34px; height: 34px; }
-    .done h2 { font-family: var(--display); font-size: clamp(22px, 3.4vw, 32px); margin-bottom: 10px; }
-    .done p { color: var(--text-2); max-width: 560px; margin: 0 auto 8px; }
-    .done .actions { justify-content: center; }
+    .banks { width: min(440px, 100%); max-width: 100%; max-height: 85vh; margin: auto auto 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 20px 20px 0 0; background: var(--bg-3); color: var(--text); overflow-y: auto; overscroll-behavior: contain; }
+    .banks::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .banks-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; background: var(--bg-3); font-size: 18px; font-weight: 600; }
+    .banks-head .btn { min-height: 44px; padding: 0 16px; }
+    .banks-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .banks-list a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 6px 10px; border-radius: 12px; background: var(--bg-4); font-weight: 600; font-size: 15px; text-decoration: none; }
+    .banks-list a:active { background: var(--accent-dim); }
 
-    .note { color: var(--text-3); font-size: 14px; margin-top: 16px; }
-    footer { border-top: 1px solid var(--line); padding: 24px 0 36px; color: var(--text-3); font-size: 14px; margin-top: 20px; }
-    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-    footer a { text-decoration: none; }
-    footer a:hover { color: var(--text); }
+    /* ---------- итог ---------- */
+    .done { max-width: 640px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) clamp(20px, 5vw, 56px); }
+    .done-ic { position: relative; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; margin-bottom: 24px; }
+    .done-ic svg { width: 32px; height: 32px; }
+    .done-pic { width: calc(100% + 2 * clamp(20px, 5vw, 56px)); max-width: none; height: clamp(150px, 26vw, 240px); object-fit: cover; object-position: 50% 42%; margin: calc(-1 * clamp(28px, 5vw, 56px)) calc(-1 * clamp(20px, 5vw, 56px)) 0; border-radius: 20px 20px 0 0; }
+    .done-pic:not(.hidden) + .done-ic { margin-top: -32px; box-shadow: 0 0 0 6px var(--bg-2); }
+    .done-ic.pending { background: var(--bg-4); color: var(--text); }
+    .done-ic.busy::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--accent); animation: turn 1.1s linear infinite; }
+    @keyframes turn { to { transform: rotate(1turn); } }
+    .done h2 { font-size: clamp(22px, 2.8vw, 32px); line-height: 1.2; overflow-wrap: break-word; }
+    .done p { color: var(--text-2); margin-top: 12px; max-width: 52ch; text-wrap: pretty; overflow-wrap: anywhere; }
+    .done .actions { margin-top: 28px; }
+    @media (max-width: 520px) { .done .btn { width: 100%; } }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .side > section:not(.hidden) { animation: in .35s var(--ease); }
+      @keyframes in { from { opacity: 0; transform: translateY(12px); } }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } .done-ic.busy::after { animation-duration: 6s; } }
+
+    footer { padding: 24px 0 32px; font-size: 15px; color: var(--text-2); }
+    footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+    footer a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
   </style>
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"></div>
 
 <header class="nav">
   <div class="wrap">
@@ -177,88 +214,88 @@
 </header>
 
 <main class="wrap">
-  <div class="head">
-    <span class="eyebrow">Тарифы</span>
-    <h1>Доступ к <span class="accent">Aivo Scan</span></h1>
+  <div class="head" id="head">
+    <img src="img/explode-wide.webp" alt="" width="2000" height="1050">
+    <div>
+    <h1>Доступ к Aivo Scan</h1>
     <p class="lead">Выберите тариф и оплатите из приложения своего банка. Если аккаунт уже есть, оплата продлит его.</p>
+    </div>
   </div>
 
+  <div class="flow" id="flow">
   <!-- 1. ТАРИФ -->
-  <section class="block" id="stepPlan" aria-labelledby="t1">
-    <h2 class="step-title" id="t1"><b>1</b>Выберите тариф</h2>
-    <div class="groups">
-      <div class="group">
-        <h2>Цех</h2>
-        <p class="who">Для мебельного цеха и бригады сборщиков</p>
-        <ul>
-          <li>1 аккаунт на цех</li>
-          <li>до 5 телефонов и компьютеров</li>
-          <li>3D-модель, QR-сканер, чеклист, сборка по шагам</li>
-        </ul>
-        <div class="options" data-group="shop"></div>
-      </div>
-      <div class="group">
-        <h2>Сборщик</h2>
-        <p class="who">Для частного сборщика</p>
-        <ul>
-          <li>1 аккаунт</li>
-          <li>до 2 устройств: телефон и компьютер</li>
-          <li>все те же возможности</li>
-        </ul>
-        <div class="options" data-group="solo"></div>
+  <section id="stepPlan" aria-labelledby="t1">
+    <div class="plan-top">
+      <h2 class="step-title" id="t1">Выберите тариф</h2>
+      <div class="seg" role="group" aria-label="Срок оплаты">
+        <button type="button" id="perMonth" aria-pressed="true">На месяц</button>
+        <button type="button" id="perYear" aria-pressed="false">На год дешевле</button>
       </div>
     </div>
-    <div class="by-link" id="link">
-      <h2>По ссылке для сборщиков</h2>
-      <p>Файл Базиса остаётся у вас. Вы входите по логину, создаёте ссылку на проект и отправляете её сборщикам. Они открывают 3D-модель в браузере без почты и пароля, а вы видите, кто зашёл, и закрываете ссылку, когда заказ сдан.</p>
+    <div class="family">
+      <h3>Со входом по логину</h3>
+      <p>3D-модель, QR-сканер, чеклист и сборка по шагам. Один аккаунт на цех или на частного сборщика.</p>
+      <div class="plans">
+          <div class="plan">
+            <div><h4>Цех</h4><p>До 5 телефонов и компьютеров</p></div>
+            <div class="options" data-group="shop"></div>
+          </div>
+          <div class="plan">
+            <div><h4>Сборщик</h4><p>До 2 устройств: телефон и компьютер</p></div>
+            <div class="options" data-group="solo"></div>
+          </div>
+      </div>
     </div>
-    <div class="groups groups-3">
-      <div class="group">
-        <h3>Сборщик по ссылке</h3>
-        <p class="who">Для себя и пары помощников</p>
-        <ul>
-          <li>до 2 человек на проект по ссылке</li>
-          <li>проектов сколько угодно</li>
-        </ul>
-        <div class="options" data-group="link2"></div>
-      </div>
-      <div class="group">
-        <h3>Цех по ссылке</h3>
-        <p class="who">Для цеха с бригадой</p>
-        <ul>
-          <li>до 5 человек на проект по ссылке</li>
-          <li>проектов сколько угодно</li>
-        </ul>
-        <div class="options" data-group="link5"></div>
-      </div>
-      <div class="group">
-        <h3>Большой цех по ссылке</h3>
-        <p class="who">Для нескольких бригад</p>
-        <ul>
-          <li>до 10 человек на проект по ссылке</li>
-          <li>проектов сколько угодно</li>
-        </ul>
-        <div class="options" data-group="link10"></div>
+    <div class="family" id="link">
+      <h3>По ссылке для сборщиков</h3>
+      <p>Файл Базиса остаётся у вас. Вы создаёте ссылку на проект, сборщики открывают 3D-модель в браузере без почты и пароля. Вы видите, кто зашёл, и закрываете ссылку, когда заказ сдан. Проектов сколько угодно.</p>
+      <div class="plans">
+          <div class="plan">
+            <div><h4>Сборщик</h4><p>До 2 человек на проект</p></div>
+            <div class="options" data-group="link2"></div>
+          </div>
+          <div class="plan">
+            <div><h4>Цех</h4><p>До 5 человек на проект</p></div>
+            <div class="options" data-group="link5"></div>
+          </div>
+          <div class="plan">
+            <div><h4>Большой цех</h4><p>До 10 человек на проект</p></div>
+            <div class="options" data-group="link10"></div>
+          </div>
       </div>
     </div>
   </section>
 
+  <div class="side" id="side">
+  <!-- пока тариф не выбран (только на компьютере) -->
+  <section class="wait" id="stepWait" aria-labelledby="t0">
+    <h2 class="step-title" id="t0">Как получить доступ</h2>
+    <div class="card">
+      <ol class="how">
+        <li>Выберите тариф слева.</li>
+        <li>Укажите email. Он станет логином в приложении.</li>
+        <li id="waitPay"></li>
+      </ol>
+    </div>
+  </section>
+
   <!-- 2. ОПЛАТА: всё на одном экране -->
-  <section class="block hidden" id="stepPay" aria-labelledby="t2">
-    <h2 class="step-title" id="t2"><b>2</b>Оплата</h2>
+  <section class="hidden" id="stepPay" aria-labelledby="t2">
+    <h2 class="step-title" id="t2">Оплата</h2>
     <form class="card" id="orderForm" novalidate>
-      <div class="summary"><span class="summary-plan" id="sumPlan"></span><span class="summary-price" id="sumPrice"></span></div>
+      <div class="summary"><span class="summary-plan" id="sumPlan"></span><span class="summary-price" id="sumPrice"></span><a class="change" href="#stepPlan">Изменить</a></div>
       <div class="field email-field">
-        <label for="fEmail">Email — это логин в приложении</label>
-        <input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="ceh@example.com" required>
-        <span class="hint">Уже есть аккаунт? Укажите тот же email: продлим его. Если нет, создадим и пришлём письмо для пароля.</span>
+        <label for="fEmail">Email, он же логин в приложении</label>
+        <input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="ceh@example.com" required aria-describedby="payErr emailHint">
+        <span class="hint" id="emailHint">Уже есть аккаунт? Укажите тот же email: продлим его. Если нет, создадим и пришлём письмо для пароля.</span>
       </div>
 
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tabKg" aria-selected="true">Из Кыргызстана</button>
-        <button type="button" role="tab" id="tabAbroad" aria-selected="false">Из другой страны</button>
+      <div class="tabs seg" role="tablist" aria-label="Откуда платите">
+        <button type="button" role="tab" id="tabKg" aria-controls="panes" aria-selected="true">Из Кыргызстана</button>
+        <button type="button" role="tab" id="tabAbroad" aria-controls="panes" aria-selected="false" tabindex="-1">Из другой страны</button>
       </div>
 
+      <div id="panes" role="tabpanel" aria-labelledby="tabKg">
       <div id="paneFinik">
         <ol class="how">
           <li>Нажмите «Оплатить». Откроется страница Finik, сумма <b id="finikAmount"></b> уже указана.</li>
@@ -277,8 +314,8 @@
           </div>
           <div>
             <div class="big">
-              <div><span>Сумма <button type="button" class="copy" id="copySum">копировать</button></span><b id="payAmount"></b></div>
-              <div class="code"><span>Код заявки <button type="button" class="copy" id="copyCode">копировать</button></span><b id="payCode"></b></div>
+              <div><span class="cap" id="capSum">Сумма</span><b id="payAmount"></b><button type="button" class="copy" id="copySum" aria-describedby="capSum">копировать</button></div>
+              <div><span class="cap" id="capCode">Код заявки</span><b class="num" id="payCode"></b><button type="button" class="copy" id="copyCode" aria-describedby="capCode">копировать</button></div>
             </div>
             <ol class="how">
               <li>Отсканируйте QR в приложении <b>своего банка</b>. Если вы с телефона, просто нажмите «Оплатить».</li>
@@ -293,8 +330,8 @@
 
       <div id="paneAbroad" class="abroad hidden">
         <div class="big">
-          <div><span>Карта Visa, получатель <span class="inline" id="cardName"></span> <button type="button" class="copy" id="copyCard">копировать</button></span><b class="card-num" id="cardNum"></b></div>
-          <div><span>Сумма</span><b id="abroadAmount"></b></div>
+          <div class="long"><span class="cap" id="capCard">Visa, получатель <span id="cardName"></span></span><b class="num" id="cardNum"></b><button type="button" class="copy" id="copyCard" aria-describedby="capCard">копировать</button></div>
+          <div><span class="cap">Сумма</span><b id="abroadAmount"></b></div>
         </div>
         <ol class="how">
           <li>В приложении своего банка выберите перевод на карту или перевод за границу и вставьте номер.</li>
@@ -303,6 +340,8 @@
         </ol>
         <p class="note">Из стран Евросоюза перевод на эту карту может не пройти. Если банк не даёт перевести, напишите нам, подберём другой способ.</p>
         <div class="actions"><a class="btn btn-ghost" id="abroadBtn" href="#" target="_blank" rel="noopener">Отправить чек в WhatsApp</a></div>
+      </div>
+
       </div>
 
       <details class="more">
@@ -320,7 +359,7 @@
       </details>
 
       <div class="err" id="payErr" role="alert"></div>
-      <p class="scan-hint hidden" id="scanHint" role="status">Откройте на телефоне приложение своего банка, нажмите «Сканировать QR» и наведите на код выше.</p>
+      <p class="scan-hint hidden" id="scanHint" role="status">Откройте на телефоне приложение своего банка, нажмите «Сканировать QR» и наведите на код на экране.</p>
       <div class="actions pay-bar">
         <button class="btn btn-primary" type="button" id="finikBtn">Оплатить</button>
         <a class="btn btn-primary hidden" id="bankBtn" href="#" rel="noopener">Оплатить</a>
@@ -330,9 +369,11 @@
       <p class="note hidden" id="manualNote">Доступ включаем после проверки оплаты, обычно в течение рабочего дня.</p>
     </form>
   </section>
+  </div>
+  </div>
 
   <!-- 3. ГОТОВО -->
-  <section class="block hidden" id="stepDone" aria-live="polite">
+  <section class="solo hidden" id="stepDone" aria-live="polite">
     <div class="card done">
       <div class="done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h2>Заявка <span id="doneCode"></span> отправлена</h2>
@@ -346,9 +387,10 @@
   </section>
 
   <!-- 3. ОПЛАТА ЧЕРЕЗ FINIK: ждём подтверждение, доступ включает сервер -->
-  <section class="block hidden" id="stepFinik" aria-live="polite">
+  <section class="solo hidden" id="stepFinik" aria-live="polite">
     <div class="card done">
-      <div class="done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="finikIcon" d="M12 7v5l3.5 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg></div>
+      <img class="done-pic hidden" id="finikPic" src="img/explode-wide.webp" alt="" width="2000" height="1050" loading="lazy">
+      <div class="done-ic" id="finikMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="finikIcon" d="M12 7v5l3.5 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg></div>
       <h2 id="finikTitle"></h2>
       <p id="finikText"></p>
       <div class="actions">
@@ -369,7 +411,7 @@
 <footer>
   <div class="wrap">
     <span>© Aivo Scan</span>
-    <span><a href="/">Главная</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="tel:+996990551884">+996 990 551 884</a></span>
+    <nav aria-label="Ссылки"><a href="/">Главная</a><a href="privacy.html">Конфиденциальность</a><a href="tel:+996990551884">+996 990 551 884</a></nav>
   </div>
 </footer>
 
@@ -418,17 +460,40 @@
       Object.keys(PLANS).forEach(function (k) { if (PLANS[k].group === p.group && PLANS[k].months === 1) monthly = PLANS[k]; });
       if (monthly && monthly.usd * 12 > p.usd) note = 'выгода $' + (monthly.usd * 12 - p.usd);
     }
-    btn.innerHTML = '<span><span class="opt-name">' + p.short + '</span>' + (note ? '<span class="opt-note">' + note + '</span>' : '') + '</span>' +
-      '<span class="opt-price">$' + p.usd + ' <small>/ ' + (p.months === 12 ? 'год' : 'мес') + '</small><span class="opt-som">' + som(p.price) + '</span></span>';
+    btn.innerHTML = '<span class="opt-price">$' + p.usd + '</span><span class="opt-som">' + som(p.price) + '<span class="per">' + (p.months === 12 ? ' в год' : ' в месяц') + '</span></span>' +
+      (note ? '<span class="opt-note">' + note + '</span>' : '');
+    btn.setAttribute('aria-label', p.title.replace(' · ', ', ') + ', ' + som(p.price) + ', $' + p.usd + (note ? ', ' + note : ''));
     btn.addEventListener('click', function () { choosePlan(key, true); });
     box.appendChild(btn);
   });
 
+  // Срок общий для всех тарифов: на экране пять строк, а не десять. Тариф уже выбран: меняем и его.
+  function setPeriod(months) {
+    $('perMonth').setAttribute('aria-pressed', String(months !== 12));
+    $('perYear').setAttribute('aria-pressed', String(months === 12));
+    document.querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('hidden', PLANS[b.dataset.plan].months !== months); });
+  }
+  function pickPeriod(months) {
+    setPeriod(months);
+    var now = PLANS[state.plan];
+    if (now && now.months !== months) Object.keys(PLANS).forEach(function (k) { if (PLANS[k].group === now.group && PLANS[k].months === months) choosePlan(k, false); });
+  }
+  $('perMonth').addEventListener('click', function () { pickPeriod(1); });
+  $('perYear').addEventListener('click', function () { pickPeriod(12); });
+
+  // На компьютере оплата стоит рядом с тарифами, прокручивать к ней не нужно
+  function beside() { return window.matchMedia('(min-width: 1000px)').matches; }
+  // Оплата выше экрана: прокручивается до своего низа и там держится
+  function sideTop() { $('side').style.setProperty('--side-top', Math.min(24, window.innerHeight - $('side').offsetHeight - 16) + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(sideTop).observe($('side'));
+  window.addEventListener('resize', sideTop);
+
   function choosePlan(key, scroll) {
     if (!PLANS[key]) return;
     state.plan = key;
-    document.querySelectorAll('.opt').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.plan === key)); });
+    document.querySelectorAll('.opt').forEach(function (b) { var on = b.dataset.plan === key; b.setAttribute('aria-pressed', String(on)); if (on) b.closest('.plan').classList.add('on'); else if (PLANS[b.dataset.plan].group !== PLANS[key].group) b.closest('.plan').classList.remove('on'); });
     var p = PLANS[key];
+    setPeriod(p.months);
     $('sumPlan').textContent = p.title + (p.crew ? ' · до ' + p.crew + ' человек на проект' : ' · до ' + p.devices + ' устройств');
     $('sumPrice').innerHTML = '$' + p.usd + ' <small>' + som(p.price) + '</small>';
     var firm = p.group === 'shop' || p.crew > 2;
@@ -437,7 +502,7 @@
     if (!state.code) state.code = makeCode();
     fillPay();
     show('pay');
-    if (scroll) $('stepPay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroll && !beside()) $('stepPay').scrollIntoView({ behavior: 'smooth', block: 'start' });
     save();
   }
 
@@ -446,7 +511,11 @@
     $('stepPay').classList.toggle('hidden', step !== 'pay');
     $('stepDone').classList.toggle('hidden', step !== 'done');
     $('stepFinik').classList.toggle('hidden', step !== 'finik');
-    $('stepPlan').classList.toggle('hidden', step === 'done' || step === 'finik');
+    var over = step === 'done' || step === 'finik';
+    $('stepWait').classList.toggle('hidden', step !== 'plan');
+    $('stepPlan').classList.toggle('hidden', over);
+    $('head').classList.toggle('hidden', over);
+    $('flow').classList.toggle('hidden', over);
   }
 
   // ---------- данные ----------
@@ -508,6 +577,7 @@
     $('payAmount').textContent = som(p.price);
     $('howAmount').textContent = som(p.price);
     $('finikAmount').textContent = som(p.price);
+    if (!$('finikBtn').disabled) finikBusy(false);
     $('payCode').textContent = state.code;
     $('howCode').textContent = state.code;
     $('receiver').textContent = PAY.receiver;
@@ -550,13 +620,23 @@
     only('paneAbroad', w === 'abroad'); only('cardPayBtn', w === 'abroad');
     only('paidBtn', w !== 'finik'); only('manualNote', w !== 'finik');
     if (w !== 'qr') $('scanHint').classList.add('hidden');
+    $('tabKg').tabIndex = w === 'abroad' ? -1 : 0;
+    $('tabAbroad').tabIndex = w === 'abroad' ? 0 : -1;
+    $('panes').setAttribute('aria-labelledby', w === 'abroad' ? 'tabAbroad' : 'tabKg');
+    $('waitPay').textContent = finikOk ? 'Заплатите через Finik. Доступ включится сам, обычно в течение минуты.' : 'Заплатите по QR. Доступ включим после проверки оплаты, обычно в течение рабочего дня.';
   }
-  function tab(abroad) { state.abroad = abroad; $('payErr').textContent = ''; layout(); save(); }
-  function useQr(on) { state.qr = on; $('payErr').textContent = ''; layout(); save(); }
+  function tab(abroad) { errHome(); state.abroad = abroad; $('payErr').textContent = ''; layout(); save(); }
+  function useQr(on) { errHome(); state.qr = on; $('payErr').textContent = ''; layout(); save(); }
   $('toQr').addEventListener('click', function () { useQr(true); });
   $('toFinik').addEventListener('click', function () { useQr(false); });
   $('tabKg').addEventListener('click', function () { tab(false); });
   $('tabAbroad').addEventListener('click', function () { tab(true); });
+  document.querySelector('.tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    tab(!state.abroad);
+    $(state.abroad ? 'tabAbroad' : 'tabKg').focus();
+  });
 
   function readFields() {
     state.email = $('fEmail').value.trim().toLowerCase();
@@ -568,6 +648,7 @@
   $('orderForm').addEventListener('input', function () {
     readFields();
     $('fEmail').removeAttribute('aria-invalid');
+    errHome();
     $('payErr').textContent = '';
     updateAbroad();
     save();
@@ -623,8 +704,10 @@
   function badEmail(text) {
     $('fEmail').setAttribute('aria-invalid', 'true');
     $('fEmail').focus();
+    $('fEmail').after($('payErr')); // ошибка про email видна у самого поля, остальные над кнопкой
     $('payErr').textContent = text;
   }
+  function errHome() { $('scanHint').before($('payErr')); }
 
   // ---------- Finik: платёж создаёт наш сервер, он же включает доступ после подтверждения ----------
   var FINIK = 'aivoFinik'; // последний начатый платёж: { id, email }
@@ -636,11 +719,12 @@
     }).then(function (r) { return r.json(); }).then(function (d) { clearTimeout(timer); return d; }, function (e) { clearTimeout(timer); throw e; });
   }
   function finikOff(text) { finikOk = false; layout(); $('offNote').textContent = text || ''; $('offNote').classList.toggle('hidden', !text); }
-  function finikBusy(on) { $('finikBtn').disabled = on; $('finikBtn').textContent = on ? 'Открываем…' : 'Оплатить'; }
+  function finikBusy(on) { $('finikBtn').disabled = on; $('finikBtn').textContent = on ? 'Открываем…' : 'Оплатить ' + (state.plan ? som(PLANS[state.plan].price) : ''); }
 
   function payFinik() {
     if ($('finikBtn').disabled || !emailOk()) return;
     var email = state.email;
+    errHome();
     save();
     $('payErr').textContent = '';
     finikBusy(true);
@@ -665,7 +749,9 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) finikBusy(false); });
 
   function finikShow(state_, pay, until, fresh) {
+    $('finikMark').className = 'done-ic' + (state_ === 'paid' ? '' : ' pending') + (state_ === 'wait' ? ' busy' : '');
     var paid = state_ === 'paid', who = pay.email ? ' ' + pay.email : '';
+    $('finikPic').classList.toggle('hidden', !paid);
     $('finikIcon').setAttribute('d', paid ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 7v5l3.5 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z');
     $('finikTitle').textContent = paid ? 'Доступ включён' + (until ? ' до ' + until : '')
       : state_ === 'check' ? 'Оплату проверяем' : state_ === 'slow' ? 'Подтверждение ещё не пришло' : 'Ждём подтверждение оплаты';
@@ -706,7 +792,7 @@
   $('finikBack').addEventListener('click', function () {
     watching++;
     history.replaceState(null, '', location.pathname);
-    if (state.plan) { show('pay'); $('stepPay').scrollIntoView({ block: 'start' }); } else show('plan');
+    if (state.plan) { show('pay'); if (!beside()) $('stepPay').scrollIntoView({ block: 'start' }); } else show('plan');
   });
 
   $('orderForm').addEventListener('submit', function (e) {
@@ -715,6 +801,7 @@
     var btn = $('paidBtn');
     var p = PLANS[state.plan];
     if (!emailOk()) return;
+    errHome();
     save();
     if (!db) { $('payErr').innerHTML = 'Не удалось отправить заявку. <a href="' + waLink() + '" target="_blank" rel="noopener">Напишите нам в WhatsApp</a>, указав код ' + state.code + '.'; return; }
     btn.disabled = true;
@@ -760,8 +847,9 @@
   }
   if (fromUrl && PLANS[fromUrl]) {
     // после загрузки шрифтов и тарифов, иначе прокрутка промахивается
-    window.addEventListener('load', function () { $('stepPay').scrollIntoView({ block: 'start' }); });
+    window.addEventListener('load', function () { if (!beside()) $('stepPay').scrollIntoView({ block: 'start' }); });
   }
+  if (!state.plan) setPeriod(1);
   layout();
 
   // ---------- возврат со страницы Finik (?paid=номер; Finik может дописать свои параметры) ----------
