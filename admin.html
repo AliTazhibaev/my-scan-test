@@ -116,6 +116,20 @@
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .grid2 .btn { padding:0 10px; }
 
+    .pick { cursor:pointer; }
+    .pick input { width:22px; height:22px; flex:none; accent-color:var(--accent); }
+    .mail-tools { display:flex; justify-content:flex-start; margin-bottom:8px; }
+    .mail-bar { position:sticky; bottom:12px; margin-top:12px; z-index:10; }
+    textarea { font:inherit; color:inherit; }
+    .field textarea { width:100%; min-height:180px; resize:vertical; background:var(--s2); border:1px solid transparent; border-radius:12px; padding:12px 14px; outline:none; font-size:16px; }
+    .field textarea:focus { border-color:var(--accent); }
+    .check { display:flex; gap:10px; align-items:flex-start; font-size:14px; color:var(--text2); }
+    .check input { width:20px; height:20px; flex:none; accent-color:var(--accent); }
+    .sample, .mail-body { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .sample { background:var(--s2); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .mail-body { margin:12px 0; }
+    summary { cursor:pointer; }
+
     .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.65); display:none; align-items:center; justify-content:center; z-index:100; padding:16px; }
     .modal-bg.show { display:flex; }
     .modal { width:100%; max-width:400px; max-height:90dvh; overflow-y:auto; background:var(--s1); border-radius:20px; padding:24px; }
@@ -136,6 +150,7 @@
       .stat.money { grid-column:1 / -1; }
       .sheet { width:100%; }
       .actions .btn { flex:1 1 auto; }
+      .mail-bar { bottom:calc(72px + env(safe-area-inset-bottom,0px)); }
       .only-wide { display:none; }
     }
     @media (min-width:761px) { .only-phone { display:none; } }
@@ -161,6 +176,7 @@
     <div class="brand"><img src="logo.svg" alt="">Aivo Scan</div>
     <button class="tab" id="tabHome" aria-selected="true" onclick="showPage('home')">Дела <span class="count" id="todoCount"></span></button>
     <button class="tab" id="tabClients" aria-selected="false" onclick="showPage('clients')">Клиенты</button>
+    <button class="tab" id="tabMail" aria-selected="false" onclick="showPage('mail')">Написать</button>
     <div class="side-foot"><div id="adminEmail"></div><button onclick="doLogout()">Выйти</button></div>
   </nav>
   <main>
@@ -195,11 +211,43 @@
       <div class="chips" id="chips"></div>
       <div class="list" id="userList"></div>
     </section>
+
+    <section id="pageMail" class="hidden">
+      <div class="calm hidden" id="mailNote"></div>
+      <input class="search" id="mailSearch" type="search" placeholder="Найти: email, имя или телефон" aria-label="Поиск получателя" oninput="renderMail()">
+      <div class="chips" id="mailChips"></div>
+      <div class="mail-tools"><button class="btn" id="mailAll" onclick="pickShown()">Отметить всех</button></div>
+      <div class="list" id="mailList"></div>
+      <div class="mail-bar hidden" id="mailBar"><button class="btn btn-primary btn-wide" id="mailGo" onclick="openCompose()">Написать</button></div>
+      <h2>Что отправляли</h2>
+      <div class="list" id="mailLog"></div>
+    </section>
   </main>
 </div>
 
 <div class="sheet-bg" id="sheetBg" onclick="if (event.target === this) closeClient()">
   <aside class="sheet" id="sheet" role="dialog" aria-label="Клиент"></aside>
+</div>
+
+<!-- MAIL MODAL -->
+<div class="modal-bg" id="mailModal">
+  <div class="modal">
+    <h2>Сообщение</h2>
+    <div id="mailEdit">
+      <div class="field"><label for="mailTemplate">Шаблон</label><select id="mailTemplate" onchange="applyTemplate()"></select></div>
+      <div class="field"><label for="mailSubject">Заголовок</label><input type="text" id="mailSubject" maxlength="150"></div>
+      <div class="field"><label for="mailText">Текст. {имя} заменится на имя клиента</label><textarea id="mailText" maxlength="5000"></textarea></div>
+      <label class="check hidden" id="mailByMailRow"><input type="checkbox" id="mailByMail" onchange="mailOptions()">Отправить ещё и письмом на почту</label>
+      <label class="check hidden" id="mailServiceRow"><input type="checkbox" id="mailService">Это напоминание о доступе: письмо получат и те, кто отписался</label>
+      <div class="modal-actions"><button class="btn" onclick="closeModal('mailModal')">Отмена</button><button class="btn btn-primary" onclick="previewMail()">Посмотреть</button></div>
+    </div>
+    <div id="mailPreview" class="hidden">
+      <div class="sample" id="mailSample"></div>
+      <p id="mailTo"></p>
+      <div class="modal-actions"><button class="btn" onclick="composeStep(false)">Изменить</button><button class="btn btn-primary" id="mailSend" onclick="sendMail()">Отправить</button></div>
+    </div>
+    <div class="error" id="mailError" role="alert"></div>
+  </div>
 </div>
 
 <!-- CREATE MODAL -->
@@ -328,6 +376,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="plans.js?v=5"></script>
+<script src="admin-mail.js?v=2"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyC1zdM8WU5C29Skn7WUhzsX3VzKUlT7dxo",
@@ -746,6 +795,7 @@ async function loadUsers() {
     clients = list.sort((a, b) => b.born - a.born);
     renderStats();
     renderClients();
+    renderMail();
     if (openUid) renderClient();
   } catch (e) {
     box.innerHTML = '<div class="calm">Клиенты не загрузились: ' + esc(e.message) + '</div>';
@@ -905,6 +955,7 @@ function renderClient() {
   if (!c.admin && (d.expiresAt || d.trial)) {
     h += '<h2>Продлить</h2><div class="grid2"><button class="btn btn-primary" onclick="quickExtend(\'' + uid + '\',1)">+ 1 месяц</button><button class="btn btn-primary" onclick="quickExtend(\'' + uid + '\',12)">+ 1 год</button></div>';
   }
+  if (mailable(c)) h += '<div class="actions"><button class="btn" onclick="writeTo(\'' + uid + '\')">Сообщение клиенту</button></div>';
   h += '<div class="actions">' + (!c.admin && (c.data.trial || (accessEnd(c) && accessEnd(c) - Date.now() < 14 * DAY)) ? remindButton(c) : '') + '<button class="btn" onclick="openDeadline(\'' + email + '\')">Другой срок</button>' +
     (phone ? '<a class="btn" href="https://wa.me/' + phone + '" target="_blank" rel="noopener">Написать в WhatsApp</a>' : '') + '</div>';
   h += '<h2>Устройства ' + c.devices.length + ' из ' + (+d.deviceLimit || 5) + '</h2><div class="list">';
@@ -922,11 +973,11 @@ function renderClient() {
 }
 
 function showPage(page) {
-  const home = page === 'home';
-  document.getElementById('pageHome').classList.toggle('hidden', !home);
-  document.getElementById('pageClients').classList.toggle('hidden', home);
-  document.getElementById('tabHome').setAttribute('aria-selected', String(home));
-  document.getElementById('tabClients').setAttribute('aria-selected', String(!home));
+  for (const [name, tab, box] of [['home', 'tabHome', 'pageHome'], ['clients', 'tabClients', 'pageClients'], ['mail', 'tabMail', 'pageMail']]) {
+    document.getElementById(box).classList.toggle('hidden', name !== page);
+    document.getElementById(tab).setAttribute('aria-selected', String(name === page));
+  }
+  if (page === 'mail') { renderMail(); loadMail(); }
   window.scrollTo(0, 0);
 }
 function showClients(key) { filter = key; kind = 'all'; renderClients(); showPage('clients'); }

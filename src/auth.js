@@ -6,6 +6,7 @@
 import { readPass, makePass, clearPass, evaluatePass, passNow, touchPass, daysLeft, OFFLINE_DAYS } from './license.js';
 import { showToast } from './ui.js';
 import { askConfirm, askPassword } from './dialog.js';
+import { watchMessages } from './messages.js';
 import { isNative } from './native.js';
 import { crewLink, startCrew } from './crew.js';
 import { tidyCrews } from './crewadmin.js';
@@ -558,6 +559,7 @@ export function initAuth() {
   window.addEventListener('hashchange', () => { if (crewLink()) location.reload(); });
 
   auth.onAuthStateChanged(authUser => {
+    watchMessages(authUser);
     if (authUser) {
       currentUser = authUser;
       runGate(authUser);
