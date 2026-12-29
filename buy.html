@@ -42,68 +42,50 @@
     .nav-link { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; margin-right: -14px; border-radius: 10px; transition: background-color .2s; }
     .nav-link:hover { background: var(--bg-3); }
 
-    /* Экран «взрыва» из самого приложения: слева на нём пусто, туда встаёт заголовок */
-    .head { display: grid; margin-bottom: clamp(28px, 4vw, 56px); }
-    .head img { width: 100%; height: 116px; object-fit: cover; object-position: 50% 42%; border-radius: 16px; background: #0b1a38; margin-bottom: 24px; }
-    @media (min-width: 760px) {
-      .head { position: relative; min-height: 300px; align-items: center; padding: 40px clamp(28px, 4vw, 56px); border-radius: 24px; overflow: hidden; background: #0b1a38; }
-      .head img { position: absolute; inset: 0 0 0 auto; width: 78%; height: 100%; border-radius: 0; object-position: 50% 45%; margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
-      .head > div { position: relative; max-width: min(25em, 40%); }
-    }
-    h1 { font-size: clamp(27px, 3.4vw, 46px); line-height: 1.08; }
-
-    /* На компьютере тариф слева, оплата справа и всегда на виду. На телефоне друг под другом. */
-    .flow { display: grid; gap: 40px; padding-bottom: clamp(48px, 7vw, 96px); }
-    .flow > * { min-width: 0; }
-    .side { scroll-margin-top: 16px; }
-    .wait { display: none; }
+    /* Один экран: кто работает, email, оплатить. На компьютере рядом кадр «взрыва» из приложения. */
+    h1 { font-size: 26px; line-height: 1.15; }
+    #q:focus { outline: none; } /* фокус ставит скрипт, это не кнопка */
+    .flow { max-width: 520px; margin: 0 auto; padding: 8px 0 40px; }
+    .shot { display: none; }
     @media (min-width: 1000px) {
-      .flow { grid-template-columns: minmax(0, 1fr) 452px; gap: clamp(40px, 5vw, 72px); align-items: start; }
-      .side { position: sticky; top: var(--side-top, 24px); }
-      .wait { display: block; }
-      .flow.solo { grid-template-columns: minmax(0, 1fr); }
-      .solo .side { position: static; }
+      .flow { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 56px; align-items: stretch; max-width: none; padding: 16px 0 56px; }
+      .shot { display: block; position: sticky; top: 16px; height: min(640px, calc(100vh - 160px)); border-radius: 24px; overflow: hidden; background: #0b1a38; }
+      .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 56% 50%; }
+      h1 { font-size: 32px; }
+      #orderForm { padding: 16px 0; }
     }
     .solo { padding-top: clamp(24px, 6vw, 72px); }
-    .step-title { font-size: clamp(20px, 2vw, 26px); line-height: 1.2; }
 
-    /* ---------- тарифы ---------- */
-    .plan-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
-    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-3); }
-    .seg button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: 600 15px/1.2 var(--body); cursor: pointer; transition: background-color .2s, color .2s; }
-    .seg button:hover { color: var(--text); }
-    .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-    .family + .family { margin-top: 48px; scroll-margin-top: 24px; }
-    .family h3 { font-size: 18px; line-height: 1.3; letter-spacing: -.02em; }
-    .family > p { color: var(--text-2); margin-top: 8px; max-width: 60ch; text-wrap: pretty; }
-    .plans { display: grid; gap: 8px; margin-top: 20px; }
-    .plan { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 96px; padding: 16px 20px; border-radius: 16px; background: var(--bg-3); box-shadow: inset 0 0 0 2px transparent; transition: background-color .2s, box-shadow .2s; }
-    .plan::before { content: ''; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line-3); transition: border-color .2s, border-width .2s var(--ease); }
-    .plan h4 { font: 600 18px/1.25 var(--display); letter-spacing: -.02em; }
-    .plan p { color: var(--text-2); font-size: 15px; line-height: 1.4; margin-top: 4px; }
-    .plan.on { background: var(--accent-dim); box-shadow: inset 0 0 0 2px var(--accent); }
-    .plan.on::before { border: 7px solid var(--accent); }
-    @media (hover: hover) { .plan:not(.on):hover { background: var(--bg-4); } }
-    .opt { border: 0; background: none; text-align: right; cursor: pointer; }
-    .opt::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
-    .opt:focus-visible { outline: none; }
-    .opt:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .opt-price { display: block; font: 600 24px/1.1 var(--display); letter-spacing: -.03em; white-space: nowrap; }
-    .opt-som { display: block; margin-top: 6px; font-size: 15px; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .opt-note { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--accent); white-space: nowrap; }
-
-    @media (max-width: 520px) { .per { display: none; } .plan { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 14px; padding: 16px; min-height: 88px; } .seg { width: 100%; } }
+    /* ---------- выбор ---------- */
+    .sub { color: var(--text-2); margin-top: 8px; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+    .options.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .opt { display: grid; align-content: start; min-height: 112px; padding: 16px; border: 0; border-radius: 16px; background: var(--bg-3); box-shadow: inset 0 0 0 2px transparent; text-align: left; cursor: pointer; transition: background-color .2s, box-shadow .2s; }
+    .opt[aria-pressed="true"] { background: var(--accent-dim); box-shadow: inset 0 0 0 2px var(--accent); }
+    @media (hover: hover) { .opt[aria-pressed="false"]:hover { background: var(--bg-4); } }
+    .opt:focus-visible { border-radius: 16px; }
+    .opt b { font: 600 17px/1.25 var(--display); letter-spacing: -.03em; }
+    .opt span { margin-top: 10px; font-size: 18px; font-weight: 600; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .opt small { font-size: 14px; line-height: 1.4; color: var(--text-2); }
+    .three .opt { padding: 14px 10px; min-height: 96px; }
+    .three .opt span { font-size: 15px; }
+    @media (max-width: 380px) {
+      .options.three { grid-template-columns: 1fr; }
+      .three .opt { grid-template-columns: 1fr auto auto; align-items: center; align-content: center; gap: 6px; min-height: 52px; padding: 8px 16px; }
+      .three .opt span { margin: 0; }
+    }
+    .year { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 48px; margin-top: 8px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+    .year i { position: relative; flex: none; width: 48px; height: 28px; border-radius: 14px; background: #5b6470; transition: background-color .2s; }
+    .year i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+    .year[aria-checked="true"] i { background: var(--accent); }
+    .year[aria-checked="true"] i::after { transform: translateX(20px); }
+    .picked { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .picked h1 { overflow-wrap: anywhere; }
+    .choice { margin-bottom: 20px; }
+    .change { flex: none; min-height: 44px; margin-top: -8px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
     /* ---------- оплата ---------- */
     .card { border-radius: 20px; padding: clamp(20px, 2.4vw, 28px); background: var(--bg-2); }
-    .side .step-title { margin-bottom: 16px; }
-    .wait ol { margin-top: 0; }
-    .summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; margin-bottom: 24px; }
-    .summary-plan { grid-column: 1 / -1; font-weight: 600; }
-    .summary-price { grid-row: 2; font: 600 32px/1.15 var(--display); letter-spacing: -.03em; }
-    .summary-price small { font: 400 16px/1.3 var(--body); color: var(--text-2); letter-spacing: 0; white-space: nowrap; }
-    .change { grid-column: 2; grid-row: 2; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--accent); text-underline-offset: 4px; }
-    @media (min-width: 1000px) { .change { display: none; } }
     .field { display: grid; gap: 8px; }
     .field label { font-weight: 600; }
     .field .hint { font-size: 14px; color: var(--text-2); line-height: 1.45; }
@@ -111,7 +93,7 @@
     .field input::placeholder { color: #8f98a4; opacity: 1; }
     .field input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
     .field input[aria-invalid="true"] { border-color: var(--danger); outline-color: var(--danger); }
-    .email-field { margin-bottom: 24px; }
+    .email-field { margin-bottom: 20px; }
     .err:not(:empty) { color: var(--danger); font-size: 15px; line-height: 1.45; margin-top: 16px; }
     .email-field .err:not(:empty) { margin-top: 0; }
 
@@ -123,9 +105,10 @@
     .btn-ghost:hover { background: #2f3640; }
     .btn:active { transform: scale(.98); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-    .after { margin-top: 12px; text-align: center; }
+    .after { margin-top: 0; text-align: center; }
+    .crew { display: block; margin: 0 auto; padding: 0; }
     .ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin-top: 8px; }
-    .ways button { min-height: 44px; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+    .ways button, .crew { min-height: 44px; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
     ol.how { list-style: none; counter-reset: how; display: grid; gap: 12px; }
     ol.how li { counter-increment: how; position: relative; padding-left: 40px; min-height: 28px; padding-top: 2px; text-wrap: pretty; }
@@ -156,7 +139,7 @@
     .more[open] summary::before { transform: rotate(45deg); }
     .more .fields { display: grid; gap: 16px; margin-top: 8px; }
     .note { color: var(--text-2); font-size: 14px; margin-top: 16px; }
-    .pay-bar { position: sticky; bottom: 0; z-index: 5; flex-wrap: nowrap; margin: 12px calc(-1 * clamp(20px, 2.4vw, 28px)) 0; padding: 12px clamp(20px, 2.4vw, 28px) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg-2); }
+    .pay-bar { position: sticky; bottom: 0; z-index: 5; flex-wrap: nowrap; margin: 8px 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg); }
     .pay-bar .btn { flex: 0 1 auto; padding: 0 18px; }
     .pay-bar .btn-primary { flex: 1 1 0; padding: 0 12px; }
 
@@ -189,7 +172,7 @@
     @media (max-width: 520px) { .done .btn { width: 100%; } }
 
     @media (prefers-reduced-motion: no-preference) {
-      .side > section:not(.hidden) { animation: in .35s var(--ease); }
+      .solo:not(.hidden) { animation: in .35s var(--ease); }
       @keyframes in { from { opacity: 0; transform: translateY(12px); } }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } .done-ic.busy::after { animation-duration: 6s; } }
@@ -206,79 +189,31 @@
 <header class="nav">
   <div class="wrap">
     <a href="/" class="brand"><img src="logo.svg" alt="" width="32" height="32">Aivo Scan</a>
-    <a href="app.html" class="nav-link">Войти в приложение</a>
+    <a href="app.html" class="nav-link">Войти</a>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="head" id="head">
-    <img src="img/explode-wide.webp" alt="" width="2000" height="1050">
-    <div>
-    <h1>Доступ к Aivo Scan</h1>
-    </div>
-  </div>
-
   <div class="flow" id="flow">
-  <!-- 1. ТАРИФ -->
-  <section id="stepPlan" aria-labelledby="t1">
-    <div class="plan-top">
-      <h2 class="sr" id="t1">Выберите тариф</h2>
-      <div class="seg" role="group" aria-label="Срок оплаты">
-        <button type="button" id="perMonth" aria-pressed="true">На месяц</button>
-        <button type="button" id="perYear" aria-pressed="false">На год, дешевле</button>
-      </div>
-    </div>
-    <div class="family">
-      <h3>По логину</h3>
-      <div class="plans">
-          <div class="plan">
-            <div><h4>Цех</h4><p>До 5 устройств</p></div>
-            <div class="options" data-group="shop"></div>
-          </div>
-          <div class="plan">
-            <div><h4>Сборщик</h4><p>До 2 устройств</p></div>
-            <div class="options" data-group="solo"></div>
-          </div>
-      </div>
-    </div>
-    <div class="family" id="link">
-      <h3>По ссылке</h3>
-      <p>Сборщики открывают 3D без пароля.</p>
-      <div class="plans">
-          <div class="plan">
-            <div><h4>Сборщик</h4><p>До 2 человек</p></div>
-            <div class="options" data-group="link2"></div>
-          </div>
-          <div class="plan">
-            <div><h4>Цех</h4><p>До 5 человек</p></div>
-            <div class="options" data-group="link5"></div>
-          </div>
-          <div class="plan">
-            <div><h4>Большой цех</h4><p>До 10 человек</p></div>
-            <div class="options" data-group="link10"></div>
-          </div>
-      </div>
-    </div>
-  </section>
+    <div class="shot"><img src="img/explode-wide.webp" alt="" width="2000" height="1050" loading="lazy"></div>
+    <form id="orderForm" novalidate>
+      <!-- 1. КТО РАБОТАЕТ. Пришли с тарифом в ссылке (?plan=): вопрос свёрнут, виден только выбранный тариф -->
+      <section class="choice" id="stepPlan">
+        <div class="picked hidden" id="picked">
+          <div><h1 id="sumPlan"></h1><p class="sub" id="sumNote"></p></div>
+          <button type="button" class="change" id="change">Изменить</button>
+        </div>
+        <div id="ask">
+          <h1 id="q" tabindex="-1"></h1>
+          <p class="sub hidden" id="crewNote">Откроют 3D по ссылке, без пароля</p>
+          <div class="options" id="soloTiles" role="group" aria-labelledby="q"></div>
+          <div class="options three hidden" id="crewTiles" role="group" aria-labelledby="q"></div>
+          <button type="button" class="year" id="year" role="switch" aria-checked="false"><span id="yearText"></span><i aria-hidden="true"></i></button>
+        </div>
+      </section>
 
-  <div class="side" id="side">
-  <!-- пока тариф не выбран (только на компьютере) -->
-  <section class="wait" id="stepWait" aria-labelledby="t0">
-    <h2 class="step-title" id="t0">Три шага</h2>
-    <div class="card">
-      <ol class="how">
-        <li>Выберите тариф</li>
-        <li>Укажите email</li>
-        <li id="waitPay"></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 2. ОПЛАТА: всё на одном экране -->
-  <section class="hidden" id="stepPay" aria-labelledby="t2">
-    <h2 class="step-title" id="t2">Оплата</h2>
-    <form class="card" id="orderForm" novalidate>
-      <div class="summary"><span class="summary-plan" id="sumPlan"></span><span class="summary-price" id="sumPrice"></span><a class="change" href="#stepPlan">Изменить</a></div>
+      <!-- 2. EMAIL И ОПЛАТА -->
+      <section id="stepPay" aria-label="Оплата">
       <div class="field email-field">
         <label for="fEmail">Email</label>
         <input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="ceh@example.com" required aria-describedby="payErr emailHint">
@@ -313,7 +248,7 @@
         <div class="actions"><a class="btn btn-ghost" id="abroadBtn" href="#" target="_blank" rel="noopener">Чек в WhatsApp</a></div>
       </div>
 
-      <details class="more">
+      <details class="more hidden" id="more">
         <summary>Имя и телефон, по желанию</summary>
         <div class="fields">
           <div class="field">
@@ -343,9 +278,9 @@
         <button type="button" id="toQr">Перевод по QR</button>
         <button type="button" id="tabAbroad">Из другой страны</button>
       </div>
+      <button type="button" class="crew" id="crew"></button>
+      </section>
     </form>
-  </section>
-  </div>
   </div>
 
   <!-- 3. ГОТОВО -->
@@ -421,77 +356,69 @@
     db = firebase.firestore();
   } catch (e) { db = null; }
 
-  // ---------- тарифы ----------
-  Object.keys(PLANS).forEach(function (key) {
-    var p = PLANS[key];
-    var box = document.querySelector('.options[data-group="' + p.group + '"]');
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'opt';
-    btn.dataset.plan = key;
-    btn.setAttribute('aria-pressed', 'false');
-    var note = '';
-    if (p.months === 12) {
-      var monthly = null;
-      Object.keys(PLANS).forEach(function (k) { if (PLANS[k].group === p.group && PLANS[k].months === 1) monthly = PLANS[k]; });
-      if (monthly && monthly.usd * 12 > p.usd) note = 'выгода $' + (monthly.usd * 12 - p.usd);
-    }
-    btn.innerHTML = '<span class="opt-price">$' + p.usd + '</span><span class="opt-som">' + som(p.price) + '<span class="per">' + (p.months === 12 ? ' в год' : ' в месяц') + '</span></span>' +
-      (note ? '<span class="opt-note">' + note + '</span>' : '');
-    btn.setAttribute('aria-label', p.title.replace(' · ', ', ') + ', ' + som(p.price) + ', $' + p.usd + (note ? ', ' + note : ''));
-    btn.addEventListener('click', function () { choosePlan(key, true); });
-    box.appendChild(btn);
+  // ---------- выбор: один вопрос, цех выбран сразу ----------
+  var NAMES = { solo: 'Я один', shop: 'У нас цех', link2: 'До 2', link5: 'До 5', link10: 'До 10' };
+  function twin(key, months) { return Object.keys(PLANS).filter(function (k) { return PLANS[k].group === PLANS[key].group && PLANS[k].months === months; })[0]; }
+  Object.keys(NAMES).forEach(function (group) {
+    Object.keys(PLANS).forEach(function (key) {
+      var p = PLANS[key];
+      if (p.group !== group) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.dataset.plan = key;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = '<b>' + NAMES[group] + '</b><span>' + som(p.price) + '</span><small>' + (p.months === 12 ? 'в год' : 'в месяц') + (p.crew ? '' : '<br>до ' + p.devices + ' устройств') + '</small>';
+      btn.addEventListener('click', function () { choosePlan(key); });
+      $(p.crew ? 'crewTiles' : 'soloTiles').appendChild(btn);
+    });
   });
+  $('year').addEventListener('click', function () { choosePlan(twin(state.plan, PLANS[state.plan].months === 12 ? 1 : 12)); });
+  // Сборщики по ссылке: те же плитки на том же месте, второго списка на экране нет
+  $('crew').addEventListener('click', function () {
+    var p = PLANS[state.plan];
+    askAgain();
+    choosePlan((p.crew ? 'shop' : 'link5') + (p.months === 12 ? '_year' : '_month'));
+    window.scrollTo(0, 0);
+    $('q').focus({ preventScroll: true });
+  });
+  function askAgain() { $('crew').classList.remove('hidden'); $('picked').classList.add('hidden'); $('ask').classList.remove('hidden'); }
+  function askNoMore() { $('crew').classList.add('hidden'); $('picked').classList.remove('hidden'); $('ask').classList.add('hidden'); }
+  $('change').addEventListener('click', function () { askAgain(); $('q').focus({ preventScroll: true }); });
 
-  // Срок общий для всех тарифов: на экране пять строк, а не десять. Тариф уже выбран: меняем и его.
-  function setPeriod(months) {
-    $('perMonth').setAttribute('aria-pressed', String(months !== 12));
-    $('perYear').setAttribute('aria-pressed', String(months === 12));
-    document.querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('hidden', PLANS[b.dataset.plan].months !== months); });
-  }
-  function pickPeriod(months) {
-    setPeriod(months);
-    var now = PLANS[state.plan];
-    if (now && now.months !== months) Object.keys(PLANS).forEach(function (k) { if (PLANS[k].group === now.group && PLANS[k].months === months) choosePlan(k, false); });
-  }
-  $('perMonth').addEventListener('click', function () { pickPeriod(1); });
-  $('perYear').addEventListener('click', function () { pickPeriod(12); });
-
-  // На компьютере оплата стоит рядом с тарифами, прокручивать к ней не нужно
-  function beside() { return window.matchMedia('(min-width: 1000px)').matches; }
-  // Оплата выше экрана: прокручивается до своего низа и там держится
-  function sideTop() { $('side').style.setProperty('--side-top', Math.min(24, window.innerHeight - $('side').offsetHeight - 16) + 'px'); }
-  if (window.ResizeObserver) new ResizeObserver(sideTop).observe($('side'));
-  window.addEventListener('resize', sideTop);
-
-  function choosePlan(key, scroll) {
+  function choosePlan(key) {
     if (!PLANS[key]) return;
     state.plan = key;
-    document.querySelectorAll('.opt').forEach(function (b) { var on = b.dataset.plan === key; b.setAttribute('aria-pressed', String(on)); if (on) b.closest('.plan').classList.add('on'); else if (PLANS[b.dataset.plan].group !== PLANS[key].group) b.closest('.plan').classList.remove('on'); });
-    var p = PLANS[key];
-    setPeriod(p.months);
+    var p = PLANS[key], crew = !!p.crew, year = p.months === 12;
+    document.querySelectorAll('.opt').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.plan === key));
+      b.classList.toggle('hidden', PLANS[b.dataset.plan].months !== p.months);
+    });
+    $('soloTiles').classList.toggle('hidden', crew);
+    $('crewTiles').classList.toggle('hidden', !crew);
+    $('crewNote').classList.toggle('hidden', !crew);
+    $('q').textContent = crew ? 'Сколько сборщиков?' : 'Кто будет работать?';
+    $('crew').textContent = crew ? 'Без ссылок, по логину' : 'Сборщики без пароля, по ссылке →';
+    var m = PLANS[twin(key, 1)], y = PLANS[twin(key, 12)];
+    $('year').setAttribute('aria-checked', String(year));
+    $('yearText').textContent = 'На год дешевле на ' + som(m.price * 12 - y.price);
     $('sumPlan').textContent = p.title;
-    $('sumPrice').innerHTML = '$' + p.usd + ' <small>' + som(p.price) + '</small>';
+    $('sumNote').textContent = som(p.price) + (crew ? ', до ' + p.crew + ' сборщиков' : ', до ' + p.devices + ' устройств');
     var firm = p.group === 'shop' || p.crew > 2;
     $('fNameLabel').textContent = firm ? 'Название цеха' : 'Ваше имя';
     $('fName').setAttribute('autocomplete', firm ? 'organization' : 'name');
     if (!state.code) state.code = makeCode();
     fillPay();
     show('pay');
-    if (scroll && !beside()) $('stepPay').scrollIntoView({ behavior: 'smooth', block: 'start' });
     save();
   }
 
   function show(step) {
     state.step = step;
-    $('stepPay').classList.toggle('hidden', step !== 'pay');
+    var over = step === 'done' || step === 'finik';
     $('stepDone').classList.toggle('hidden', step !== 'done');
     $('stepFinik').classList.toggle('hidden', step !== 'finik');
-    var over = step === 'done' || step === 'finik';
-    $('stepWait').classList.toggle('hidden', step !== 'plan');
-    $('stepPlan').classList.toggle('hidden', over);
-    $('head').classList.toggle('hidden', over);
-    $('flow').classList.toggle('hidden', over);
+    ['flow', 'stepPlan', 'stepPay'].forEach(function (id) { $(id).classList.toggle('hidden', over); });
   }
 
   // ---------- данные ----------
@@ -592,7 +519,7 @@
     only('paneAbroad', w === 'abroad'); only('cardPayBtn', w === 'abroad');
     only('paidBtn', w !== 'finik'); only('manualNote', w !== 'finik');
     if (w !== 'qr') $('scanHint').classList.add('hidden');
-    $('waitPay').textContent = finikOk ? 'Оплатите, доступ включится сам' : 'Оплатите по QR, доступ включим вручную';
+    only('more', w !== 'finik'); // имя и телефон нужны, когда оплату проверяет человек
   }
   function tab(abroad) { errHome(); state.abroad = abroad; $('payErr').textContent = ''; layout(); save(); }
   function useQr(on) { errHome(); state.qr = on; $('payErr').textContent = ''; layout(); save(); }
@@ -756,7 +683,8 @@
   $('finikBack').addEventListener('click', function () {
     watching++;
     history.replaceState(null, '', location.pathname);
-    if (state.plan) { show('pay'); if (!beside()) $('stepPay').scrollIntoView({ block: 'start' }); } else show('plan');
+    show('pay');
+    window.scrollTo(0, 0);
   });
 
   $('orderForm').addEventListener('submit', function (e) {
@@ -804,16 +732,10 @@
     $('fEmail').value = state.email || $('fEmail').value;
     $('fName').value = state.name || '';
     $('fPhone').value = state.phone || '';
-    choosePlan(fromUrl && PLANS[fromUrl] ? fromUrl : state.plan, false);
+    choosePlan(fromUrl && PLANS[fromUrl] ? fromUrl : state.plan);
     tab(!!state.abroad);
-  } else if (fromUrl && PLANS[fromUrl]) {
-    choosePlan(fromUrl, false);
-  }
-  if (fromUrl && PLANS[fromUrl]) {
-    // после загрузки шрифтов и тарифов, иначе прокрутка промахивается
-    window.addEventListener('load', function () { if (!beside()) $('stepPay').scrollIntoView({ block: 'start' }); });
-  }
-  if (!state.plan) setPeriod(1);
+  } else choosePlan(fromUrl && PLANS[fromUrl] ? fromUrl : 'shop_month');
+  if (fromUrl && PLANS[fromUrl]) askNoMore();
   layout();
 
   // ---------- возврат со страницы Finik (?paid=номер; Finik может дописать свои параметры) ----------
