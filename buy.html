@@ -33,6 +33,7 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
     .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
     .hidden { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
 
     .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; }
@@ -50,8 +51,6 @@
       .head > div { position: relative; max-width: min(25em, 40%); }
     }
     h1 { font-size: clamp(27px, 3.4vw, 46px); line-height: 1.08; }
-    .lead { font-size: clamp(16px, 1.3vw, 18px); max-width: 36em; margin-top: 16px; text-wrap: pretty; }
-    .lead a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
 
     /* На компьютере тариф слева, оплата справа и всегда на виду. На телефоне друг под другом. */
     .flow { display: grid; gap: 40px; padding-bottom: clamp(48px, 7vw, 96px); }
@@ -73,7 +72,7 @@
     .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-3); }
     .seg button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: 600 15px/1.2 var(--body); cursor: pointer; transition: background-color .2s, color .2s; }
     .seg button:hover { color: var(--text); }
-    .seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--text); color: var(--bg); }
+    .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
     .family + .family { margin-top: 48px; scroll-margin-top: 24px; }
     .family h3 { font-size: 18px; line-height: 1.3; letter-spacing: -.02em; }
     .family > p { color: var(--text-2); margin-top: 8px; max-width: 60ch; text-wrap: pretty; }
@@ -124,9 +123,9 @@
     .btn-ghost:hover { background: #2f3640; }
     .btn:active { transform: scale(.98); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-    .tabs { margin-bottom: 20px; }
-    .tabs { display: flex; }
-    .tabs button { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; }
+    .after { margin-top: 12px; text-align: center; }
+    .ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin-top: 8px; }
+    .ways button { min-height: 44px; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
     ol.how { list-style: none; counter-reset: how; display: grid; gap: 12px; }
     ol.how li { counter-increment: how; position: relative; padding-left: 40px; min-height: 28px; padding-top: 2px; text-wrap: pretty; }
@@ -160,10 +159,8 @@
     .pay-bar { position: sticky; bottom: 0; z-index: 5; flex-wrap: nowrap; margin: 12px calc(-1 * clamp(20px, 2.4vw, 28px)) 0; padding: 12px clamp(20px, 2.4vw, 28px) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg-2); }
     .pay-bar .btn { flex: 0 1 auto; padding: 0 18px; }
     .pay-bar .btn-primary { flex: 1 1 0; padding: 0 12px; }
-    .card > .pay-bar:last-of-type { margin-bottom: -12px; }
 
     @media (max-width: 380px) {
-      .tabs button { flex: 1 1 0; white-space: normal; font-size: 14px; }
       .pay-bar .btn { padding: 0 12px; font-size: 15px; } .pay-bar .btn-primary { padding: 0 8px; }
       .big b.num { font-size: clamp(16px, 5.4vw, 20px); letter-spacing: 0; }
       .big .cap { font-size: 13px; } .long .copy { padding: 0 8px; }
@@ -218,7 +215,6 @@
     <img src="img/explode-wide.webp" alt="" width="2000" height="1050">
     <div>
     <h1>Доступ к Aivo Scan</h1>
-    <p class="lead">Выберите тариф и оплатите из приложения своего банка. Если аккаунт уже есть, оплата продлит его.</p>
     </div>
   </div>
 
@@ -226,40 +222,39 @@
   <!-- 1. ТАРИФ -->
   <section id="stepPlan" aria-labelledby="t1">
     <div class="plan-top">
-      <h2 class="step-title" id="t1">Выберите тариф</h2>
+      <h2 class="sr" id="t1">Выберите тариф</h2>
       <div class="seg" role="group" aria-label="Срок оплаты">
         <button type="button" id="perMonth" aria-pressed="true">На месяц</button>
-        <button type="button" id="perYear" aria-pressed="false">На год дешевле</button>
+        <button type="button" id="perYear" aria-pressed="false">На год, дешевле</button>
       </div>
     </div>
     <div class="family">
-      <h3>Со входом по логину</h3>
-      <p>3D-модель, QR-сканер, чеклист и сборка по шагам. Один аккаунт на цех или на частного сборщика.</p>
+      <h3>По логину</h3>
       <div class="plans">
           <div class="plan">
-            <div><h4>Цех</h4><p>До 5 телефонов и компьютеров</p></div>
+            <div><h4>Цех</h4><p>До 5 устройств</p></div>
             <div class="options" data-group="shop"></div>
           </div>
           <div class="plan">
-            <div><h4>Сборщик</h4><p>До 2 устройств: телефон и компьютер</p></div>
+            <div><h4>Сборщик</h4><p>До 2 устройств</p></div>
             <div class="options" data-group="solo"></div>
           </div>
       </div>
     </div>
     <div class="family" id="link">
-      <h3>По ссылке для сборщиков</h3>
-      <p>Файл Базиса остаётся у вас. Вы создаёте ссылку на проект, сборщики открывают 3D-модель в браузере без почты и пароля. Вы видите, кто зашёл, и закрываете ссылку, когда заказ сдан. Проектов сколько угодно.</p>
+      <h3>По ссылке</h3>
+      <p>Сборщики открывают 3D без пароля.</p>
       <div class="plans">
           <div class="plan">
-            <div><h4>Сборщик</h4><p>До 2 человек на проект</p></div>
+            <div><h4>Сборщик</h4><p>До 2 человек</p></div>
             <div class="options" data-group="link2"></div>
           </div>
           <div class="plan">
-            <div><h4>Цех</h4><p>До 5 человек на проект</p></div>
+            <div><h4>Цех</h4><p>До 5 человек</p></div>
             <div class="options" data-group="link5"></div>
           </div>
           <div class="plan">
-            <div><h4>Большой цех</h4><p>До 10 человек на проект</p></div>
+            <div><h4>Большой цех</h4><p>До 10 человек</p></div>
             <div class="options" data-group="link10"></div>
           </div>
       </div>
@@ -269,11 +264,11 @@
   <div class="side" id="side">
   <!-- пока тариф не выбран (только на компьютере) -->
   <section class="wait" id="stepWait" aria-labelledby="t0">
-    <h2 class="step-title" id="t0">Как получить доступ</h2>
+    <h2 class="step-title" id="t0">Три шага</h2>
     <div class="card">
       <ol class="how">
-        <li>Выберите тариф слева.</li>
-        <li>Укажите email. Он станет логином в приложении.</li>
+        <li>Выберите тариф</li>
+        <li>Укажите email</li>
         <li id="waitPay"></li>
       </ol>
     </div>
@@ -285,24 +280,9 @@
     <form class="card" id="orderForm" novalidate>
       <div class="summary"><span class="summary-plan" id="sumPlan"></span><span class="summary-price" id="sumPrice"></span><a class="change" href="#stepPlan">Изменить</a></div>
       <div class="field email-field">
-        <label for="fEmail">Email, он же логин в приложении</label>
+        <label for="fEmail">Email</label>
         <input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="ceh@example.com" required aria-describedby="payErr emailHint">
-        <span class="hint" id="emailHint">Уже есть аккаунт? Укажите тот же email: продлим его. Если нет, создадим и пришлём письмо для пароля.</span>
-      </div>
-
-      <div class="tabs seg" role="tablist" aria-label="Откуда платите">
-        <button type="button" role="tab" id="tabKg" aria-controls="panes" aria-selected="true">Из Кыргызстана</button>
-        <button type="button" role="tab" id="tabAbroad" aria-controls="panes" aria-selected="false" tabindex="-1">Из другой страны</button>
-      </div>
-
-      <div id="panes" role="tabpanel" aria-labelledby="tabKg">
-      <div id="paneFinik">
-        <ol class="how">
-          <li>Нажмите «Оплатить». Откроется страница Finik, сумма <b id="finikAmount"></b> уже указана.</li>
-          <li>Выберите там удобный способ и заплатите.</li>
-          <li>Доступ включится сам, обычно в течение минуты.</li>
-        </ol>
-        <button type="button" class="alt" id="toQr">Заплатить переводом по QR, доступ включим вручную</button>
+        <span class="hint" id="emailHint">Это логин. Продлеваете? Укажите прежний.</span>
       </div>
 
       <div id="paneKg" class="hidden">
@@ -317,13 +297,8 @@
               <div><span class="cap" id="capSum">Сумма</span><b id="payAmount"></b><button type="button" class="copy" id="copySum" aria-describedby="capSum">копировать</button></div>
               <div><span class="cap" id="capCode">Код заявки</span><b class="num" id="payCode"></b><button type="button" class="copy" id="copyCode" aria-describedby="capCode">копировать</button></div>
             </div>
-            <ol class="how">
-              <li>Отсканируйте QR в приложении <b>своего банка</b>. Если вы с телефона, просто нажмите «Оплатить».</li>
-              <li>Проверьте: сумма <b id="howAmount"></b>, в комментарии код <b id="howCode"></b>. Если пусто, впишите.</li>
-              <li>После оплаты нажмите «Я оплатил».</li>
-            </ol>
-            <a class="alt" id="plainBtn" href="#" rel="noopener">Не открывается? M Bank без подстановки суммы</a>
-            <button type="button" class="alt" id="toFinik">Вернуться к оплате с автоматическим включением</button>
+            <p>Код должен быть в комментарии к переводу. Заплатили? Нажмите «Я&nbsp;оплатил».</p>
+            <a class="alt" id="plainBtn" href="#" rel="noopener">Открыть M Bank без суммы</a>
           </div>
         </div>
       </div>
@@ -333,19 +308,13 @@
           <div class="long"><span class="cap" id="capCard">Visa, получатель <span id="cardName"></span></span><b class="num" id="cardNum"></b><button type="button" class="copy" id="copyCard" aria-describedby="capCard">копировать</button></div>
           <div><span class="cap">Сумма</span><b id="abroadAmount"></b></div>
         </div>
-        <ol class="how">
-          <li>В приложении своего банка выберите перевод на карту или перевод за границу и вставьте номер.</li>
-          <li>Отправьте сумму в долларах или столько же в своей валюте.</li>
-          <li>Пришлите чек в WhatsApp и нажмите «Я оплатил».</li>
-        </ol>
-        <p class="note">Из стран Евросоюза перевод на эту карту может не пройти. Если банк не даёт перевести, напишите нам, подберём другой способ.</p>
-        <div class="actions"><a class="btn btn-ghost" id="abroadBtn" href="#" target="_blank" rel="noopener">Отправить чек в WhatsApp</a></div>
-      </div>
-
+        <p>Переведите, отправьте чек и нажмите «Я&nbsp;оплатил».</p>
+        <p class="note">Из Евросоюза перевод может не пройти, тогда напишите нам.</p>
+        <div class="actions"><a class="btn btn-ghost" id="abroadBtn" href="#" target="_blank" rel="noopener">Чек в WhatsApp</a></div>
       </div>
 
       <details class="more">
-        <summary>Оставить имя и телефон (по желанию)</summary>
+        <summary>Имя и телефон, по желанию</summary>
         <div class="fields">
           <div class="field">
             <label for="fName" id="fNameLabel">Название цеха</label>
@@ -359,14 +328,21 @@
       </details>
 
       <div class="err" id="payErr" role="alert"></div>
-      <p class="scan-hint hidden" id="scanHint" role="status">Откройте на телефоне приложение своего банка, нажмите «Сканировать QR» и наведите на код на экране.</p>
+      <p class="scan-hint hidden" id="scanHint" role="status">Отсканируйте QR в приложении банка.</p>
       <div class="actions pay-bar">
         <button class="btn btn-primary" type="button" id="finikBtn">Оплатить</button>
         <a class="btn btn-primary hidden" id="bankBtn" href="#" rel="noopener">Оплатить</a>
         <button class="btn btn-primary hidden" type="button" id="cardPayBtn">Скопировать карту</button>
         <button class="btn btn-ghost hidden" type="submit" id="paidBtn">Я оплатил</button>
       </div>
-      <p class="note hidden" id="manualNote">Доступ включаем после проверки оплаты, обычно в течение рабочего дня.</p>
+      <p class="note after" id="paneFinik">Доступ включится сам, обычно за минуту</p>
+      <p class="note after hidden" id="manualNote">Проверим и включим доступ, обычно в течение рабочего дня</p>
+      <div class="ways">
+        <button type="button" class="hidden" id="toFinik">Оплатить через Finik</button>
+        <button type="button" class="hidden" id="tabKg">Из Кыргызстана</button>
+        <button type="button" id="toQr">Перевод по QR</button>
+        <button type="button" id="tabAbroad">Из другой страны</button>
+      </div>
     </form>
   </section>
   </div>
@@ -377,7 +353,7 @@
     <div class="card done">
       <div class="done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h2>Заявка <span id="doneCode"></span> отправлена</h2>
-      <p>Проверим оплату и включим доступ, обычно в течение рабочего дня.</p>
+      <p>Проверим и включим доступ, обычно в течение рабочего дня.</p>
       <p id="doneMail"></p>
       <div class="actions">
         <a class="btn btn-primary" id="waBtn" href="#" target="_blank" rel="noopener">Отправить чек в WhatsApp</a>
@@ -405,7 +381,7 @@
 <dialog class="banks" id="banks" aria-labelledby="banksTitle">
   <div class="banks-head"><span id="banksTitle">Выберите свой банк</span><button type="button" class="btn btn-ghost" id="banksClose">Закрыть</button></div>
   <div class="banks-list" id="banksList"></div>
-  <p class="note">Ничего не открылось? Значит, этого приложения нет на телефоне: выберите другой банк.</p>
+  <p class="note">Не открылось? Выберите другой банк.</p>
 </dialog>
 
 <footer>
@@ -494,7 +470,7 @@
     document.querySelectorAll('.opt').forEach(function (b) { var on = b.dataset.plan === key; b.setAttribute('aria-pressed', String(on)); if (on) b.closest('.plan').classList.add('on'); else if (PLANS[b.dataset.plan].group !== PLANS[key].group) b.closest('.plan').classList.remove('on'); });
     var p = PLANS[key];
     setPeriod(p.months);
-    $('sumPlan').textContent = p.title + (p.crew ? ' · до ' + p.crew + ' человек на проект' : ' · до ' + p.devices + ' устройств');
+    $('sumPlan').textContent = p.title;
     $('sumPrice').innerHTML = '$' + p.usd + ' <small>' + som(p.price) + '</small>';
     var firm = p.group === 'shop' || p.crew > 2;
     $('fNameLabel').textContent = firm ? 'Название цеха' : 'Ваше имя';
@@ -575,11 +551,8 @@
   function fillPay() {
     var p = PLANS[state.plan], turn = ++qrTurn;
     $('payAmount').textContent = som(p.price);
-    $('howAmount').textContent = som(p.price);
-    $('finikAmount').textContent = som(p.price);
     if (!$('finikBtn').disabled) finikBusy(false);
     $('payCode').textContent = state.code;
-    $('howCode').textContent = state.code;
     $('receiver').textContent = PAY.receiver;
     $('cardName').textContent = PAY.receiver;
     $('cardNum').textContent = PAY.card;
@@ -613,17 +586,13 @@
   function layout() {
     var w = way();
     function only(id, on) { $(id).classList.toggle('hidden', !on); }
-    $('tabKg').setAttribute('aria-selected', String(w !== 'abroad'));
-    $('tabAbroad').setAttribute('aria-selected', String(w === 'abroad'));
+    only('tabKg', w === 'abroad'); only('tabAbroad', w !== 'abroad'); only('toQr', w === 'finik');
     only('paneFinik', w === 'finik'); only('finikBtn', w === 'finik');
-    only('paneKg', w === 'qr'); only('bankBtn', w === 'qr'); only('toFinik', finikOk);
+    only('paneKg', w === 'qr'); only('bankBtn', w === 'qr'); only('toFinik', w === 'qr' && finikOk);
     only('paneAbroad', w === 'abroad'); only('cardPayBtn', w === 'abroad');
     only('paidBtn', w !== 'finik'); only('manualNote', w !== 'finik');
     if (w !== 'qr') $('scanHint').classList.add('hidden');
-    $('tabKg').tabIndex = w === 'abroad' ? -1 : 0;
-    $('tabAbroad').tabIndex = w === 'abroad' ? 0 : -1;
-    $('panes').setAttribute('aria-labelledby', w === 'abroad' ? 'tabAbroad' : 'tabKg');
-    $('waitPay').textContent = finikOk ? 'Заплатите через Finik. Доступ включится сам, обычно в течение минуты.' : 'Заплатите по QR. Доступ включим после проверки оплаты, обычно в течение рабочего дня.';
+    $('waitPay').textContent = finikOk ? 'Оплатите, доступ включится сам' : 'Оплатите по QR, доступ включим вручную';
   }
   function tab(abroad) { errHome(); state.abroad = abroad; $('payErr').textContent = ''; layout(); save(); }
   function useQr(on) { errHome(); state.qr = on; $('payErr').textContent = ''; layout(); save(); }
@@ -631,12 +600,6 @@
   $('toFinik').addEventListener('click', function () { useQr(false); });
   $('tabKg').addEventListener('click', function () { tab(false); });
   $('tabAbroad').addEventListener('click', function () { tab(true); });
-  document.querySelector('.tabs').addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    tab(!state.abroad);
-    $(state.abroad ? 'tabAbroad' : 'tabKg').focus();
-  });
 
   function readFields() {
     state.email = $('fEmail').value.trim().toLowerCase();
@@ -681,6 +644,7 @@
     });
   } else {
     $('bankBtn').textContent = 'Оплатить по QR';
+    $('plainBtn').classList.add('hidden'); // ссылка открывает приложение, на компьютере бесполезна
     $('bankBtn').addEventListener('click', function (e) {
       e.preventDefault();
       $('scanHint').classList.remove('hidden');
@@ -737,11 +701,11 @@
       finikBusy(false);
       if (d.error === 'bad') badEmail('Проверьте email: похоже, в нём ошибка.');
       else if (d.error === 'often') $('payErr').textContent = 'Слишком много попыток. Подождите 10 минут или заплатите переводом по QR.';
-      else if (d.error === 'manual') finikOff('Для этого email доступ включаем вручную. Заплатите по QR и нажмите «Я оплатил».');
-      else finikOff('Finik сейчас не отвечает. Заплатите по QR и нажмите «Я оплатил».');
+      else if (d.error === 'manual') finikOff('Для этого email доступ включим вручную. Заплатите по QR.');
+      else finikOff('Finik сейчас не отвечает. Заплатите по QR.');
     }).catch(function () {
       finikBusy(false);
-      finikOff('Finik сейчас не отвечает. Заплатите по QR и нажмите «Я оплатил».');
+      finikOff('Finik сейчас не отвечает. Заплатите по QR.');
     });
   }
   $('finikBtn').addEventListener('click', payFinik);
@@ -756,11 +720,11 @@
     $('finikTitle').textContent = paid ? 'Доступ включён' + (until ? ' до ' + until : '')
       : state_ === 'check' ? 'Оплату проверяем' : state_ === 'slow' ? 'Подтверждение ещё не пришло' : 'Ждём подтверждение оплаты';
     $('finikText').textContent = paid
-      ? (fresh ? 'На ваш email' + who + ' отправили письмо, чтобы задать пароль. Не видно письма? Проверьте «Спам» или нажмите «Забыли пароль?» при входе.'
+      ? (fresh ? 'На ваш email' + who + ' отправили письмо, чтобы задать пароль. Нет письма? Проверьте «Спам».'
         : 'Войдите с email' + (who || ', который указали при оплате') + '. Если приложение уже открыто, нажмите в нём «Проверить снова».')
-      : state_ === 'check' ? 'Включим доступ вручную, обычно в течение рабочего дня. Платить ещё раз не нужно.'
-      : state_ === 'slow' ? 'Если деньги списались, второй раз не платите: доступ включится сам, как только Finik пришлёт подтверждение. Можно написать нам, проверим.'
-      : 'Обычно это занимает до минуты. Страницу можно закрыть, доступ включится и без неё.';
+      : state_ === 'check' ? 'Включим вручную, обычно в течение рабочего дня. Второй раз не платите.'
+      : state_ === 'slow' ? 'Если деньги списались, второй раз не платите: доступ включится сам.'
+      : 'Обычно до минуты. Страницу можно закрыть.';
     $('finikApp').classList.toggle('hidden', !paid);
     $('finikWa').classList.toggle('hidden', paid || state_ === 'wait');
     $('finikBack').classList.toggle('hidden', paid || state_ === 'check');
@@ -817,7 +781,7 @@
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).then(function () {
       $('doneCode').textContent = state.code;
-      $('doneMail').textContent = 'Когда доступ будет включён, войдите в приложение с email ' + state.email + '. Если аккаунт новый, на этот email придёт письмо для установки пароля.';
+      $('doneMail').textContent = 'Потом войдите с email ' + state.email + '. Новому аккаунту придёт письмо для пароля.';
       $('waBtn').href = waLink();
       show('done');
       window.scrollTo({ top: 0, behavior: 'smooth' });
