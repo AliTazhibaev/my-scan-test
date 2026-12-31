@@ -566,4 +566,53 @@ body:has(#isolationBar[style*="flex"]) .ruler-bar { top: calc(var(--head) + 72px
 @media (min-width: 1100px) and (max-width: 1279px) { .si-done { display: none !important; } .toolbar-btn:not(#scanBtn)::after { font-size: 11px !important; letter-spacing: -0.03em !important; } }
 @media (min-width: 1700px) { body { --panel: 380px !important; --card: 440px !important; } }
 @media (prefers-reduced-motion: reduce) { .scan-frame i { animation: none !important; } }
+
+/* ---------- тёмная тема: почти чёрный цех, тот же изумруд ----------
+   Класс night-theme (app.js: THEMES). Кремовые карточки и кнопка здесь тёмные, чтобы не слепили;
+   яркими остаются только главная кнопка и отметки «собрано». */
+body.night-theme {
+  --ink: #e9f3ef !important; --ink-2: #aebfb8 !important; --ink-3: #93a59d !important;
+  --tint: rgba(190, 255, 235, 0.09) !important; --tint-2: rgba(190, 255, 235, 0.14) !important;
+  --cream-top: #16211d !important; --cream: #111a17 !important; --cream-2: #1d2a25 !important; --cream-line: #263630 !important; --cream-ink: #e9f3ef !important; --cream-ink-2: #a3b5ad !important;
+  --emerald-ink: #5fe6c6 !important; --accent-text: #5fe6c6 !important; --focus-c: #5fe6c6 !important;
+  --main: linear-gradient(180deg, #10b591, #04957a) !important; --main-lip: #04503f !important; --main-ink: #01140f !important;
+  --hot: linear-gradient(180deg, #14c49d, #04a083) !important; --hot-lip: #04503f !important; --hot-ink: #01140f !important;
+  --night: linear-gradient(180deg, #121b18, #090e0c) !important; --night-flat: #0e1613 !important;
+  --scene: radial-gradient(90% 60% at 32% 30%, rgba(0, 212, 170, 0.13), transparent 70%), linear-gradient(180deg, #0a1210, #0c1613 42%, #040706) !important;
+  --s-page: #060a09 !important; --line: rgba(255, 255, 255, 0.1) !important; --line-strong: rgba(255, 255, 255, 0.22) !important; --scrim: rgba(0, 0, 0, 0.76) !important;
+}
+body.night-theme :is(.modal-box, .bottom-sheet), body.night-theme.mood-work, body.night-theme.mood-work :is(.drawer, .checklist-panel) { --tint: rgba(190, 255, 235, 0.09) !important; --tint-2: rgba(190, 255, 235, 0.14) !important; }
+body.night-theme :is(.mods-card, .checklist-card) { --tint: var(--cream-2) !important; --tint-2: var(--cream-line) !important; --line-strong: #4b6058 !important; --success: #2fd9b0 !important; --warning: #ffd479 !important; --danger: #ff9c8a !important; --sel-bg: #0f3c31 !important; --focus-c: #5fe6c6 !important; }
+.night-theme .top-panel, .night-theme.mood-work .top-panel { background: linear-gradient(180deg, rgba(5, 9, 8, 0.8), rgba(5, 9, 8, 0)) !important; }
+@media (max-width: 1099px) {
+  .night-theme .scene-info { background: linear-gradient(0deg, rgba(5, 9, 8, 0.8), rgba(5, 9, 8, 0)) !important; }
+  .night-theme .bottom-toolbar, .night-theme.mood-work .bottom-toolbar { background: linear-gradient(0deg, #040706, rgba(5, 9, 8, 0.8)) !important; }
+  .night-theme .bottom-sheet[data-state="collapsed"] { background: linear-gradient(0deg, rgba(5, 9, 8, 0.8), rgba(5, 9, 8, 0)) !important; }
+  .night-theme .assembly-overlay { background: linear-gradient(0deg, rgba(5, 9, 8, 0.8) 55%, rgba(5, 9, 8, 0)) !important; }
+}
+@media (min-width: 1100px) { .night-theme .detail-card .action-buttons { background: linear-gradient(0deg, #090e0c 70%, rgba(9, 14, 12, 0)) !important; } }
+.night-theme.mood-work .assembly-nav button { background: #1b2824 !important; }
+.night-theme.mood-work .assembly-nav #asmNext { background: var(--hot) !important; }
+.night-theme :is(.toolbar-btn:not(#scanBtn), .drawer-action-btn, .view-toggles .top-btn).active, .night-theme .toolbar-btn:not(#scanBtn).active:hover, .night-theme .project-row.current .project-open { background: #0f4537 !important; }
+.night-theme :is(.id-mode-btn.active, .checklist-left[aria-pressed="true"], .isolation-action#isolationExitBtn, #rulerClose) { background: #0f5a48 !important; }
+.night-theme .scan-zoom button.active { background: #0f5a48 !important; color: #fff !important; }
+.night-theme :is(.scene-info .progress-fill, .project-bar i, .checklist-bar i, .load-progress-fill) { background: #06b48f !important; }
+.night-theme :is(.toast, .isolation-bar, .ruler-bar, .sp-pill) { background: #1a2723 !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 30px -8px rgba(0, 0, 0, 0.8) !important; }
+.night-theme .pp-draw .face { fill: #33443d !important; stroke: #6d837a !important; }
+.night-theme .pp-draw .edge { fill: #7a4d2c !important; }
+.night-theme .slab .t { fill: #3a4b44 !important; stroke: #6d837a !important; }
+.night-theme .slab .l { fill: #2a3832 !important; } .night-theme .slab .r { fill: #212c28 !important; }
+.night-theme .slab .on .t { fill: #0fa384 !important; stroke: #35d9b4 !important; } .night-theme .slab .on .l { fill: #0a6d58 !important; } .night-theme .slab .on .r { fill: #085645 !important; }
+.night-theme .slab.full .t { fill: #0a8f73 !important; }
+.night-theme .slab text { fill: #ffffff !important; }
+.night-theme .si-ok .t { fill: #3a4b44 !important; } .night-theme .si-ok .l { fill: #2a3832 !important; } .night-theme .si-ok .r { fill: #212c28 !important; } .night-theme .si-ok .ok { stroke: #2fd9b0 !important; }
+.night-theme .input-wrapper input { box-shadow: inset 0 0 0 1.5px #5d7269 !important; }
+.night-theme .input-wrapper input:focus { box-shadow: inset 0 0 0 2.5px #10b591 !important; }
+.night-theme .input-wrapper input::placeholder { color: #93a59d !important; }
+.night-theme .login-error { color: #ff9c8a !important; border-color: #6b3a30 !important; }
+.night-theme .trial-chip.low { background: #4a3a10 !important; color: #ffd479 !important; }
+
+/* кнопка «Тема»: под словом — название выбранной */
+#themeToggle { flex-wrap: nowrap !important; gap: 2px !important; }
+.theme-name { font-weight: 700 !important; }
 }

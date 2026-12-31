@@ -46,7 +46,7 @@ function build(canvas) {
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   r.outputEncoding = T.sRGBEncoding; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 40);
-  sc.add(new T.HemisphereLight(0xfffaf0, 0x0b6b57, .62));
+  const sky = new T.HemisphereLight(0xfffaf0, 0x0b6b57, .62); sc.add(sky);
   const sun = new T.DirectionalLight(0xfff2de, .85); sun.position.set(-3, 5.5, 4.2); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -.0006;
   Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: .5, far: 14 });
@@ -76,6 +76,8 @@ function build(canvas) {
     draw(sec) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (w !== w0 || h !== h0) { w0 = w; h0 = h; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      const night = document.body.classList.contains('night-theme'); // в тёмной теме плиты не слепят
+      sky.intensity = night ? .26 : .62; sun.intensity = night ? .42 : .85; qr.material.color.setScalar(night ? .6 : 1); floor.material.color.setHex(night ? 0x000000 : 0x011f18);
       const c = sec % 9.5, away = io((c - 8.6) / .8);
       items.forEach(q => {
         const e = out((c - q.at) / .9) * (1 - away), k = 1 - e;
@@ -89,7 +91,7 @@ function build(canvas) {
       const run = (c - 2.6) / 1.8;
       beam.position.y = .62 - .78 * (run < 0 ? 0 : run > 1 ? 1 : .5 - .5 * Math.cos(run * Math.PI * 3)); beam.material.opacity = run > 0 && run < 1 ? .95 : 0;
       hot.emissiveIntensity = lit * .16;
-      lamp.intensity = lit * .75; lamp.position.set(door.position.x, 1, door.position.z + .5);
+      lamp.intensity = lit * (night ? .4 : .75); lamp.position.set(door.position.x, 1, door.position.z + .5);
       group.rotation.y = Math.sin(sec * .32) * .1;
       const fit = Math.max(6.7, 7.7 / cam.aspect);
       cam.position.set(fit * .47, fit * .36 + .9, fit * .82); cam.lookAt(-.08, .98, .1);

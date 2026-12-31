@@ -122,14 +122,22 @@ const _tmpCenter = new THREE.Vector3();
 const _tmpDir = new THREE.Vector3();
 const _tmpNewPos = new THREE.Vector3();
 const _tmpDelta = new THREE.Vector3();
-function initTheme() {
-  setIsDarkTheme(localStorage.getItem("aivoTheme") !== "light");
+// Темы по кругу. «dark» в памяти телефона — прежнее имя изумрудной: у тех, кто выбирал раньше, вид не сменится.
+var THEMES = {
+  dark: { name: 'Изумрудная', next: 'night', bar: '#0b7560', icon: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/>' },
+  night: { name: 'Тёмная', next: 'light', bar: '#060a09', icon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>' },
+  light: { name: 'Светлая', next: 'dark', bar: '#dff3ec', icon: '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>' }
+};
+var _theme = 'dark';
+function _setTheme(t) {
+  _theme = Object.prototype.hasOwnProperty.call(THEMES, t) ? t : 'dark';
+  setIsDarkTheme(_theme !== 'light');
   applyTheme();
 }
+function initTheme() { _setTheme(localStorage.getItem("aivoTheme")); }
 function toggleTheme() {
-  setIsDarkTheme(!isDarkTheme);
-  localStorage.setItem("aivoTheme", isDarkTheme ? "dark" : "light");
-  applyTheme();
+  _setTheme(THEMES[_theme].next);
+  localStorage.setItem("aivoTheme", _theme);
 }
 var _dimBaseMat = new THREE.LineBasicMaterial({ color: 0xdfe6ee });
 // Сцена вокруг модели: изумрудный цех со светом сверху. Настроение меняется вместе с работой:
@@ -137,6 +145,7 @@ var _dimBaseMat = new THREE.LineBasicMaterial({ color: 0xdfe6ee });
 // Цвета: верх, середина, низ, свет.
 var SCENES = {
   dark: { idle: ['#0b7560', '#0e8a70', '#02352b', '#2fc7a2'], work: ['#0c2f28', '#0b3a31', '#030f0c', '#12705c'], done: ['#0c8a6c', '#25b98c', '#04523f', '#b9f27c'] },
+  night: { idle: ['#0a1210', '#0d1714', '#040706', '#0d4336'], work: ['#060a09', '#0a1210', '#020303', '#0a2f27'], done: ['#0b1a15', '#0f241e', '#050b09', '#14694f'] },
   light: { idle: ['#e9f8f2', '#cdeee2', '#8fcfba', '#ffffff'], work: ['#cfe7de', '#b3d6ca', '#6fa796', '#f2fffa'], done: ['#f1fbdf', '#c9f0cf', '#86d3ae', '#ffffff'] }
 };
 var _sceneNow = null, _sceneTo = null, _sceneT = 1, _sceneTex = null, _mood = '', _lights = null;
@@ -187,13 +196,13 @@ function _setScene(jump) {
   document.body.classList.toggle('mood-work', _mood === 'work');
   document.body.classList.toggle('mood-done', _mood === 'done');
   if (_contactShadow) _contactShadow.material.opacity = isDarkTheme ? 1 : 0.5;
-  _sceneTo = SCENES[isDarkTheme ? 'dark' : 'light'][_mood].map(_hexRgb);
+  _sceneTo = SCENES[_theme][_mood].map(_hexRgb);
   if (jump || !_sceneNow || reducedMotion()) { _sceneNow = _sceneTo; _sceneT = 1; _paintScene(_sceneNow); _dimLights(1); }
   else _sceneT = 0;
 }
 function _dimLights(e) {
   if (!_lights) return;
-  var to = _mood === 'work' ? 0.8 : 1;
+  var to = (_mood === 'work' ? 0.8 : 1) * (_theme === 'night' ? 0.82 : 1);
   _lights.k += (to - _lights.k) * e;
   _lights.list.forEach(function(q) { q[0].intensity = q[1] * _lights.k; });
 }
@@ -209,20 +218,17 @@ function _tickScene() {
   _dimLights(e);
 }
 function applyTheme() {
-  if (isDarkTheme) {
-    document.body.classList.remove("light-theme");
-    document.querySelector("#themeToggle .theme-icon").innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-    if (scene) {
-      _setScene(true);
-      _setAllEdgesHex(0x000000); // black outlines in both themes (DetalQR look)
-    }
-  } else {
-    document.body.classList.add("light-theme");
-    document.querySelector("#themeToggle .theme-icon").innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-    if (scene) {
-      _setScene(true);
-      _setAllEdgesHex(0x000000);
-    }
+  var t = THEMES[_theme], btn = document.getElementById("themeToggle");
+  document.body.classList.toggle("light-theme", _theme === "light");
+  document.body.classList.toggle("night-theme", _theme === "night");
+  btn.querySelector(".theme-icon").innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + t.icon + '</svg>';
+  btn.querySelector(".theme-name").textContent = t.name;
+  btn.title = "Тема: " + t.name + ". Нажмите, чтобы сменить";
+  var bar = document.querySelector('meta[name="theme-color"]');
+  if (bar) bar.content = t.bar;
+  if (scene) {
+    _setScene(true);
+    _setAllEdgesHex(0x000000); // чёрные контуры во всех темах
   }
   if (scene) {
     if (selectedId !== null) _setEdgeHex(selectedId, 0x00D4AA);

@@ -32,9 +32,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css?v=30">
 <link rel="stylesheet" href="v2.css?v=91">
-<link rel="stylesheet" href="v3.css?v=2">
+<link rel="stylesheet" href="v3.css?v=3">
 </head>
 <body>
+<script>try{var _t=localStorage.getItem('aivoTheme');if(_t==='night'||_t==='light')document.body.classList.add(_t+'-theme')}catch(e){}</script>
 
 <div class="bg-layer"></div>
 
@@ -248,7 +249,7 @@
       <button class="drawer-action-btn" id="checklistBtn" title="Чеклист проверки"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Чеклист</button>
     </div>
     <div class="drawer-actions">
-      <button class="drawer-action-btn" id="themeToggle" title="Тема"><span class="theme-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span> Тема</button>
+      <button class="drawer-action-btn" id="themeToggle" title="Тема"><span class="theme-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span> Тема<span class="theme-name">Изумрудная</span></button>
       <button class="drawer-action-btn" id="statsBtn" title="Статистика"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Статистика</button>
       <button class="drawer-action-btn" id="printBtn" title="Печать"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Печать</button>
     </div>
@@ -411,7 +412,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=56"></script>
+<script type="module" src="app.js?v=57"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
