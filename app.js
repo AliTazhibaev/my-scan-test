@@ -10,6 +10,7 @@ import {
   bakeUV
 } from './src/materials.js';
 import { applyPockets as csgApplyPockets, buildPocketDecals, clearPocketCache } from './src/csg.js';
+import './src/stage.js';
 import { handleLogin, initAuth, getCrewSeats } from './src/auth.js';
 import { initQR, wireQRListeners, openScanner, closeScanner } from './src/qr.js';
 import { initNative } from './src/native.js';
@@ -22,7 +23,7 @@ import {
 import { initAssembly, resetAssemblyPlace, toggleAssembly } from './src/assembly.js';
 import { assemblyPlan, fastenerLinks, hardwareOf, neighborsOf } from './src/order.js';
 import {
-  initUI, showToast, escapeHtml, updateStats, updateSummary,
+  initUI, showToast, escapeHtml, updateStats, updateSummary, slabStack,
   renderPartsList, renderPartsListDeferred, openSheet, closeSheet,
   openDrawer, closeDrawer, isMobileSheet, resetExpandedModules
 } from './src/ui.js';
@@ -131,63 +132,97 @@ function toggleTheme() {
   applyTheme();
 }
 var _dimBaseMat = new THREE.LineBasicMaterial({ color: 0xdfe6ee });
-// Фон поля: спокойный графит (или светлая бумага) и мягкий свет за моделью. Без сетки и цветных пятен:
-// единственное яркое на экране — выбранная деталь.
-var _bgTexDark = null, _bgTexLight = null;
-var FOG_COLOR_DARK = 0x15181d, FOG_COLOR_LIGHT = 0xdfe3e7;
-function _studioTexture(center, middle, edge) {
-  var sz = _canvasSize(), k = Math.min(1, 900 / Math.max(sz.w, sz.h));
+// Сцена вокруг модели: изумрудный цех со светом сверху. Настроение меняется вместе с работой:
+// idle — ждём, work — деталь выбрана или идёт сборка (свет приглушён, светится только деталь), done — всё собрано.
+// Цвета: верх, середина, низ, свет.
+var SCENES = {
+  dark: { idle: ['#0b7560', '#0e8a70', '#02352b', '#2fc7a2'], work: ['#0c2f28', '#0b3a31', '#030f0c', '#12705c'], done: ['#0c8a6c', '#25b98c', '#04523f', '#b9f27c'] },
+  light: { idle: ['#e9f8f2', '#cdeee2', '#8fcfba', '#ffffff'], work: ['#cfe7de', '#b3d6ca', '#6fa796', '#f2fffa'], done: ['#f1fbdf', '#c9f0cf', '#86d3ae', '#ffffff'] }
+};
+var _sceneNow = null, _sceneTo = null, _sceneT = 1, _sceneTex = null, _mood = '', _lights = null;
+function _hexRgb(h) { return [1, 3, 5].map(function(i) { return parseInt(h.substr(i, 2), 16); }); }
+function _paintScene(c) {
+  var sz = _canvasSize(), k = Math.min(1, 480 / Math.max(sz.w, sz.h));
   var W = Math.max(64, Math.round(sz.w * k)), H = Math.max(64, Math.round(sz.h * k));
-  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  var x = cv.getContext('2d');
-  x.fillStyle = edge; x.fillRect(0, 0, W, H);
-  x.save(); x.translate(W / 2, H * 0.44); x.scale(1, Math.max(0.6, Math.min(1.6, H / W)));
-  var g = x.createRadialGradient(0, 0, 0, 0, 0, W * 0.72);
-  g.addColorStop(0, center); g.addColorStop(0.5, middle); g.addColorStop(1, edge);
-  x.fillStyle = g; x.fillRect(-W, -H * 2, W * 2, H * 4); x.restore();
-  // едва заметное зерно, чтобы на тёмном переходе не было полос
+  if (_sceneTex && (_sceneTex.image.width !== W || _sceneTex.image.height !== H)) { _sceneTex.dispose(); _sceneTex = null; }
+  if (!_sceneTex) {
+    var cv0 = document.createElement('canvas'); cv0.width = W; cv0.height = H;
+    _sceneTex = new THREE.CanvasTexture(cv0);
+    _sceneTex.encoding = THREE.sRGBEncoding; // иначе цвета выходили намного светлее задуманных
+    _sceneTex.minFilter = THREE.LinearFilter; _sceneTex.generateMipmaps = false;
+  }
+  var x = _sceneTex.image.getContext('2d', { willReadFrequently: true });
+  function rgba(v, o) { return 'rgba(' + v.map(Math.round).join(',') + ',' + o + ')'; }
+  var g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, rgba(c[0], 1)); g.addColorStop(0.42, rgba(c[1], 1)); g.addColorStop(1, rgba(c[2], 1));
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  var R = Math.max(W, H * 0.6), l = x.createRadialGradient(W * 0.36, H * 0.4, 0, W * 0.36, H * 0.4, R * 0.75);
+  l.addColorStop(0, rgba(c[3], 0.5)); l.addColorStop(0.5, rgba(c[3], 0.16)); l.addColorStop(1, rgba(c[3], 0));
+  x.fillStyle = l; x.fillRect(0, 0, W, H);
+  // косые полосы света, как из окна цеха
+  x.save(); x.translate(W * 0.5, H * 0.3); x.rotate(-0.55);
+  [[-0.42, 0.15, 0.07], [-0.12, 0.26, 0.09], [0.32, 0.1, 0.06]].forEach(function(b) {
+    var y = b[0] * R, w = b[1] * R, q = x.createLinearGradient(0, y, 0, y + w);
+    q.addColorStop(0, rgba(c[3], 0)); q.addColorStop(0.5, rgba(c[3], b[2] * 2)); q.addColorStop(1, rgba(c[3], 0));
+    x.fillStyle = q; x.fillRect(-R * 2, y, R * 4, w);
+  });
+  x.restore();
+  // мелкое зерно: на плавном переходе не видно полос
   var im = x.getImageData(0, 0, W, H), d = im.data;
-  for (var i = 0; i < d.length; i += 4) { var n = (Math.random() - 0.5) * 3; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  for (var i = 0; i < d.length; i += 4) { var n = (Math.random() - 0.5) * 4; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
   x.putImageData(im, 0, 0);
-  var tex = new THREE.CanvasTexture(cv);
-  tex.encoding = THREE.sRGBEncoding; // иначе цвета выходили намного светлее задуманных
-  tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
-  tex._key = W + 'x' + H;
-  return tex;
+  _sceneTex.needsUpdate = true;
+  if (scene) {
+    scene.background = _sceneTex;
+    if (scene.fog) scene.fog.color.setRGB(c[1][0] / 255, c[1][1] / 255, c[1][2] / 255);
+    setNeedsRender(true);
+  }
 }
-function _bgKey() { var sz = _canvasSize(), k = Math.min(1, 900 / Math.max(sz.w, sz.h)); return Math.max(64, Math.round(sz.w * k)) + 'x' + Math.max(64, Math.round(sz.h * k)); }
-function _darkBgTexture() {
-  if (_bgTexDark && _bgTexDark._key === _bgKey()) return _bgTexDark;
-  if (_bgTexDark) _bgTexDark.dispose();
-  return (_bgTexDark = _studioTexture('#2b403a', '#1c2624', '#0d1110'));
+function _moodNow() {
+  if (assemblyMode || selectedId !== null) return 'work';
+  return parts.length && scannedSet.size >= parts.length ? 'done' : 'idle';
 }
-function _lightBgTexture() {
-  if (_bgTexLight && _bgTexLight._key === _bgKey()) return _bgTexLight;
-  if (_bgTexLight) _bgTexLight.dispose();
-  return (_bgTexLight = _studioTexture('#fbfcfd', '#eef1f4', '#d5dae0'));
+function _setScene(jump) {
+  _mood = _moodNow();
+  document.body.classList.toggle('mood-work', _mood === 'work');
+  document.body.classList.toggle('mood-done', _mood === 'done');
+  if (_contactShadow) _contactShadow.material.opacity = isDarkTheme ? 1 : 0.5;
+  _sceneTo = SCENES[isDarkTheme ? 'dark' : 'light'][_mood].map(_hexRgb);
+  if (jump || !_sceneNow || reducedMotion()) { _sceneNow = _sceneTo; _sceneT = 1; _paintScene(_sceneNow); _dimLights(1); }
+  else _sceneT = 0;
+}
+function _dimLights(e) {
+  if (!_lights) return;
+  var to = _mood === 'work' ? 0.8 : 1;
+  _lights.k += (to - _lights.k) * e;
+  _lights.list.forEach(function(q) { q[0].intensity = q[1] * _lights.k; });
+}
+// Каждый кадр: сменилось настроение — свет плавно переходит (около трети секунды).
+function _tickScene() {
+  if (!scene) return;
+  if (_moodNow() !== _mood) _setScene(false);
+  if (_sceneT >= 1) return;
+  _sceneT = Math.min(1, _sceneT + 0.07);
+  var e = _sceneT >= 1 ? 1 : 0.18;
+  _sceneNow = _sceneNow.map(function(c, i) { return c.map(function(v, j) { return v + (_sceneTo[i][j] - v) * e; }); });
+  _paintScene(_sceneNow);
+  _dimLights(e);
 }
 function applyTheme() {
   if (isDarkTheme) {
     document.body.classList.remove("light-theme");
     document.querySelector("#themeToggle .theme-icon").innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     if (scene) {
-      scene.background = _darkBgTexture();
+      _setScene(true);
       _setAllEdgesHex(0x000000); // black outlines in both themes (DetalQR look)
-    }
-    if (scene) {
-      scene.fog.color.setHex(FOG_COLOR_DARK);
     }
   } else {
     document.body.classList.add("light-theme");
     document.querySelector("#themeToggle .theme-icon").innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
     if (scene) {
-      scene.background = _lightBgTexture();
+      _setScene(true);
       _setAllEdgesHex(0x000000);
     }
-    if (scene) {
-      scene.fog.color.setHex(FOG_COLOR_LIGHT);
-    }
-
   }
   if (scene) {
     if (selectedId !== null) _setEdgeHex(selectedId, 0x00D4AA);
@@ -230,12 +265,10 @@ function initThree() {
   window.renderer = _renderer;
   initMaterials(deviceQuality, _renderer);
   const _scene = new THREE.Scene();
-  // Gradient sky background (DetalQR pattern) — reads as an environment instead of a flat void
-  var _fogColor = isDarkTheme ? FOG_COLOR_DARK : FOG_COLOR_LIGHT;
-  _scene.background = isDarkTheme ? _darkBgTexture() : _lightBgTexture();
   // Minimal fog — just enough to fade distant parts, not obscure the model
-  _scene.fog = new THREE.FogExp2(_fogColor, deviceQuality === 'low' ? 0.001 : 0.0015);
+  _scene.fog = new THREE.FogExp2(0x0e8a70, deviceQuality === 'low' ? 0.001 : 0.0015);
   setScene(_scene);
+  _setScene(true);
   var _size = _canvasSize();
   const _camera = new THREE.PerspectiveCamera(50, _size.w / _size.h, 0.01, 500);
   _camera.position.set(3, 2.5, 3);
@@ -258,6 +291,7 @@ function initThree() {
   const bottomLight = new THREE.DirectionalLight(0xffffff, 0.16);
   bottomLight.position.set(0.2, -1.5, 0.4);
   _scene.add(bottomLight);
+  _lights = { k: 1, list: [hemiLight, mainLight, fillLight, bottomLight].map(function(l) { return [l, l.intensity]; }) };
   setFloor(null);
   setWall(null);
   // === Environment Map — realistic reflections on glossy/metal surfaces ===
@@ -1301,8 +1335,8 @@ function _getContactShadowTexture() {
   cv.width = cv.height = 256;
   var g = cv.getContext('2d');
   var grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, 'rgba(0,0,0,0.30)');
-  grad.addColorStop(0.6, 'rgba(0,0,0,0.14)');
+  grad.addColorStop(0, 'rgba(0,12,9,0.62)');
+  grad.addColorStop(0.6, 'rgba(0,12,9,0.30)');
   grad.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 256);
@@ -1317,6 +1351,7 @@ function _ensureContactShadow() {
     toneMapped: false
   });
   _contactShadow = new THREE.Mesh(geo, mat);
+  _contactShadow.material.opacity = isDarkTheme ? 1 : 0.5;
   _contactShadow.rotation.x = -Math.PI / 2;
   _contactShadow.renderOrder = -1;
   scene.add(_contactShadow);
@@ -1407,6 +1442,43 @@ function _setSelectedMaterial(mesh, strong) {
   mesh.material.opacity = 1;
   mesh.material.depthWrite = true;
   mesh.material.needsUpdate = true;
+  _tintPart(mesh, !strong);
+}
+// Подсвеченная деталь окрашивается в изумруд целиком: одного свечения на светлом дереве почти не видно.
+// Свечение погасили (где угодно в коде) — на следующем кадре деталь получает свой цвет обратно.
+var _tinted = new Map();
+function _tintPart(mesh, soft) {
+  if (_tinted.has(mesh)) { mesh.material.color.copy(_tinted.get(mesh)); _tinted.delete(mesh); }
+  _tinted.set(mesh, mesh.material.color.clone());
+  mesh.material.color.multiply(soft ? new THREE.Color(0.42, 0.95, 0.8) : new THREE.Color(0.12, 0.92, 0.7));
+}
+function _tickTint() {
+  _tinted.forEach(function(color, mesh) {
+    if (mesh.material.emissiveIntensity > 0) return;
+    mesh.material.color.copy(color);
+    _tinted.delete(mesh);
+    setNeedsRender(true);
+  });
+}
+// Шаг сборки: деталь подлетает и встаёт на своё место.
+var _fly = null;
+function flyIn(id) {
+  if (_fly) { _fly.t = 1; _tickFly(); }
+  var mesh = meshMap.get(id), orig = originalPositions.get(id);
+  if (!mesh || !orig || reducedMotion() || deviceQuality === 'low') return;
+  var box = _homeBox(parts), size = box.getSize(new THREE.Vector3()).length();
+  var off = new THREE.Vector3().subVectors(boxOf([{ id: id }], function() { return orig; }).getCenter(new THREE.Vector3()), box.getCenter(new THREE.Vector3()));
+  if (off.length() < 0.02) off.set(0, 1, 0);
+  off.normalize().multiplyScalar(Math.min(0.55, size * 0.16));
+  _fly = { id: id, mesh: mesh, orig: orig, off: off, t: 0, at: performance.now() };
+  _tickFly();
+}
+function _tickFly() {
+  if (!_fly) return;
+  var f = _fly, t = f.t = Math.max(f.t, Math.min(1, (performance.now() - f.at) / 620)), k = Math.pow(1 - t, 3);
+  if (t >= 1) { f.mesh.position.copy(f.orig); _fly = null; } else f.mesh.position.copy(f.orig).addScaledVector(f.off, k);
+  _syncEdgePart(f.id);
+  setNeedsRender(true);
 }
 function clearModuleHighlight() {
   if (!_moduleHighlightActive) return;
@@ -1601,15 +1673,17 @@ function _partDrawing(part) {
   var L = +part.L || 0, W = +part.W || 0;
   if (!(L > 0 && W > 0)) return '';
   var poly = (part.poly && part.poly.length >= 3) ? part.poly : [[0, 0], [L, 0], [L, W], [0, W]];
-  var vw = 330, vh = L > W * 2.4 ? 150 : 196, padX = 62, padY = 34;
-  var sc = Math.min((vw - padX * 2) / L, (vh - padY - 18) / W);
-  var ox = (vw - L * sc) / 2, oy = padY + (vh - padY - 18 - W * sc) / 2;
+  var vw = 330, vh = L > W * 2.4 ? 150 : 204, padX = 62, padY = 34;
+  var sc = Math.min((vw - padX * 2) / L, (vh - padY - 24) / W);
+  var ox = (vw - L * sc) / 2, oy = padY + (vh - padY - 24 - W * sc) / 2;
   function pt(q) { return (ox + q[0] * sc).toFixed(1) + ',' + (oy + (W - q[1]) * sc).toFixed(1); }
   var d = 'M' + poly.map(pt).join(' L') + ' Z';
   (part.polyHoles || []).forEach(function(h) { if (h && h.length >= 3) d += ' M' + h.map(pt).join(' L') + ' Z'; });
   var x1 = ox, x2 = ox + L * sc, y1 = oy, y2 = oy + W * sc;
+  // плита с торцом: лицо детали, под ним видна толщина ДСП
   return '<div class="pp-draw"><svg viewBox="0 0 ' + vw + ' ' + vh + '" role="img" aria-label="Чертёж детали">' +
-    '<path d="' + d + '" stroke-width="1.75" stroke-linejoin="round" fill-rule="evenodd"/>' +
+    '<path class="edge" d="' + d + '" transform="translate(0 9)" fill-rule="evenodd"/><path class="edge" d="' + d + '" transform="translate(0 4.5)" fill-rule="evenodd"/>' +
+    '<path class="face" d="' + d + '" stroke-width="1.25" stroke-linejoin="round" fill-rule="evenodd"/>' +
     '<g class="pp-dim" stroke-width="1">' +
     '<path class="ln" d="M' + x1 + ' ' + (y1 - 4) + 'V' + (y1 - 17) + 'M' + x2 + ' ' + (y1 - 4) + 'V' + (y1 - 17) + 'M' + x1 + ' ' + (y1 - 12) + 'H' + x2 + '"/>' +
     '<path class="ln" d="M' + (x2 + 4) + ' ' + y1 + 'H' + (x2 + 17) + 'M' + (x2 + 4) + ' ' + y2 + 'H' + (x2 + 17) + 'M' + (x2 + 12) + ' ' + y1 + 'V' + y2 + '"/>' +
@@ -1639,8 +1713,9 @@ function updateSheet(part) {
   var modColor = getModuleColor(displayCode);
   var neighbors = findNeighbors(part);
   if (previewCodeEl) {
-    var dims = (part.L || '?') + '×' + (part.W || '?') + '×' + (part.T || '?');
-    previewCodeEl.textContent = (displayCode || '—') + '  ' + dims + '  ' + (part.name || '') + (part.notes ? '  · есть заметка' : '');
+    var dims = (part.L || '?') + ' × ' + (part.W || '?') + ' × ' + (part.T || '?');
+    previewCodeEl.innerHTML = '<b class="pv-name">' + escapeHtml(part.name || '—') + '</b><span class="pv-dims">' + dims + '</span>' +
+      '<span class="pv-code">' + escapeHtml([displayCode, isScanned ? 'собрано' : '', part.notes ? 'есть заметка' : ''].filter(Boolean).join(', ') || '—') + '</span>';
   }
   var _h = ['<div class="detail-card">'];
   var pk = escapeHtml;
@@ -2246,7 +2321,7 @@ function renderChecklist() {
   if (left <= 0) _clOnlyLeft = false;
   leftBtn.disabled = left <= 0;
   leftBtn.setAttribute("aria-pressed", String(_clOnlyLeft));
-  leftBtn.textContent = _clOnlyLeft ? "Показать все детали" : "Только оставшиеся: " + left;
+  leftBtn.textContent = _clOnlyLeft ? "Показать все" : "Только оставшиеся: " + left;
   var openAll = _clOnlyLeft && left <= 30; // осталось немного — сразу показываем строки, без открывания модулей
   var frag = document.createDocumentFragment();
   function addRow(part, target) {
@@ -2283,9 +2358,9 @@ function renderChecklist() {
       head.type = "button";
       head.className = "cl-group-head";
       head.setAttribute("aria-expanded", open);
-      head.innerHTML = '<span class="cl-group-arrow" aria-hidden="true"></span>' +
+      head.innerHTML = slabStack(done, list.length) +
         '<span class="cl-group-name">' + escapeHtml(name) + '</span>' +
-        '<span class="cl-group-count">' + (full ? "✓ " : "") + done + " из " + list.length + '</span>' +
+        '<span class="cl-group-count">' + (full ? "готов" : "<b>" + done + "</b> из " + list.length) + '</span><span class="cl-group-arrow" aria-hidden="true"></span>' +
         '<span class="cl-group-bar"><i style="width:' + Math.round(done / list.length * 100) + '%"></i></span>';
       head.addEventListener("click", function() {
         if (_clOpenModules.has(name)) _clOpenModules.delete(name); else { _clOpenModules.add(name); _clJustOpened = name; }
@@ -2521,7 +2596,9 @@ function openProjectText(text, title, id) {
   setTimeout(function() {
     buildSceneAsync().then(function() {
       setSelectedId(null);
-      document.getElementById("projectTitle").textContent = title;
+      var titleEl = document.getElementById("projectTitle");
+      titleEl.textContent = title;
+      titleEl.classList.toggle("long", String(title || "").length > 14); // длинное имя: мельче, в две строки
       return saveProject(id, title, text, parts.length).then(function() { return loadProgress(id, title); });
     }).then(function() {
       centerCamera('jump');
@@ -2687,7 +2764,7 @@ function renderProjects() {
       del.type = "button";
       del.className = "project-del";
       del.setAttribute("aria-label", "Удалить проект из списка");
-      del.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+      del.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
       del.addEventListener("click", function() {
         askConfirm("Удалить «" + (p.title || "проект") + "» из списка? Прогресс сборки этого проекта тоже удалится.", { ok: "Удалить", danger: true })
           .then(function(ok) {
@@ -2783,6 +2860,9 @@ function animate(now) {
     updateCamera();
   }
   animateSmoothZoom(now);
+  _tickScene();
+  _tickTint();
+  _tickFly();
   if (needsRender) {
     // Dynamic near/far: tighter frustum = better depth buffer precision
     var _camDistToTarget = camera.position.distanceTo(targetPosition);
@@ -2834,7 +2914,7 @@ function _scheduleFit() {
     if (!renderer || !camera) return; // 3D ещё не создан (экран входа)
     _fitRenderer(renderer, camera);
     layoutChanged(true);
-    if (scene) scene.background = isDarkTheme ? _darkBgTexture() : _lightBgTexture();
+    if (_sceneNow) _paintScene(_sceneNow);
     setNeedsRender(true);
   }, 100);
 }
@@ -2918,6 +2998,8 @@ initAssembly({
   renderPartsListDeferred: renderPartsListDeferred,
   showToast: showToast,
   resetAllEdges: _resetAllEdges,
+  tint: function(mesh) { _tintPart(mesh); },
+  flyIn: flyIn,
   setEdgeHex: function(id, hex) { if (id === null) _setAllEdgesHex(hex); else _setEdgeHex(id, hex); },
   dimEdgePart: _dimEdgePart,
   hideEdgePart: _hideEdgePart

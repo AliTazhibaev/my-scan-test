@@ -53,6 +53,22 @@ export function showToast(message) {
   toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2000);
 }
 
+export function plural(n, one, few, many) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many;
+}
+// Стопка плит: на верхней — сколько деталей, собранная доля залита изумрудом снизу вверх.
+export function slabStack(done, total) {
+  const full = total > 0 && done >= total, lit = full ? 3 : Math.min(2, Math.ceil(done / Math.max(total, 1) * 3));
+  let s = '<svg class="slab' + (full ? ' full' : '') + '" width="52" height="46" viewBox="0 0 52 46" aria-hidden="true">';
+  for (let i = 0; i < 3; i++) {
+    const y = 14 - i * 7 + 14, on = i < lit;
+    s += '<g class="' + (on ? 'on' : '') + '"><path class="l" d="M2 ' + y + 'L26 ' + (y + 12) + 'v5L2 ' + (y + 5) + 'z"/><path class="r" d="M50 ' + y + 'L26 ' + (y + 12) + 'v5L50 ' + (y + 5) + 'z"/>' +
+      '<path class="t" d="M26 ' + (y - 12) + 'L50 ' + y + 'L26 ' + (y + 12) + 'L2 ' + y + 'z"/></g>';
+  }
+  return s + (full ? '<path class="ok" d="M18 14.5l5.5 5L34 9.5"/>' : '<text x="26" y="19" text-anchor="middle">' + total + '</text>') + '</svg>';
+}
+
 export function openDrawer() {
   document.getElementById('drawer').classList.add('open');
   document.getElementById('drawerBackdrop').style.display = 'block';
@@ -75,6 +91,14 @@ export function updateStats() {
   document.getElementById('totalCount').textContent = total;
   document.getElementById('scannedCount').textContent = scanned;
   document.getElementById('progressFill').style.width = percent + '%';
+  const left = total - scanned, all = total > 0 && left <= 0;
+  document.getElementById('leftWord').textContent = all ? 'Всё собрано' : 'Осталось';
+  document.getElementById('leftCount').textContent = all ? '' : left;
+  document.getElementById('ofWord').hidden = all;
+  document.getElementById('sceneSub').textContent = (all ? plural(total, 'деталь', 'детали', 'деталей') : plural(total, 'детали', 'деталей', 'деталей')) +
+    (moduleMap.size > 1 ? ', ' + moduleMap.size + ' ' + plural(moduleMap.size, 'модуль', 'модуля', 'модулей') : '');
+  document.querySelector('.progress-bar').setAttribute('aria-valuenow', percent);
+  document.body.classList.toggle('all-done', all);
   const empty = document.getElementById('emptyState');
   if (empty) empty.hidden = total > 0;
 }
@@ -213,9 +237,9 @@ function _doRenderPartsList() {
     const groupEl = document.createElement('div');
     groupEl.className = 'module-group';
     groupEl.innerHTML = '<div class="module-header" data-module="' + moduleKey + '">' +
-      '<div class="module-ring' + (scannedCount >= moduleParts.length ? ' done' : '') + '" style="--p:' + Math.round(scannedCount / moduleParts.length * 100) + '%" aria-hidden="true"></div>' +
+      slabStack(scannedCount, moduleParts.length) +
       '<span class="module-name">' + escapeHtml(displayName) + '</span>' +
-      '<span class="module-count">' + scannedCount + '/' + moduleParts.length + '</span>' +
+      '<span class="module-count"><b>' + scannedCount + '</b> из ' + moduleParts.length + '</span>' +
       '<span class="module-arrow' + (isExpanded ? ' open' : '') + '" aria-hidden="true"></span>' +
       '</div>' +
       '<div class="module-parts' + (isExpanded ? '' : ' collapsed') + '" data-module-parts="' + moduleKey + '"></div><div class="module-hw"></div>';
@@ -301,7 +325,7 @@ function initSheetSwipe() {
   var sheet = document.getElementById('bottomSheet');
   if (!sheet || !isMobileSheet()) return;
 
-  var COLLAPSED = 48;
+  var COLLAPSED = 92;
   var startY = 0, baseH = 0, dragging = false, startTime = 0, fromCollapsed = false, moved = false;
   // После раскрытия карточки палец ещё на экране: его «клик» не должен
   // попасть в кнопки Скан / Фокус / Скрыть, которые оказались под ним.

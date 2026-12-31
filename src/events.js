@@ -78,6 +78,11 @@ export function initEvents(deps) {
   document.getElementById('xrayBtn').addEventListener('click', toggleXray);
   document.getElementById('explodeBtn').addEventListener('click', toggleExplode);
   document.getElementById('assembleBtn').addEventListener('click', openAssembly);
+  document.getElementById('assembleQuickBtn').addEventListener('click', openAssembly);
+  document.getElementById('nextProjectBtn').addEventListener('click', () => {
+    if (window.innerWidth < 1100) { openDrawer(); document.querySelector('.drawer-content').scrollTop = 0; }
+    else document.getElementById('uploadBtn').click();
+  });
   document.getElementById('resetProgressBtn').addEventListener('click', resetProgress);
   document.getElementById('printBtn').addEventListener('click', printSpecification);
   document.getElementById('statsBtn').addEventListener('click', showStats);

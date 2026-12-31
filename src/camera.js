@@ -68,8 +68,9 @@ function freeArea() {
   const bar = document.querySelector('.bottom-toolbar');
   if (bar && bar.offsetHeight) a.b = Math.min(a.b, bar.offsetTop);
   const asm = el('assemblyOverlay');
-  if (window.innerWidth >= WIDE) bottomOf(asm);
-  else if (asm && asm.offsetHeight) a.b = Math.min(a.b, asm.offsetTop); // на телефоне панель сборки внизу
+  const info = el('sceneInfo');
+  if (info && info.offsetHeight && info.offsetTop > H / 2) a.b = Math.min(a.b, info.offsetTop); // на телефоне «Осталось» стоит под моделью
+  if (asm && asm.offsetHeight) a.b = Math.min(a.b, asm.offsetTop); // панель сборки внизу, под моделью
   const sheet = el('bottomSheet'), open = sheet && sheet.classList.contains('open') && sheet.offsetHeight;
   if (window.innerWidth >= WIDE) {
     const d = el('drawer'), list = el('checklistPanel');
@@ -193,7 +194,7 @@ export function layoutChanged(jump) {
 function watchLayout() {
   let queued = false;
   const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; layoutChanged(false); }); };
-  const list = ['drawer', 'bottomSheet', 'checklistPanel', 'assemblyOverlay', 'isolationBar'].map(el).filter(Boolean);
+  const list = ['drawer', 'bottomSheet', 'checklistPanel', 'assemblyOverlay', 'isolationBar', 'sceneInfo'].map(el).filter(Boolean);
   if (window.ResizeObserver) { const ro = new ResizeObserver(later); list.forEach(e => ro.observe(e)); }
   if (window.MutationObserver) {
     const s = el('bottomSheet');

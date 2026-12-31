@@ -7,7 +7,7 @@
   <meta name="description" content="3D визуализация и пошаговая сборка мебели. Сканируйте QR-коды деталей, отслеживайте прогресс сборки.">
   <meta name="keywords" content="мебель, сборка, 3D, сканер, QR, базис, цех, производство">
   <meta name="author" content="Aivo Scan">
-  <meta name="theme-color" content="#0e1013">
+  <meta name="theme-color" content="#0b7560">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Aivo Scan">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css?v=30">
 <link rel="stylesheet" href="v2.css?v=91">
-<link rel="stylesheet" href="v3.css?v=1">
+<link rel="stylesheet" href="v3.css?v=2">
 </head>
 <body>
 
@@ -41,19 +41,16 @@
 <!-- LOGIN PAGE -->
 <div id="loginPage" class="active">
   <div class="login-hero" aria-hidden="true">
-    <span class="lh-badge"><i></i>3D-сканер мебели для цехов</span>
+    <span class="lh-badge">Aivo Scan</span>
     <h2>Каждая деталь <em>на своём месте.</em></h2>
     <p>Модель из Базиса или SketchUp в телефоне сборщика. Сканируйте QR на детали — и она светится там, где стоит в шкафу.</p>
-    <div class="lh-chips"><span><b>Базис</b> .b3d</span><span><b>SketchUp</b> .skp</span><span><b>QR</b> поиск детали</span><span><b>360°</b> 3D-модель</span></div>
-    <div class="lh-shot"><img src="img/hero-model.jpg" alt="" loading="lazy"></div>
+    <div class="stage3d" data-stage></div>
   </div>
   <div class="login-container">
     <div class="login-logo">
-      <div class="login-logo-ring">
-        <img src="logo.svg" alt="Aivo Scan">
-      </div>
+      <svg class="sign" viewBox="1868 2514 4964 3673" aria-hidden="true"><path d="M2339.9 5489.79c-333.52,-32.36 -450.83,-328.7 -451.41,-624.26 -0.57,-294.59 94.98,-628.82 199.79,-902.37 110.71,-288.96 262.98,-593.8 450.24,-840.36 152.12,-200.31 395.49,-446.38 674.04,-375.31 253.6,64.71 380.2,289.78 448.8,524.73 20.22,69.21 36.52,140.79 50.2,213.53 178.41,-276.93 347.43,-559.98 506.08,-841.45 58.7,-104.17 191.52,-141.24 295.69,-82.54 104.15,58.7 141.23,191.52 82.52,295.69 -243.58,432.18 -511.97,869.85 -800.72,1284.06 29.21,254.25 95.5,690.69 259.22,728.74 2.78,0.66 5.17,1.25 7.95,2.02 161.88,44.12 423.31,-45.81 571.63,-107.32 281.93,-116.9 559.63,-287.18 807.16,-464.88 15.48,-11.12 30.99,-22.36 46.49,-33.7 -63,-48.65 -125.6,-97.69 -185.87,-149.39 -135.52,-116.24 -272.88,-261.35 -272.85,-451.58 -11.01,-379.36 431.71,-628.72 744.51,-726.93 326.76,-102.6 838.43,-139.85 1006.31,237.3 151.79,323.84 -251.72,777.43 -609.06,1096.33 311.85,307.43 507.92,671.38 439.54,1142.57 -1.55,10.67 -3.5,19.66 -6.52,30 -268.69,914.98 -1598.05,751.73 -2304.44,617.67 -117.48,-22.29 -195.09,-136.28 -172.8,-253.74 22.31,-117.46 136.28,-195.07 253.74,-172.79 420.77,79.86 1612.55,279.84 1802.56,-299.33 42.04,-332.72 -125.11,-576.84 -349.3,-786.75 -15.24,11.64 -29.49,22.39 -42.63,32.24 -427.47,320.28 -1278.98,859.23 -1838.76,710.2 -301.94,-72.41 -442.03,-356.62 -515.96,-662.72 -162.76,208.89 -343.97,425.59 -540.96,601.8 -145.24,129.92 -348.41,282.24 -555.19,258.53zm3496.82 -1502.24c101.78,-89.15 199.2,-182.63 288.45,-279.48 55.85,-60.56 233.79,-268.04 252.65,-363.67 -22.01,-25.32 -84.75,-36 -110.1,-39.01 -116.08,-13.78 -253.74,12.58 -364.31,47.27 -118.61,37.25 -247.95,96.82 -344.49,175.92 -24.71,20.25 -97.61,88.19 -96.08,124.8 0.07,1.67 0.1,3.24 0.14,4.8 19.47,46.35 140.34,145.82 176.21,174.74 65.33,52.7 131.62,103.42 197.53,154.62zm-2490.85 36.95c-18.34,-175.36 -74.68,-795.87 -233.47,-854.14 -83.3,19.83 -241.72,230.74 -284.16,292.91 -149.63,219.28 -272.55,479.23 -362.05,729.42 -73.18,204.52 -150.1,477.25 -143.17,696 1.37,43.65 8.02,116.4 32.1,154.54 7.6,12.02 12.88,13.19 27.59,14.53 0.38,0.05 0.75,0.07 1.1,0.1 67.32,-10.94 222.09,-149.14 268.11,-192.92 178.35,-169.6 342.72,-372.23 492.03,-567.56 68.32,-89.39 135.66,-180.46 201.91,-272.88z"/></svg>
       <h1>Aivo Scan</h1>
-      <p>3D сканер мебели</p>
+      <p>Сборка мебели по 3D-модели</p>
     </div>
     <div class="login-form">
       <div class="form-group">
@@ -94,18 +91,16 @@
 <!-- Стартовый экран: проект ещё не открыт -->
 <div id="emptyState" class="empty-state" hidden>
   <div class="empty-card">
-    <div class="empty-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
     <h2 class="empty-title">Откройте проект</h2>
-    <p class="empty-text">Выберите файл из Базиса или SketchUp. Модель появится в 3D, а детали из Базиса можно искать по QR-коду.</p>
-    <p class="empty-text">Файл лежит на компьютере? Отправьте его себе в WhatsApp, сохраните на телефон и откройте здесь.</p>
-    <div class="empty-formats">
-      <div><b>Базис</b><i>.b3d</i><span>3D, QR, фурнитура</span></div>
-      <div><b>SketchUp</b><i>.skp</i><span>просмотр, ссылка клиенту</span></div>
-      <div><b>JSON</b><i>.json</i><span>экспорт из Базиса</span></div>
+    <p class="empty-text">Файл из Базиса или SketchUp</p>
+    <div class="stage3d" data-stage></div>
+    <div class="empty-formats"><b>.b3d</b><b>.skp</b><b>.json</b></div>
+    <p class="empty-help">Файл на компьютере? Отправьте его себе в WhatsApp и откройте здесь.</p>
+    <button type="button" class="empty-main" id="emptyUploadBtn">Открыть файл</button>
+    <div class="empty-row">
+      <button type="button" class="empty-second" id="emptyDemoBtn">Пример, шкаф</button>
+      <button type="button" class="empty-link" id="emptyProjectsBtn" hidden>Мои проекты</button>
     </div>
-    <button type="button" class="empty-main" id="emptyUploadBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Открыть файл проекта</button>
-    <button type="button" class="empty-second" id="emptyDemoBtn">Посмотреть пример — шкаф</button>
-    <button type="button" class="empty-link" id="emptyProjectsBtn" hidden>Мои проекты</button>
   </div>
 </div>
 <div id="dropOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,212,170,0.15);border:3px dashed #00d4aa;z-index:100;align-items:center;justify-content:center;pointer-events:none">
@@ -119,20 +114,10 @@
 <!-- TOP PANEL -->
 <div class="top-panel">
   <div class="top-left">
-    <img class="top-mark" src="logo.svg" alt="" width="24" height="24">
+    <span class="top-brand">Aivo Scan</span>
     <span class="project-title" id="projectTitle">Aivo Scan</span>
   </div>
-  <div class="progress-container">
-    <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс сборки">
-      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-    </div>
-  </div>
-  <div class="stats-bar">
-    <div class="stat-item">
-      <span class="stat-value"><span id="scannedCount">0</span>/<span id="totalCount">0</span></span>
-    </div>
-  </div>
-  <div style="display:flex;gap:4px">
+  <div class="top-right">
     <div id="viewToggles" class="view-toggles">
     <button class="top-btn" id="dimsBtn" title="Размеры" aria-label="Показать размеры из Базиса"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3H3v7h18V3z"/><path d="M21 14H3v7h18v-7z"/><path d="M12 3v7"/><path d="M12 14v7"/></svg><span class="vt-name">Размеры</span></button>
     <button class="top-btn active" id="csgBtn" title="Фурнитура" aria-label="Фурнитура"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg><span class="vt-name">Фурнитура</span></button>
@@ -143,15 +128,26 @@
   </div>
 </div>
 
+<!-- Под моделью: сколько осталось -->
+<div class="scene-info" id="sceneInfo">
+  <div class="si-row">
+    <span class="si-big"><span id="leftWord">Осталось</span> <b id="leftCount">0</b></span>
+    <span class="si-done stat-value">собрано <b id="scannedCount">0</b></span>
+    <svg class="si-ok" width="84" height="74" viewBox="0 0 52 46" aria-hidden="true"><path class="l" d="M2 28L26 40v5L2 33z"/><path class="r" d="M50 28L26 40v5L50 33z"/><path class="t" d="M26 16L50 28 26 40 2 28z"/><path class="l" d="M2 21L26 33v5L2 26z"/><path class="r" d="M50 21L26 33v5L50 26z"/><path class="t" d="M26 9L50 21 26 33 2 21z"/><path class="l" d="M2 14L26 26v5L2 19z"/><path class="r" d="M50 14L26 26v5L50 19z"/><path class="t" d="M26 2L50 14 26 26 2 14z"/><path class="ok" d="M18 14.5l5.5 5L34 9.5"/></svg>
+  </div>
+  <div class="si-sub"><span id="ofWord">из</span> <span id="totalCount">0</span> <span id="sceneSub">деталей</span></div>
+  <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс сборки"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+</div>
+
 <!-- ASSEMBLY GUIDE -->
 <div class="assembly-overlay" id="assemblyOverlay" role="toolbar" aria-label="Панель пошаговой сборки">
   <div class="assembly-step" id="assemblyStepLabel">Шаг 1/200</div>
   <button type="button" class="assembly-info" id="assemblyInfo" title="Открыть карточку детали"><b id="assemblyName">—</b><span id="assemblyCode"></span><span id="assemblyHardware" class="assembly-hw" hidden></span></button>
   <div class="assembly-nav">
-    <button id="asmPrev" aria-label="Предыдущий шаг"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg><span>Назад</span></button>
-    <button id="asmPlay" aria-label="Воспроизведение"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-    <button id="asmNext" aria-label="Следующий шаг"><span id="asmNextText">Дальше</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-    <button id="asmClose" aria-label="Закрыть сборку"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button id="asmPrev" aria-label="Предыдущий шаг"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg><span>Назад</span></button>
+    <button id="asmPlay" aria-label="Воспроизведение"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+    <button id="asmNext" aria-label="Следующий шаг"><span id="asmNextText">Дальше</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button id="asmClose" aria-label="Закрыть сборку"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
 </div>
 
@@ -164,7 +160,7 @@
   <div class="sheet-handle" aria-hidden="true"></div>
   <div class="sheet-header">
     <span class="sheet-title">Деталь</span>
-    <button class="sheet-close" id="closeSheetBtn" aria-label="Закрыть панель детали">✕</button>
+    <button class="sheet-close" id="closeSheetBtn" aria-label="Закрыть панель детали"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div id="sheetContent" class="sheet-content">
     <div style="text-align:center;color:var(--text-secondary);padding:10px;font-size:11px;">Нажмите на деталь в 3D или списке</div>
@@ -196,8 +192,10 @@
 
 <!-- BOTTOM TOOLBAR -->
 <div class="bottom-toolbar">
+  <button class="dock-side" id="assembleQuickBtn" aria-label="Пошаговая сборка"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/></svg><span>Сборка</span></button>
+  <button class="dock-next" id="nextProjectBtn">Следующий проект</button>
   <button class="toolbar-btn" id="scanBtn" data-label="Скан" title="Сканировать QR [Q]" aria-label="Сканировать QR-код">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M8 8h3v3H8zM14 8h2M16 11v2M8 14v2h2M13 14h3v2"/></svg>
   </button>
   <span class="toolbar-divider" aria-hidden="true"></span>
   <button class="toolbar-btn" id="xrayBtn" data-label="Рентген" title="Рентген [X]" aria-label="Режим рентгена">
@@ -228,18 +226,18 @@
 <div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Список деталей и модулей">
   <div class="drawer-header">
     <span class="drawer-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Меню</span>
-    <button class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть панель деталей">✕</button>
+    <button class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть панель деталей"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="drawer-search">
     <svg class="drawer-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    <input type="text" id="searchInput" class="search-input" placeholder="Поиск по артикулу или названию..." aria-label="Поиск по артикулу или названию">
+    <input type="text" id="searchInput" class="search-input" placeholder="Артикул или название" aria-label="Поиск по артикулу или названию">
   </div>
   <div class="drawer-content">
     <div class="drawer-section-title">Проекты</div>
     <div id="projectsBlock" class="projects-block" style="display:none">
       <div id="projectsList" class="projects-list"></div>
     </div>
-    <button class="upload-btn" id="uploadBtn" aria-label="Загрузить проект"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Загрузить проект</button>
+    <button class="upload-btn" id="uploadBtn" aria-label="Загрузить проект"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Загрузить проект</button>
     <button type="button" class="upload-btn crew-btn" id="crewBtn">Ссылка для сборщиков</button>
     <button type="button" class="demo-btn" id="demoBtn">Открыть пример — шкаф</button>
     <div class="drawer-section-title">Инструменты</div>
@@ -259,6 +257,7 @@
       <button class="drawer-action-btn" id="resetProgressBtn" title="Снять отметки «собрано» со всех деталей"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> Снять отметки</button>
       <button class="drawer-action-btn share-only" id="shareBtn" title="Ссылка для клиента"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg> Клиенту</button>
     </div>
+    <div class="mods-card">
     <div class="drawer-section-title" id="modulesTitle">Модули</div>
     <div class="id-mode-toggle" id="idModeToggle">
       <span class="id-mode-label">Подписывать детали</span>
@@ -271,6 +270,7 @@
     <div id="materialSummary" class="material-summary" style="display:none">
       <div class="summary-title">Сводка</div>
       <div id="summaryContent"></div>
+    </div>
     </div>
     <div class="drawer-section-title">Аккаунт</div>
     <div id="accountInfo" class="account-info" style="display:none">
@@ -286,21 +286,22 @@
 <!-- CHECKLIST PANEL -->
 <div id="checklistPanel" class="checklist-panel" style="display:none">
   <div class="checklist-header">
-    <span class="checklist-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Чеклист — проверка сборки</span>
-    <button class="sheet-close" id="checklistCloseBtn" aria-label="Закрыть чеклист">✕</button>
+    <span class="checklist-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Чеклист</span>
+    <button class="sheet-close" id="checklistCloseBtn" aria-label="Закрыть чеклист"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="checklist-top">
-    <div class="checklist-num"><span id="checklistScanned">0</span> / <span id="checklistTotal">0</span> <small>деталей проверено</small></div>
+    <div class="checklist-num"><span id="checklistScanned">0</span> <small>из</small> <span id="checklistTotal">0</span></div>
     <div class="checklist-bar"><i id="checklistBarFill"></i></div>
     <div class="checklist-actions">
-      <button class="checklist-scan-btn" id="checklistScanBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Сканировать</button>
-      <button class="checklist-reset-btn" id="checklistResetBtn" title="Сбросить">↻</button>
+      <button class="checklist-scan-btn" id="checklistScanBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M8 8h3v3H8zM14 8h2M16 11v2M8 14v2h2M13 14h3v2"/></svg> Сканировать</button>
+      <button class="checklist-reset-btn" id="checklistResetBtn" title="Сбросить отметки" aria-label="Сбросить отметки"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5v5h5"/><path d="M4 10a8.5 8.5 0 1 1-.4 4"/></svg></button>
     </div>
     <div class="checklist-done" id="checklistDone" style="display:none">Все детали проверены</div>
   </div>
-  <button type="button" class="checklist-left" id="checklistLeftBtn" aria-pressed="false">Только оставшиеся</button>
-  <div class="checklist-body" id="checklistBody"></div>
-  <div class="checklist-hint">Наведите камеру на QR-код детали или введите артикул вручную</div>
+  <div class="checklist-card">
+    <button type="button" class="checklist-left" id="checklistLeftBtn" aria-pressed="false">Только оставшиеся</button>
+    <div class="checklist-body" id="checklistBody"></div>
+  </div>
 </div>
 
 <!-- CHECKLIST FLASH -->
@@ -316,12 +317,13 @@
     <div class="modal-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Наведите на QR</div>
     <div class="scan-view" id="scanView">
       <video id="video" autoplay playsinline aria-label="Камера для сканирования QR"></video>
+      <span class="scan-frame" aria-hidden="true"><i></i></span>
       <div class="scan-zoom" id="scanZoom" role="group" aria-label="Приближение камеры">
         <button type="button" data-zoom="1" class="active">1×</button><button type="button" data-zoom="2">2×</button><button type="button" data-zoom="3">3×</button>
       </div>
     </div>
     <canvas id="qrCanvas" hidden></canvas>
-    <input type="text" id="manualCode" placeholder="Или введите артикул вручную" class="input-field" aria-label="Артикул детали">
+    <input type="text" id="manualCode" placeholder="Или введите артикул" class="input-field" aria-label="Артикул детали">
     <button id="manualSubmit" class="modal-btn">Проверить</button>
     <button id="closeScannerBtn" class="modal-btn secondary">Закрыть</button>
   </div>
@@ -409,7 +411,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 </script>
-<script type="module" src="app.js?v=55"></script>
+<script type="module" src="app.js?v=56"></script>
 <script>
 // Register Service Worker + auto-update
 if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {

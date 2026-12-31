@@ -15,6 +15,7 @@ import { STAGES, hardwareBySteps } from './order.js';
 import { askConfirm } from './dialog.js';
 
 let _startSmoothZoom = null;
+let _tint = function(){}, _flyIn = function(){};
 let _updateSheet = null;
 let _openSheet = null;
 let _renderPartsListDeferred = null;
@@ -36,6 +37,8 @@ let marked = new Set();      // что отметила сама сборка: �
 
 export function initAssembly(deps) {
   _startSmoothZoom = deps.startSmoothZoom;
+  if (deps.tint) _tint = deps.tint;
+  if (deps.flyIn) _flyIn = deps.flyIn;
   _updateSheet = deps.updateSheet;
   _openSheet = deps.openSheet;
   _renderPartsListDeferred = deps.renderPartsListDeferred;
@@ -118,6 +121,7 @@ export function assemblyBack() {
 export function toggleAssembly(from) {
   setAssemblyMode(!assemblyMode);
   document.getElementById('assembleBtn').classList.toggle('active', assemblyMode);
+  document.body.classList.toggle('asm-on', assemblyMode);
   document.getElementById('assemblyOverlay').classList.toggle('active', assemblyMode);
   if (assemblyMode) {
     _onStart();
@@ -157,6 +161,7 @@ function dress(part, state) {
   const mat = mesh.material, later = state === 'later', now = state === 'now';
   mat.emissive.setHex(now ? 0x00D4AA : 0);
   mat.emissiveIntensity = now ? 0.42 : 0;
+  if (now) _tint(mesh);
   mat.transparent = true;
   mat.opacity = later ? 0.17 : 1;
   mat.depthWrite = !later;
@@ -169,8 +174,9 @@ export function updateAssemblyStep() {
   if (assemblyOrder.length === 0) return;
   const currentPart = assemblyOrder[assemblyIndex];
   if (!currentPart) return;
-  const last = assemblyIndex >= assemblyOrder.length - 1;
-  document.getElementById('assemblyStepLabel').textContent = 'Шаг ' + (assemblyIndex + 1) + ' из ' + assemblyOrder.length + ' · ' + (stageOf.get(currentPart.id) || STAGES[0]);
+  const last = assemblyIndex >= assemblyOrder.length - 1, forward = assemblyIndex > assemblyPrevIndex;
+  document.getElementById('assemblyStepLabel').innerHTML = '<span>Шаг</span> <b>' + (assemblyIndex + 1) + '</b> <span>из ' + assemblyOrder.length + ' · ' + (stageOf.get(currentPart.id) || STAGES[0]) + '</span>';
+  document.getElementById('assemblyOverlay').style.setProperty('--p', (assemblyIndex + 1) / assemblyOrder.length);
   document.getElementById('assemblyName').textContent = currentPart.name || currentPart.code || 'Деталь';
   document.getElementById('assemblyCode').textContent = [currentPart.code, currentPart.position ? 'поз. ' + currentPart.position : '',
     [currentPart.L, currentPart.W, currentPart.T].filter(Boolean).map(v => Math.round(v * 10) / 10).join('×')].filter(Boolean).join(' · ');
@@ -188,6 +194,7 @@ export function updateAssemblyStep() {
   }
   setAssemblyPrevIndex(assemblyIndex);
   dress(currentPart, 'now');
+  if (forward) _flyIn(currentPart.id);
   if (_startSmoothZoom) _startSmoothZoom(currentPart.id, true);
   if (_updateSheet) _updateSheet(currentPart);
   // На телефоне название и размеры уже есть в панели сборки, карточку открывают нажатием на название.
@@ -200,7 +207,7 @@ export function stopAssemblyPlay() {
   setAssemblyPlaying(false);
   if (assemblyTimer) clearInterval(assemblyTimer);
   setAssemblyTimer(null);
-  document.getElementById('asmPlay').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+  document.getElementById('asmPlay').innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
 }
 
 export function toggleAssemblyPlay() {
@@ -208,7 +215,7 @@ export function toggleAssemblyPlay() {
     stopAssemblyPlay();
   } else {
     setAssemblyPlaying(true);
-    document.getElementById('asmPlay').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+    document.getElementById('asmPlay').innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
     setAssemblyTimer(setInterval(() => {
       if (assemblyIndex >= assemblyOrder.length - 1) { stopAssemblyPlay(); return; } // дошли до конца — остановились
       setAssemblyIndex(assemblyIndex + 1);
