@@ -25,7 +25,7 @@ import { assemblyPlan, fastenerLinks, hardwareOf, neighborsOf } from './src/orde
 import {
   initUI, showToast, escapeHtml, updateStats, updateSummary, slabStack,
   renderPartsList, renderPartsListDeferred, openSheet, closeSheet,
-  openDrawer, closeDrawer, isMobileSheet, resetExpandedModules
+  openDrawer, closeDrawer, isMobileSheet, resetExpandedModules, plural
 } from './src/ui.js';
 import { initEvents } from './src/events.js';
 import {
@@ -2209,24 +2209,21 @@ function printSpecification() {
 function scanToast(found) {
   var name = found.part.name || found.part.code || "Деталь";
   if (found.allDone) return name + ": все " + found.copies + " шт. уже отмечены";
-  return name + " — отмечено" + (found.copies > 1 ? " (" + found.copiesDone + " из " + found.copies + ") — подсвечены все " + found.copies : "");
+  return name + " — отмечено" + (found.copies > 1 ? " (" + found.copiesDone + " из " + found.copies + ") — подсвечены все\u00a0" + found.copies : "");
 }
-// Вспышка при скане: изумрудное кольцо по краям экрана, плашка «найдено», лёгкая вибрация.
-function scanPulse(ok, title, sub) {
+// Вспышка при скане: кольцо по краям экрана и лёгкая вибрация. Слова говорит снекбар.
+function scanPulse(ok) {
   var el = document.getElementById("scanPulse");
   if (!el) {
     el = document.createElement("div");
     el.id = "scanPulse";
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="sp-edge"></div><div class="sp-pill"><i></i><div><b></b><span></span></div></div>';
+    el.innerHTML = '<div class="sp-edge"></div>';
     document.body.appendChild(el);
   }
   el.classList.remove("show", "bad");
   void el.offsetWidth; // перезапуск анимации
   el.classList.toggle("bad", !ok);
-  el.querySelector("i").textContent = ok ? "✓" : "✕";
-  el.querySelector("b").textContent = title || "";
-  el.querySelector("span").textContent = sub || "";
   el.classList.add("show");
   clearTimeout(el._t);
   el._t = setTimeout(function() { el.classList.remove("show"); }, 1700);
@@ -2237,16 +2234,16 @@ function scanPulse(ok, title, sub) {
 function handleScan(scanData) {
   var found = findPartByScan(parts, scannedSet, scanData, idMode);
   if (!found) {
-    scanPulse(false, "Деталь не найдена", String(scanData).slice(0, 40));
-    showToast("❌ Деталь не найдена: «" + String(scanData).slice(0, 40) + "»");
+    scanPulse(false);
+    showToast("❌ Деталь не найдена", { sub: "«" + String(scanData).slice(0, 40) + "»" });
     return;
   }
   var foundPart = found.part;
   scannedSet.add(foundPart.id);
   updateStats();
   selectCopies(found);
-  scanPulse(true, (foundPart.code || foundPart.position || "Деталь") + " найдено", (foundPart.name || "") + "  ·  " + scannedSet.size + " / " + parts.length);
-  showToast(scanToast(found));
+  scanPulse(true);
+  showToast((foundPart.code || foundPart.position || "Деталь") + " найдена", { kind: "ok", sub: scanToast(found) });
   saveProgress();
   renderPartsList();
 }
@@ -2294,7 +2291,7 @@ function resetProgress() {
     renderPartsList();
     resetAssemblyPlace();
     saveProjectProgress(currentProjectId, [], []).then(renderProjects);
-    showToast("Отметки сняты");
+    showToast("✅ Отметки сняты");
   }
   });
 }
@@ -2419,7 +2416,7 @@ function markFromAssembly(id, on) {
   updateStats();
   saveProgress();
   if (_checklistOpen) renderChecklist();
-  if (on && scannedSet.size >= parts.length) { celebrate(true); showToast("Все детали собраны"); }
+  if (on && scannedSet.size >= parts.length) { celebrate(true); showToast("✅ Все детали собраны"); }
   return true;
 }
 function handleChecklistScan(scanData) {
@@ -2474,7 +2471,7 @@ function resetChecklist() {
   renderPartsList();
   resetAssemblyPlace();
   saveProjectProgress(currentProjectId, [], []).then(renderProjects);
-  showToast("🔄 Чеклист сброшен");
+  showToast("✅ Чеклист сброшен");
   });
 }
 // Open checklist scanner (reuses QR scanner with checklist callback)
@@ -2614,8 +2611,10 @@ function openProjectText(text, title, id) {
       renderProjects();
       playAssembleIntro();
       if (progressFill) progressFill.style.width = "100%";
-      showToast("✅ Загружено " + parts.length + " деталей" + (scannedSet.size ? " · собрано " + scannedSet.size : ""));
-      if (dimsData.length) showToast("📐 " + dimsData.length + " размеров из БАЗИС");
+      var _more = [];
+      if (scannedSet.size) _more.push("собрано " + scannedSet.size);
+      if (dimsData.length) _more.push(dimsData.length + " " + plural(dimsData.length, "размер", "размера", "размеров") + " из Базиса");
+      showToast("✅ Загружено: " + parts.length + " " + plural(parts.length, "деталь", "детали", "деталей"), { sub: _more.join(" · ") });
     }).catch(function(buildErr) {
       showToast("❌ Ошибка 3D: " + buildErr.message);
       if (loadText) {

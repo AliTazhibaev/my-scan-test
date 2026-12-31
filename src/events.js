@@ -123,7 +123,7 @@ export function initEvents(deps) {
     setBlockMode(!blockMode);
     blockModeBtnEl.classList.toggle('active', blockMode);
     if (!blockMode && window._onBlockModeOff) window._onBlockModeOff();
-    showToast(blockMode ? 'Режим блоков: ВКЛ' : 'Режим блоков: ВЫКЛ');
+    showToast(blockMode ? 'Режим блоков включён' : 'Режим блоков выключен');
   });
 
   // === File Upload ===

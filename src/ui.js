@@ -36,22 +36,7 @@ export function escapeHtml(str) {
   return (str || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
 
-export function showToast(message) {
-  let toastEl = document.getElementById('customToast');
-  if (!toastEl) {
-    toastEl = document.createElement('div');
-    toastEl.id = 'customToast';
-    toastEl.className = 'toast';
-    document.body.appendChild(toastEl);
-  }
-  // Значок по смыслу рисуется в стилях: ошибка — красная точка. Смайлики из текста убираем.
-  const text = String(message);
-  toastEl.classList.toggle('bad', /^❌/.test(text));
-  toastEl.textContent = text.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '');
-  toastEl.classList.add('show');
-  clearTimeout(toastEl._timer);
-  toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2000);
-}
+export { showToast } from './snack.js';
 
 export function plural(n, one, few, many) {
   const a = Math.abs(n) % 100, b = a % 10;
