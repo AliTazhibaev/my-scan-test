@@ -1,0 +1,162 @@
+/* ============================================================
+   «Графит и изумруд» (31.12.2026): тот же вид, что у Aivo Cut, цвет — свой.
+   Графитовый пол, изумрудная шапка-плита, кремовые карточки, объёмные кнопки.
+   Подключается после v2.css, логику не меняет. Откат — убрать одну строку в app.html.
+   Светлая тема остаётся прежней: всё ниже (кроме шрифтов) только для body:not(.light-theme).
+   ============================================================ */
+
+@font-face { font-family: 'Onest'; font-weight: 400 500; font-display: swap; src: url('vendor/fonts/Onest-500.ttf'); }
+@font-face { font-family: 'Onest'; font-weight: 600 800; font-display: swap; src: url('vendor/fonts/Onest-700.ttf'); }
+@font-face { font-family: 'Oswald'; font-weight: 200 700; font-display: swap; src: url('vendor/fonts/Oswald.ttf'); }
+
+/* шрифт один на всё приложение */
+body, body :not(svg):not(svg *) { font-family: 'Onest', 'Inter', system-ui, sans-serif !important; }
+/* крупные числа — узкие заводские, как на бирке */
+body .pp-dims b, body .checklist-num, body .checklist-num span, body .stat-tile-num, body .stat-value, body .stat-value span,
+body .module-count, body .ruler-main { font-family: 'Oswald', 'Onest', sans-serif !important; font-variant-numeric: tabular-nums; }
+body .checklist-num small { font-family: 'Onest', sans-serif !important; }
+
+/* ---------- пол цеха ---------- */
+body:not(.light-theme) {
+  --display: 'Onest', system-ui, sans-serif;
+  --s-page: #101413;
+  --s-panel: #1c2220;
+  --s-raised: #28302d;
+  --s-hover: #313a37;
+  --s-active: #3a4441;
+  --s-sunken: #151a19;
+  --bg-primary: #101413;
+  --bg-card: #1c2220;
+  --canvas-bg: #101413;
+  --text-primary: #f3f7f4;
+  --text-secondary: #c2cdc8;
+  --text-tertiary: #97a5a0;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --r-ctl: 14px;
+  --r-card: 16px;
+  --r-panel: 24px;
+}
+
+/* ---------- кремовые карточки ---------- */
+body:not(.light-theme) :is(.drawer, .bottom-sheet, .checklist-panel, .modal-box, .empty-card, .login-container, .assembly-overlay, .isolation-bar, #dropOverlay > div) {
+  --s-panel: #f1f2ea;
+  --s-raised: #ffffff;
+  --s-hover: #e6eae0;
+  --s-active: #dbe1d6;
+  --s-sunken: #e5e9df;
+  --bg-primary: #f1f2ea;
+  --bg-secondary: #e5e9df;
+  --bg-tertiary: #dbe1d6;
+  --bg-card: #ffffff;
+  --text-primary: #12201b;
+  --text-secondary: #40534c;
+  --text-tertiary: #566962;
+  --code-color: #24352f;
+  --border: #d2d9cd;
+  --line: #d2d9cd;
+  --line-2: #bcc6b8;
+  --line-strong: #a7b3a6;
+  --accent: #009b7b;
+  --accent-hover: #00ad89;
+  --accent-ink: #02140f;
+  --accent-text: #006a51;
+  --sel-bg: rgba(0, 155, 123, 0.14);
+  --sel-line: rgba(0, 106, 81, 0.55);
+  --focus-c: #006a51;
+  --success: #137a4a;
+  --warning: #855300;
+  --danger: #b3261a;
+  color: var(--text-primary);
+}
+body:not(.light-theme) :is(.drawer, .bottom-sheet, .checklist-panel, .modal-box, .empty-card, .login-container, .assembly-overlay, .isolation-bar) {
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 #fff !important;
+  border-color: transparent !important;
+}
+
+/* строки и тихие кнопки на креме — белые плашки с торцом */
+body:not(.light-theme) :is(.drawer-action-btn, .action-btn, .upload-btn, .project-open, .modal-btn.secondary, .empty-second, .checklist-reset-btn, .checklist-left, .module-isolate-btn) {
+  background: #fff !important; border: 1px solid #d2d9cd !important; box-shadow: 0 3px 0 #c3ccbf !important; border-radius: var(--r-ctl) !important;
+}
+body:not(.light-theme) :is(.drawer-action-btn, .action-btn, .upload-btn, .project-open, .modal-btn.secondary, .empty-second, .checklist-reset-btn, .checklist-left, .module-isolate-btn):active {
+  transform: translateY(3px) !important; box-shadow: 0 0 0 #c3ccbf !important;
+}
+body:not(.light-theme) :is(.drawer-action-btn.active, .project-row.current .project-open, .checklist-left[aria-pressed="true"]) {
+  background: #d3f3e9 !important; border-color: var(--sel-line) !important;
+}
+body:not(.light-theme) .drawer-actions { gap: 8px !important; margin-bottom: 10px !important; }
+body:not(.light-theme) .action-buttons { gap: 8px !important; padding-bottom: 4px; }
+body:not(.light-theme) .upload-btn { margin-bottom: 8px !important; }
+body:not(.light-theme) .pp-dims { border: 0; box-shadow: 0 3px 0 #d2d9cd; }
+body:not(.light-theme) .pp-dims b { font-size: 26px; }
+
+/* ---------- главная кнопка: объёмный изумруд ---------- */
+body:not(.light-theme) :is(.modal-btn:not(.secondary):not(.danger), .login-btn, .checklist-scan-btn, .empty-main, #asmNext) {
+  background: linear-gradient(180deg, #38e6c1, #00cfa6) !important; color: #02140f !important; border: 0 !important;
+  border-radius: 16px !important; font-weight: 700 !important; min-height: 52px;
+  box-shadow: 0 5px 0 #007a61, 0 14px 18px -8px rgba(0, 150, 118, 0.6) !important;
+}
+body:not(.light-theme) :is(.modal-btn:not(.secondary):not(.danger), .login-btn, .checklist-scan-btn, .empty-main, #asmNext):active {
+  transform: translateY(5px) !important; box-shadow: 0 0 0 #007a61 !important;
+}
+body:not(.light-theme) .empty-second { margin-top: 14px !important; }
+
+/* ---------- шапка: изумрудная плита ---------- */
+body:not(.light-theme) .top-panel {
+  --s-hover: rgba(255, 255, 255, 0.14);
+  --s-active: rgba(255, 255, 255, 0.24);
+  --text-primary: #fff;
+  --text-secondary: #e2fff6;
+  --text-tertiary: #b9ecdd;
+  --line: rgba(0, 0, 0, 0.28);
+  --accent: #eafff8;
+  --accent-text: #00513e;
+  --sel-bg: #eafff8;
+  background: linear-gradient(180deg, #00896d 0%, #007960 55%, #005e4a 100%) !important;
+  border: 0 !important; border-bottom: 1px solid rgba(190, 255, 236, 0.28) !important;
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.6) !important;
+}
+body:not(.light-theme) .project-title { font-weight: 700 !important; font-size: 17px; }
+body:not(.light-theme) .stat-value { font-size: 16px !important; color: #fff !important; }
+body:not(.light-theme) .progress-bar { height: 6px !important; border-radius: 3px; }
+@media (max-width: 1099px) {
+  body:not(.light-theme) .top-panel { border-radius: 0 0 24px 24px !important; }
+}
+
+/* ---------- нижняя панель: тёмная плашка, «Скан» — главная кнопка ---------- */
+body:not(.light-theme) .bottom-toolbar {
+  --s-hover: #2a322f;
+  --s-active: #353f3b;
+  background: #171d1b !important; border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 -8px 28px -8px rgba(0, 0, 0, 0.65) !important;
+}
+body:not(.light-theme) .toolbar-btn::after { color: #c2cdc8; font-weight: 700 !important; }
+body:not(.light-theme) #scanBtn {
+  background: linear-gradient(180deg, #38e6c1, #00cfa6) !important;
+  box-shadow: 0 4px 0 #007a61, 0 12px 16px -6px rgba(0, 207, 166, 0.45) !important;
+  border-radius: 16px !important; margin-bottom: 4px;
+}
+body:not(.light-theme) #scanBtn:active { transform: translateY(4px) !important; box-shadow: 0 0 0 #007a61 !important; }
+
+/* ---------- всплывающее поверх пола ---------- */
+body:not(.light-theme) .toast { border-radius: 16px !important; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.6) !important; }
+body:not(.light-theme) #loginPage {
+  background: radial-gradient(120% 70% at 20% -10%, rgba(0, 155, 123, 0.45), transparent 60%), #101413 !important;
+}
+body:not(.light-theme) .input-wrapper input, body:not(.light-theme) .input-field { border-radius: 14px !important; background: #fff !important; }
+body:not(.light-theme) .empty-formats { background: #fff; }
+
+/* панель сборки на телефоне */
+@media (max-width: 1099px) {
+  body:not(.light-theme) .assembly-overlay { border-radius: 24px 24px 0 0 !important; }
+  body:not(.light-theme) .bottom-sheet { border-radius: 24px 24px 0 0 !important; }
+  body:not(.light-theme) .drawer { border-radius: 0 24px 24px 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.light-theme) :is(button):active { transform: none !important; }
+}
+
+/* ПК: в панели сборки кнопки маленькие квадратные — «Дальше» не растягивается */
+@media (min-width: 1100px) {
+  body:not(.light-theme) #asmNext { min-height: 0; border-radius: 12px !important; box-shadow: 0 3px 0 #007a61 !important; }
+}

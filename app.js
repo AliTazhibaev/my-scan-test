@@ -159,7 +159,7 @@ function _bgKey() { var sz = _canvasSize(), k = Math.min(1, 900 / Math.max(sz.w,
 function _darkBgTexture() {
   if (_bgTexDark && _bgTexDark._key === _bgKey()) return _bgTexDark;
   if (_bgTexDark) _bgTexDark.dispose();
-  return (_bgTexDark = _studioTexture('#343a43', '#22262d', '#121419'));
+  return (_bgTexDark = _studioTexture('#2b403a', '#1c2624', '#0d1110'));
 }
 function _lightBgTexture() {
   if (_bgTexLight && _bgTexLight._key === _bgKey()) return _bgTexLight;
